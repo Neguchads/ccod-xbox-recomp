@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 enable_testing()
 
-foreach(test_name IN ITEMS damage_rules capture_path)
+foreach(test_name IN ITEMS damage_rules capture_path pc_prompts)
   add_executable(test_${test_name} ../test_${test_name}.cpp)
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(test_${test_name} PRIVATE -Wall -Wextra -Werror)
