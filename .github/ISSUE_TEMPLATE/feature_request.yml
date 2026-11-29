@@ -1,0 +1,27 @@
+name: Feature request / Sugerir funcionalidade
+description: Propose an improvement / Proponha uma melhoria
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md) and existing issues and PRs first.
+        Consulte a auditoria, issues e PRs existentes antes de enviar.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and proposal / Problema e proposta
+      description: Explain the current limitation and who benefits from the change. / Explique a limitação atual e quem se beneficia da mudança.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Expected behavior and acceptance / Comportamento esperado e aceitação
+      description: Describe an example that shows the improvement working. / Descreva um exemplo que demonstre a melhoria.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related issues, PRs or audit IDs / Issues, PRs ou IDs da auditoria

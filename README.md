@@ -11,6 +11,18 @@ English · [Português (Brasil)](#pt-br)
 
 Experimental Windows port of *Castlevania: Curse of Darkness* (Xbox, 2005), made by static recompilation. The x86 code of the original XBE becomes native C++, and a custom runtime replaces the Xbox services: Direct3D 8 on top of Direct3D 12, XAudio2 audio, SDL3 controllers and files on the local disk.
 
+## Project status
+
+[Play on Windows](#download-and-play-no-build) · [Build from source](#build-from-source) · [Report an issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
+
+| Area | Available evidence |
+| --- | --- |
+| Windows gameplay | The guide documents PT-BR localization and HD4K in tested scenarios. Full campaign validation is pending. |
+| Automated checks | GitHub Actions runs source-only C++ regressions, packaging checks and security analysis. |
+| Open work | The audit tracks moving-surface rendering, feature proposals and Linux/Proton verification. |
+
+[Feature audit](docs/FEATURE_STATUS.md) · [Quality policy](docs/FEATURE_ASSURANCE.md) · [CI and releases](docs/CI_AUTOMATION.md)
+
 ## The problem it solves
 
 The game only runs on an original Xbox or in an emulator. Xbox emulation is heavy and still has graphics bugs in this title. The PS2 version has a fan-made Brazilian Portuguese translation and dub, plus a 4K texture pack, but the Xbox version, which has better shadows and textures, had none of that. This project:
@@ -119,6 +131,18 @@ No license has been chosen yet for this project's changes: the code is visible, 
 **Download:** o port em [Releases](../../releases) (sem arquivos do jogo: use a sua cópia de Xbox) · pacotes opcionais (HD4K, PT-BR, botões do PS2) na [pasta do Google Drive](https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk). Passo a passo: [Baixar e jogar](#baixar-e-jogar-sem-compilar).
 
 Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows, por recompilação estática. O código x86 do XBE original vira C++ nativo, e um runtime próprio substitui os serviços do Xbox: Direct3D 8 sobre Direct3D 12, áudio em XAudio2, controle por SDL3 e arquivos no disco local.
+
+## Estado do projeto
+
+[Jogar no Windows](#baixar-e-jogar-sem-compilar) · [Compilar](#como-compilar) · [Abrir uma issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
+
+| Área | Evidência disponível |
+| --- | --- |
+| Gameplay no Windows | O guia documenta PT-BR e HD4K em cenários testados. A validação da campanha completa está pendente. |
+| Verificações automatizadas | O GitHub Actions executa regressões C++ com código-fonte, verificações de empacotamento e análise de segurança. |
+| Pendências | A auditoria acompanha renderização de superfícies em movimento, propostas de recursos e verificação em Linux/Proton. |
+
+[Auditoria de funcionalidades](docs/FEATURE_STATUS.md#pt-br) · [Política de qualidade](docs/FEATURE_ASSURANCE.md#pt-br) · [CI e releases](docs/CI_AUTOMATION.md#pt-br)
 
 ## Problema que resolve
 
