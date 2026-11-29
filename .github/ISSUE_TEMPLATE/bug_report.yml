@@ -1,0 +1,34 @@
+name: Bug report / Relatar problema
+description: Report a reproducible problem / Relate um problema reproduzível
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md), release notes and existing issues and PRs. Add evidence to an existing report when it matches.
+        Consulte a auditoria, as notas de versão, issues e PRs existentes. Se já houver um relato equivalente, acrescente suas evidências nele.
+  - type: input
+    id: environment
+    attributes:
+      label: Version or commit and platform / Versão ou commit e plataforma
+      description: Include OS, GPU and driver if relevant. / Informe sistema, GPU e driver quando relevantes.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction / Reprodução
+      description: Include area, steps and relevant settings such as resolution, mods or texture packs. / Informe local, passos e opções como resolução, mods ou pacotes de textura.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior / Comportamento esperado e observado
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and related issues / Evidências e issues relacionadas
+      description: Share redacted F3/F8 reports or screenshots if available. Keep game files and private data out of attachments. / Inclua relatórios F3/F8 ou capturas sem dados privados, quando disponíveis. Preserve os arquivos do jogo.
