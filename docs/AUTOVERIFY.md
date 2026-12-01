@@ -1,5 +1,8 @@
 # NAVI AutoVerify — final release only
 
+English · [Português (Brasil)](#pt-br)
+<a id="pt-br"></a>
+
 This optional integration verifies the exact authorized, non-commercial
 public distribution asset of a stable release (vX.Y.Z). No PR, ordinary
 push, nightly, beta, RC, developer build, ROM, BIOS or private artifact

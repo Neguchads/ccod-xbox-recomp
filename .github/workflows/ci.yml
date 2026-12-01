@@ -2,7 +2,7 @@ name: Python helpers
 on:
   pull_request:
   push:
-    branches: ["publish/public-safe"]
+    branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: read

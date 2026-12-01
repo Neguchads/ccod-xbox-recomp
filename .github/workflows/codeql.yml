@@ -2,9 +2,9 @@
 name: CodeQL
 'on':
   push:
-    branches: ["publish/public-safe"]
+    branches: ["main"]
   pull_request:
-    branches: ["publish/public-safe"]
+    branches: ["main"]
   schedule:
     - cron: "19 7 * * 3"
   workflow_dispatch:

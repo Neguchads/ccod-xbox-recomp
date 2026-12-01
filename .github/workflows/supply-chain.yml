@@ -3,7 +3,7 @@ name: Package integrity and SBOM
 'on':
   workflow_dispatch:
   push:
-    branches: ["publish/public-safe"]
+    branches: ["main"]
     paths:
       - ".github/workflows/supply-chain.yml"
 
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   evidence:
-    if: github.ref == 'refs/heads/publish/public-safe'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
