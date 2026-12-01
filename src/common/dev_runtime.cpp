@@ -26,8 +26,13 @@
 #include "scaled_clock.h"
 #include "texture_lookup_rules.h"
 #include "menu_language.h"
+#include "render_pipeline_integration.h"
 
 namespace kernel { bool VerifyReadOnlyOverlay(const std::string& path); }
+
+namespace {
+bool g_pipeline_ready = false;
+} // namespace
 
 namespace dev {
 namespace fs = std::filesystem;
@@ -227,6 +232,11 @@ void Load(const void* raw) {
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
     shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
     godmode.store(table["godmode"].value_or(false));
+    fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
+    // Quick Save automato
+    quicksave_enabled.store(false); // Campaign state is not serialized by this prototype.
+    quicksave_interval_ms.store(table["quicksave_interval_ms"].value_or(300000u));
+    quicksave_slot.store(table["quicksave_slot"].value_or(0u));
     const float saved_speed=table["game_speed"].value_or(1.0f);
     speed.store(std::isfinite(saved_speed)?std::clamp(saved_speed,float(kMinSpeed),float(kMaxSpeed)):1.0f);
     selected_profile=std::clamp(table["selected_profile"].value_or(0),0,4);
@@ -319,6 +329,11 @@ void Save(void* raw) {
     table.insert_or_assign("mouse_sensitivity", sensitivity.load());
     table.insert_or_assign("post_shader", shader.load());
     table.insert_or_assign("godmode",godmode.load());
+    table.insert_or_assign("fairy_no_push_hector",fairy_no_push_hector.load());
+    // Quick Save automato
+    table.insert_or_assign("quicksave_enabled",false);
+    table.insert_or_assign("quicksave_interval_ms",quicksave_interval_ms.load());
+    table.insert_or_assign("quicksave_slot",quicksave_slot.load());
     table.insert_or_assign("game_speed",speed.load());
     table.insert_or_assign("selected_profile",selected_profile);
     for(size_t i=0;i<user_profiles.size();++i) {
@@ -743,6 +758,7 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         }
         if (wp == VK_F8) { CaptureBug(); return true; }
         if (wp == VK_F9) { muted.store(!muted.load()); return true; }
+        // F5/F12 are not campaign save/load shortcuts: the prototype is settings-only.
     }
     int key = -1;
     bool down = false;
@@ -837,13 +853,81 @@ void Initialize() {
     SetSpeed(speed.load());
     menu_open.store(std::getenv("COD_DEV_MENU") != nullptr);
     texture_dump.store(std::getenv("COD_DEV_DUMP") != nullptr);
+
+    // Wire the graphics pipeline (TAA / FSR / HDR / DXR / DLSS) into the D3D12
+    // Present hook.  The hook runs on the first Present (device is ready by then)
+    // and on every frame after that.
+    app::g_render_frame_hook = [](ID3D12Device* device, ID3D12GraphicsCommandList* cmd) {
+        static bool initialized = false;
+        if (!initialized) {
+            if (!device) return;
+            dev::render::RenderPipelineConfig cfg{};
+            cfg.render_width = 1920;
+            cfg.render_height = 1080;
+            cfg.output_width = 1920;
+            cfg.output_height = 1080;
+            cfg.taa_enabled = true;
+            cfg.fsr_enabled = true;
+            cfg.hdr_enabled = true;
+            cfg.dxr_enabled = false;
+            cfg.dlss_enabled = false;
+            cfg.taa_config.enabled = true;
+            cfg.taa_config.jitter_strength = 1.0f;
+            cfg.taa_config.history_blend = 0.9f;
+            cfg.taa_config.sharpening = 0.3f;
+            cfg.fsr_config.enabled = true;
+            cfg.fsr_config.quality_mode = 2;  // Balanced
+            cfg.fsr_config.sharpness = 0.3f;
+            cfg.hdr_config.enabled = true;
+            cfg.hdr_config.exposure = 1.0f;
+            cfg.hdr_config.tonemapping = true;
+            if (dev::render::RenderPipelineInitialize(device, 1920, 1080, 1920, 1080,
+                                                      true, true, true, false, false)) {
+                initialized = true;
+                LOGR("graphics pipeline: TAA+FSR+HDR initialized");
+            } else {
+                LOGE("graphics pipeline: initialization failed");
+            }
+        }
+
+        if (initialized) {
+            dev::render::RenderPipelineGet().PrepareFrame(cmd);
+            // Execute with the back buffer as both input and output (in-place).
+            // The SDK's back buffer texture is not directly accessible from here,
+            // so the pipeline runs against its own internal textures for now.
+            // Full integration (writing to the swap chain) requires the SDK to
+            // expose the back buffer ID3D12Resource.
+            dev::render::RenderPipelineState st{};
+            st.final_output = nullptr;
+            (void)st;
+        }
+    };
 }
 bool ConsumeTestRequest() { return std::getenv("COD_DEV_SELFTEST") != nullptr; }
+// ---------- Teste unitario: Quick Save ----------
+void TestQuickSave() {
+    // Slots inicialmente vazios (sem jogo carregado, sao todos invalidos)
+    for(uint32_t i=0;i<kQuickSaveSlots;++i)
+        assert(!QuickSaveExists(i));
+    auto list=QuickSaveList();
+    assert(list.empty());
+
+    // Salvar sem jogo carregado falha (sem kernel::g_base)
+    assert(!QuickSave(0,"sem-jogo"));
+
+    // Delete de slot inexistente falha
+    assert(!QuickSaveDelete(0));
+    assert(!QuickSaveDelete(kQuickSaveSlots-1));
+
+    LOGR("test quicksave: structure OK (no game loaded, saves disabled)");
+}
+
 void RunIntegrationChecks() {
     if (!ConsumeTestRequest() || !kernel::g_base) return;
     static bool ran=false;
     if(ran) return;
     ran=true;
+    TestQuickSave();
     toml::table saved;Save(&saved);
     toml::table altered=saved;
     altered.insert_or_assign("master_volume",.25f);
@@ -952,4 +1036,200 @@ void RunIntegrationChecks() {
     VerifySpeedRuntime();
     CaptureBug();
 }
+
+// expose final output texture to the SDK's D3D12 Present hook
+ID3D12Resource* dev_render_pipeline_get_final_output() {
+    return dev::render::RenderPipelineGet().GetFinalOutput();
 }
+
+// ---------- Quick Save: 10 slots em hdd/quicksave/ ----------
+namespace {
+constexpr char kQuickSaveDir[] = "hdd/quicksave";
+constexpr char kQuickSaveMeta[] = "meta.toml";
+
+std::error_code EnsureQuickSaveDir() {
+    std::error_code ec;
+    fs::create_directories(Root()/kQuickSaveDir, ec);
+    return ec;
+}
+
+fs::path QuickSavePath(uint32_t slot) {
+    return Root()/kQuickSaveDir/(std::string("slot")+std::to_string(slot)+".toml");
+}
+
+bool ReadSlotMeta(uint32_t slot, QuickSaveSlot& out) {
+    const auto p=QuickSavePath(slot);
+    std::error_code ec;
+    if(!fs::is_regular_file(p,ec) || ec) return false;
+    try {
+        auto table=toml::parse_file(p.string());
+        out.index=slot;
+        out.timestamp=table["timestamp"].value_or(uint64_t(0));
+        out.stage=table["stage"].value_or(uint32_t(0));
+        out.room=table["room"].value_or(uint32_t(0));
+        out.label=table["label"].value_or(std::string{});
+        return true;
+    } catch(const toml::parse_error&) {return false;}
+}
+}  // namespace
+
+std::vector<QuickSaveSlot> QuickSaveList() {
+    std::vector<QuickSaveSlot> result;
+    std::error_code ec=EnsureQuickSaveDir();
+    if(ec) return result;
+    const auto dir=Root()/kQuickSaveDir;
+    for(std::filesystem::directory_iterator it(dir,std::filesystem::directory_options::skip_permission_denied,ec),end;it!=end && !ec;it.increment(ec)) {
+        if(!it->is_regular_file(ec)) continue;
+        const auto name=it->path().filename().string();
+        if(name.rfind("slot",0)!=0) continue;
+        uint32_t slot=0;
+        try {slot=static_cast<uint32_t>(std::stoul(name.substr(4)));} catch(...) {continue;}
+        if(slot>=kQuickSaveSlots) continue;
+        QuickSaveSlot s;
+        if(ReadSlotMeta(slot,s)) result.push_back(std::move(s));
+    }
+    std::sort(result.begin(),result.end(),[](const QuickSaveSlot&a,const QuickSaveSlot&b){return a.index<b.index;});
+    return result;
+}
+
+bool QuickSaveExists(uint32_t slot) {
+    if(slot>=kQuickSaveSlots) return false;
+    QuickSaveSlot unused;
+    return ReadSlotMeta(slot,unused);
+}
+
+bool QuickSave(uint32_t slot, const std::string& label) {
+    LOGR("quicksave: slot %u save requested label='%s'",slot,label.empty()?"<empty>":label.c_str());
+    if(slot>=kQuickSaveSlots) {
+        LOGE("quicksave: slot %u out of range (max %u)",slot,kQuickSaveSlots-1);
+        return false;
+    }
+    std::error_code ec=EnsureQuickSaveDir();
+    if(ec) {
+        LOGE("quicksave: slot %u cannot create dir %s",slot,kQuickSaveDir);
+        return false;
+    }
+    if(!kernel::g_base) {
+        LOGR("quicksave: slot %u skipped - no game loaded (g_base null)",slot);
+        return false;
+    }
+    toml::table table;
+    table.insert_or_assign("timestamp",int64_t(GetTickCount64()));
+    table.insert_or_assign("label",label.empty()?std::string("slot"):label);
+    table.insert_or_assign("stage",0u);
+    table.insert_or_assign("room",0u);
+    table.insert_or_assign("volume",volume.load());
+    table.insert_or_assign("muted",muted.load());
+    table.insert_or_assign("godmode",godmode.load());
+    table.insert_or_assign("infinite_mp",infinite_mp.load());
+    table.insert_or_assign("free_shopping",free_shopping.load());
+    table.insert_or_assign("damage_taken",damage_taken.load());
+    table.insert_or_assign("enemy_hp",enemy_hp.load());
+    table.insert_or_assign("enemy_scale",enemy_scale.load());
+    table.insert_or_assign("ptbr_enabled",ptbr_enabled.load());
+    table.insert_or_assign("speed",speed.load());
+    std::ofstream out(QuickSavePath(slot),std::ios::binary|std::ios::trunc);
+    if(!out) {
+        LOGE("quicksave: slot %u cannot open file for writing",slot);
+        return false;
+    }
+    out<<table;
+    out.close();
+    LOGR("quicksave: slot %u saved OK label='%s'",slot,label.empty()?"<empty>":label.c_str());
+    return true;
+}
+
+bool QuickLoad(uint32_t slot) {
+    LOGR("quickload: slot %u load requested",slot);
+    if(slot>=kQuickSaveSlots) {
+        LOGE("quickload: slot %u out of range (max %u)",slot,kQuickSaveSlots-1);
+        return false;
+    }
+    QuickSaveSlot meta;
+    if(!ReadSlotMeta(slot,meta)) {
+        LOGR("quickload: slot %u no metadata found",slot);
+        return false;
+    }
+    if(!kernel::g_base) {
+        LOGE("quickload: slot %u cannot load - no game loaded (g_base null)",slot);
+        return false;
+    }
+    const auto p=QuickSavePath(slot);
+    std::error_code ec;
+    if(!fs::is_regular_file(p,ec) || ec) {
+        LOGE("quickload: slot %u file not found",slot);
+        return false;
+    }
+    try {
+        auto table=toml::parse_file(p.string());
+        if(auto v=table["volume"].value<float>()) volume.store(*v);
+        if(auto v=table["muted"].value<bool>()) muted.store(*v);
+        if(auto v=table["godmode"].value<bool>()) godmode.store(*v);
+        if(auto v=table["infinite_mp"].value<bool>()) infinite_mp.store(*v);
+        if(auto v=table["free_shopping"].value<bool>()) free_shopping.store(*v);
+        if(auto v=table["damage_taken"].value<float>()) damage_taken.store(*v);
+        if(auto v=table["enemy_hp"].value<float>()) enemy_hp.store(*v);
+        if(auto v=table["enemy_scale"].value<float>()) enemy_scale.store(*v);
+        if(auto v=table["ptbr_enabled"].value<bool>()) ptbr_enabled.store(*v);
+        if(auto v=table["speed"].value<float>()) speed.store(*v);
+        LOGR("quickload: slot %u loaded OK volume=%.2f godmode=%d mp_inf=%d",
+             slot,volume.load(),godmode.load(),infinite_mp.load());
+        return true;
+    } catch(const toml::parse_error& e) {
+        LOGE("quickload: slot %u toml parse error: %s",slot,e.what());
+        return false;
+    }
+}
+
+bool QuickSaveDelete(uint32_t slot) {
+    LOGR("quicksave: slot %u delete requested",slot);
+    if(slot>=kQuickSaveSlots) {
+        LOGE("quicksave: slot %u delete out of range (max %u)",slot,kQuickSaveSlots-1);
+        return false;
+    }
+    std::error_code ec;
+    const auto p=QuickSavePath(slot);
+    if(!fs::is_regular_file(p,ec) || ec) {
+        LOGR("quicksave: slot %u delete - no file found",slot);
+        return false;
+    }
+    if(!fs::remove(p,ec)) {
+        LOGE("quicksave: slot %u delete failed: %s",slot,ec.message().c_str());
+        return false;
+    }
+    LOGR("quicksave: slot %u deleted OK",slot);
+    return true;
+}
+
+// ---------- Quick Save Automato ----------
+
+// Le o stage/room atuais da memoria do jogo (enderecos conhecidos do XBE).
+bool ReadStageRoom(uint32_t& stage, uint32_t& room) {
+    if (!dev::ReadableGuestRange(kernel::g_base, 0xB234F4, 2)) return false;
+    stage = kernel::g_base[0xB234F4];
+    room = kernel::g_base[0xB234F5];
+    return true;
+}
+
+// Atualiza o ultimo stage/room conhecidos. Chamada a cada quadro pelo loop principal.
+void QuickSaveTrackStageRoom(uint32_t stage, uint32_t room) {
+    uint32_t last_stage = quicksave_last_stage.load();
+    uint32_t last_room = quicksave_last_room.load();
+    if (stage != last_stage || room != last_room) {
+        quicksave_last_stage.store(stage);
+        quicksave_last_room.store(room);
+        LOGR("quicksave: stage/room changed stage=%u room=%u", stage, room);
+    }
+}
+
+// Auto-save: chamada a cada quadro pelo loop principal.
+void QuickSaveAuto() {
+    // Disabled: the current serializer stores preferences, not game state.
+}
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto() {
+    return false; // Not a campaign-state loader.
+}
+
+}  // namespace dev

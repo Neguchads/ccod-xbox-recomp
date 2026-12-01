@@ -92,7 +92,7 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 
 The dashboard reports the eight entries in the scoped audit at baseline `3578409`. It is a documentary snapshot, not a full feature inventory, new test result or release-readiness score.
 
-**Development track:** [Native Stage Select — PR #26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26) is an experimental campaign QA feature. Windows build, native transition and save-isolation evidence are required; it is not a certified release feature.
+**Development track:** Native Stage Select is experimental and restricted to original teleporter destinations in this integration candidate. The redesigned menu and graphics pipeline (TAA, FSR, HDR, DXR and DLSS) include incomplete or placeholder work and are not verified release features. The Quick Save prototype stores preferences, not campaign progress; automatic and hotkey activation are disabled in this candidate. See [consolidation status](docs/consolidation/HANDOFF.md).
 
 ## Castlevania recompilation ecosystem
 
@@ -168,7 +168,7 @@ No original ISO/XBE, generated game source, recompiled game DLL, commercial asse
 
 <a id="pt-br"></a>
 
-**Português (Brasil):** [Leia o guia completo em português](README.pt-BR.md).
+**Language:** [Brazilian Portuguese guide](README.pt-BR.md).
 
 ### Optional release verification
 

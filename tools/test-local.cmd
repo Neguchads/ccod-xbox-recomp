@@ -13,6 +13,10 @@ if exist "%CLANGXX%" goto :clangfound
 where "%CLANGXX%" >nul 2>nul || goto :noclang
 :clangfound
 if not exist .local mkdir .local
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_pc_prompts.cpp -o .local\test_pc_prompts.exe
+if errorlevel 1 exit /b 1
+.local\test_pc_prompts.exe
+if errorlevel 1 exit /b 1
 rem SDK: XBE_SDK_DIR, ou a primeira linha de .local\sdk-path.txt (relativa a esta pasta), ou ..\XboxXBERecomp
 set "SDK=..\XboxXBERecomp"
 if exist .local\sdk-path.txt set /p SDK=<.local\sdk-path.txt
@@ -83,6 +87,10 @@ if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_stage_select.cpp -o .local\test_stage_select.exe
 if errorlevel 1 exit /b 1
 .local\test_stage_select.exe
+if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_quicksave.cpp -o .local\test_quicksave.exe
+if errorlevel 1 exit /b 1
+.local\test_quicksave.exe
 if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_enemy_probe.cpp -o .local\test_enemy_probe.exe
 if errorlevel 1 exit /b 1

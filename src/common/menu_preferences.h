@@ -3,6 +3,13 @@
 #include <array>
 #include <cmath>
 
+#if defined(min)
+#undef min
+#endif
+#if defined(max)
+#undef max
+#endif
+
 namespace dev {
 inline float MenuContentScale(float width,float height) {
     if(!std::isfinite(width) || !std::isfinite(height) || width<=0 || height<=0) return 1;

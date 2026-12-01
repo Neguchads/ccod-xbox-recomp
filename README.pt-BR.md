@@ -38,6 +38,10 @@ O jogo só roda em Xbox original ou em emulador. Emulação de Xbox é pesada e 
 | Python (Pillow, NumPy) | Ferramentas offline: conversão de texturas e áudio do PS2, pareamento do pacote 4K com as texturas do Xbox. |
 | texconv (DirectXTex) | Comprime as texturas HD em BC7 com mipmaps, que a placa de vídeo lê direto. |
 
+## Estado experimental da integração
+
+O pipeline gráfico (TAA, FSR, HDR, DXR e DLSS) inclui código incompleto ou provisório; nenhuma capacidade em execução está certificada. A candidata de integração restaura o menu F1 completo anterior, restringe a seleção de fases aos teleportes nativos e desativa a ativação automática e por atalhos do Quick Save, pois o protótipo grava preferências, não a campanha. Consulte o [handoff de integração](docs/consolidation/HANDOFF.md).
+
 ## Destaques técnicos
 
 - **Hooks em funções recompiladas:** cada função do jogo pode ser substituída mantendo a original. Godmode, dificuldade e economia (ouro/EXP) passam pelo setter de atributos do próprio jogo, e o bônus do save de *Lament of Innocence* (estátua Moai) é liberado respondendo uma flag no leitor de flags.
