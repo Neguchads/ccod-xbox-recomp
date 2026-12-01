@@ -21,6 +21,9 @@ struct Destination { uint8_t stage, room, entry, flags; uint16_t text; bool exte
 inline constexpr std::array<uint8_t, 9> kKnownStages = {2, 3, 4, 6, 8, 9, 10, 11, 13};
 inline constexpr unsigned kMaxRoom = 127;
 
+// Declaracao antecipada (definicao em stage_select.h): destino estendido por indice.
+std::optional<Destination> ExtendedTarget(unsigned index);
+
 // Extended list: (stage, room, entry, flags, text)
 inline constexpr std::array<Destination, 27> kExtendedDestinations = {{
     // Garibaldi Temple (2)
@@ -98,5 +101,18 @@ inline bool Fresh(Request r, uint32_t now, uint8_t stage, uint8_t room) {
 }
 inline bool SafePoll(uint32_t caller, uint32_t busy, uint32_t pending, bool player, bool menu, bool blocked) {
     return caller == kPollCaller && !busy && !pending && player && !menu && !blocked;
+}
+
+// Converte um Destination em Request para envio via canal de requisicao.
+// O index eh calculado: nativo se index < kNativeEntryCount, estendido caso contrario.
+inline std::optional<Destination> DestinationAt(unsigned index) {
+    if (index < kNativeEntryCount) return std::nullopt;  // nativo lido na runtime
+    return ExtendedTarget(index - kNativeEntryCount);
+}
+
+// Monta um Request a partir de um Destination ja resolvido. O caller deve saber
+// se o destino e nativo ou estendido para montar o index correto.
+inline Request MakeRequest(const Destination& d, unsigned index, uint32_t now) {
+    return Request{index, d.stage, d.room, now};
 }
 }

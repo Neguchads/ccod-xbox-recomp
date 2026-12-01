@@ -832,7 +832,10 @@ void StageSelectPage() {
     ImGui::BeginDisabled(!candidate || request.load()!=0);
     if (ImGui::Button(Tr("Carregar fase"),MenuSize(-1,36)) && candidate) {
         status.store(Status::Queued);
-        request.store(Pack(*candidate));
+        unsigned idx = selected >= 0 && static_cast<unsigned>(selected) < kNativeEntryCount
+            ? static_cast<unsigned>(selected)
+            : kNativeEntryCount + (static_cast<unsigned>(selected) - kNativeEntryCount);
+        request.store(Pack(MakeRequest(*candidate, idx, NowMs())));
         menu_open.store(false);
     }
     ImGui::EndDisabled();
@@ -847,10 +850,8 @@ void StageSelectPage() {
         case Status::Submitted: ImGui::TextUnformatted(Tr("Solicitacao enviada. Confirme o destino no jogo."));break;
         default: break;
     }
-    ImGui::TextDisabled("%s", Tr("%u destinos disponiveis (nativos + estendidos)").c_str());
-    char countBuf[32]; std::snprintf(countBuf, sizeof(countBuf), "%u", totalCount);
-    ImGui::SameLine();
-    ImGui::TextUnformatted(countBuf);
+    char countBuf[64]; std::snprintf(countBuf, sizeof(countBuf), "%u destinos disponiveis (nativos + estendidos)", totalCount);
+    ImGui::TextDisabled("%s", countBuf);
 }
 void SavesPage() {
     Heading("Saves e sessao", "Arquivos de progresso do jogo. Carregamento usa o menu original.");

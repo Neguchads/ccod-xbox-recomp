@@ -1037,7 +1037,7 @@ bool QuickSave(uint32_t slot, const std::string& label) {
     // Sem kernel::g_base nao ha jogo carregado para salvar.
     if(!kernel::g_base) return false;
     toml::table table;
-    table.insert_or_assign("timestamp",GetTickCount64());
+    table.insert_or_assign("timestamp",int64_t(GetTickCount64()));
     table.insert_or_assign("label",label);
     // Captura variaveis de estado do dev_runtime que sao restauraveis.
     table.insert_or_assign("stage",0u);  // preenchido pelo jogo quando disponivel
