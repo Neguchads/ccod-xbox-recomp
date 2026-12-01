@@ -7,7 +7,7 @@ namespace dev::stage_select {
 // UI submits a one-shot request; only the native gameplay poll consumes it.
 // Defined in stage_select.cpp (single instance across all translation units).
 extern std::atomic<uint64_t> request;
-enum class Status { Idle, Queued, Rejected, Submitted };
+enum class Status : uint8_t { Idle, Queued, Rejected, Submitted };
 extern std::atomic<Status> status;
 uint32_t NowMs();
 bool Compatible(const uint8_t* base);

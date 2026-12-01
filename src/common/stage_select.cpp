@@ -7,7 +7,6 @@ namespace dev::stage_select {
 // Definida aqui (não inline no header) para garantir uma única instância
 // em todo o programa, evitando que cada unidade de tradução tenha sua própria cópia.
 std::atomic<uint64_t> request{0};
-enum class Status { Idle, Queued, Rejected, Submitted };
 std::atomic<Status> status{Status::Idle};
 
 uint32_t NowMs() {
