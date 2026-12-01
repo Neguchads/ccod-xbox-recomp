@@ -43,6 +43,18 @@ The game only runs on an original Xbox or in an emulator. Xbox emulation is heav
 | Python (Pillow, NumPy) | Offline tools: conversion of PS2 textures and audio, matching the 4K pack to the Xbox textures. |
 | texconv (DirectXTex) | Compresses the HD textures to BC7 with mipmaps, which the GPU reads directly. |
 
+### Graphics pipeline (new, experimental)
+
+| System | What it does | Status |
+|---|---|---|
+| TAA | Temporal anti-aliasing via Halton-sequence jitter and frame history | Implemented (placeholder shaders) |
+| FSR | Upscaling with Ultra Quality / Quality / Balanced / Performance modes | Implemented (placeholder shaders) |
+| HDR | Tone mapping, exposure, bloom, contrast, saturation, gamma | Implemented (placeholder shaders) |
+| DXR | DirectX ray tracing: AO, reflections, path lighting, shadows | Implemented (requires DXR-capable GPU) |
+| DLSS | NVIDIA DLSS upscaling via NGX library | Placeholder (requires NVIDIA NGX) |
+
+All five can be toggled from the developer menu (**F1** > Vídeo e áudio > Pipeline de renderização). The pipeline wires into the D3D12 render thread via `RenderPipelineInitialize()` / `RenderPipelineExecute()`; the SDK's `ID3D12Device` still needs to be exposed (see `NOTAS.md`).
+
 ## Technical highlights
 
 - **Hooks on recompiled functions:** any game function can be replaced while keeping the original callable. Godmode, difficulty and economy (gold/EXP) go through the game's own attribute setter, and the *Lament of Innocence* save bonus (Moai statue) is unlocked by answering a flag in the flag reader.

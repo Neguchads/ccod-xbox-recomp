@@ -464,3 +464,129 @@ void recomp_menu_advance(RecompMenu *ui, float frames) {
         ui->status_frame_fraction = elapsed - (float)whole;
     }
 }
+
+/* ---- ImGui presentation -------------------------------------------------- */
+
+#include <imgui.h>
+
+static void render_row_text(RecompMenu *ui, const RecompMenuItem *it) {
+    int value = 0;
+    if (!recomp_menu_current_value(ui, it, &value)) {
+        ImGui::TextDisabled("%s", it->label);
+        return;
+    }
+    ImGui::PushID((int)(it - ui->config.items));
+    if (it->type == RECOMP_MENU_BOOL) {
+        bool b = value != 0;
+        if (ImGui::Checkbox(it->label, &b)) {
+            menu_set_value(ui->config.callbacks.context, it, b ? 1 : 0);
+            if (ui->config.callbacks.save)
+                ui->config.callbacks.save(ui->config.callbacks.context);
+        }
+    } else if (it->type == RECOMP_MENU_INT) {
+        if (ImGui::SliderInt(it->label, &value, it->minimum, it->maximum)) {
+            menu_set_value(ui->config.callbacks.context, it, value);
+            if (ui->config.callbacks.save)
+                ui->config.callbacks.save(ui->config.callbacks.context);
+        }
+    } else if (it->type == RECOMP_MENU_CHOICE) {
+        int idx = value - item->minimum;
+        if (idx < 0) idx = 0;
+        if (idx >= (int)item->choice_count) idx = item->choice_count - 1;
+        if (ImGui::Combo(it->label, &idx, item->choices, item->choice_count)) {
+            int newval = item->choice_values ? item->choice_values[idx]
+                                             : item->minimum + idx;
+            menu_set_value(ui->config.callbacks.context, it, newval);
+            if (ui->config.callbacks.save)
+                ui->config.callbacks.save(ui->config.callbacks.context);
+        }
+    } else if (it->type == RECOMP_MENU_ACTION) {
+        if (ImGui::Button(it->label)) {
+            menu_run_action(ui->config.callbacks.context, it);
+            if (ui->config.callbacks.save)
+                ui->config.callbacks.save(ui->config.callbacks.context);
+        }
+    } else if (it->type == RECOMP_MENU_TEXT) {
+        ImGui::TextDisabled("%s: %s", it->label, "<text edit>");
+    }
+    ImGui::PopID();
+}
+
+int recomp_menu_render_imgui(RecompMenu *ui) {
+    if (!ui || !ui->open) return 0;
+
+    ImGui::SetNextWindowSize(ImVec2(700, 500), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(100, 100), ImGuiCond_FirstUseEver);
+    bool open = ui->open;
+    if (!ImGui::Begin(ui->config.title ? ui->config.title : "Menu",
+                      &open, ImGuiWindowFlags_NoCollapse)) {
+        ImGui::End();
+        ui->open = false;
+        return 0;
+    }
+    ui->open = open;
+
+    ImGui::Text("%s", ui->config.title ? ui->config.title : "Menu");
+    ImGui::Separator();
+
+    size_t total = ui->config.item_count;
+    for (size_t i = 0; i < total; ++i) {
+        const RecompMenuItem *it = &ui->config.items[i];
+        int value = 0;
+        if (!recomp_menu_current_value(ui, it, &value)) {
+            ImGui::TextDisabled("%s", it->label);
+            continue;
+        }
+        ImGui::PushID((int)i);
+        if (it->type == RECOMP_MENU_BOOL) {
+            bool b = value != 0;
+            if (ImGui::Checkbox(it->label, &b)) {
+                menu_set_value(ui->config.callbacks.context, it, b ? 1 : 0);
+                if (ui->config.callbacks.save)
+                    ui->config.callbacks.save(ui->config.callbacks.context);
+            }
+        } else if (it->type == RECOMP_MENU_INT) {
+            if (ImGui::SliderInt(it->label, &value, it->minimum, it->maximum)) {
+                menu_set_value(ui->config.callbacks.context, it, value);
+                if (ui->config.callbacks.save)
+                    ui->config.callbacks.save(ui->config.callbacks.context);
+            }
+        } else if (it->type == RECOMP_MENU_CHOICE) {
+            int idx = value - item->minimum;
+            if (idx < 0) idx = 0;
+            if (idx >= (int)item->choice_count) idx = item->choice_count - 1;
+            if (ImGui::Combo(it->label, &idx, item->choices, item->choice_count)) {
+                int newval = item->choice_values ? item->choice_values[idx]
+                                                 : item->minimum + idx;
+                menu_set_value(ui->config.callbacks.context, it, newval);
+                if (ui->config.callbacks.save)
+                    ui->config.callbacks.save(ui->config.callbacks.context);
+            }
+        } else if (it->type == RECOMP_MENU_ACTION) {
+            if (ImGui::Button(it->label)) {
+                menu_run_action(ui->config.callbacks.context, it);
+                if (ui->config.callbacks.save)
+                    ui->config.callbacks.save(ui->config.callbacks.context);
+            }
+        } else if (it->type == RECOMP_MENU_TEXT) {
+            ImGui::TextDisabled("%s: <text edit>", it->label);
+        }
+        ImGui::PopID();
+    }
+
+    ImGui::TextDisabled("Press F1 to close");
+    ImGui::End();
+
+    if (!ui->open) {
+        if (ui->config.callbacks.visibility_changed)
+            ui->config.callbacks.visibility_changed(ui->config.callbacks.context, 0);
+    }
+    return ui->open;
+}
+
+void recomp_menu_toggle(RecompMenu *ui) {
+    if (!ui) return;
+    if (ui->open) recomp_menu_close(ui);
+    else recomp_menu_open(ui);
+}
+

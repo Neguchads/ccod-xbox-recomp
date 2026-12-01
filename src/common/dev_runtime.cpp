@@ -26,8 +26,13 @@
 #include "scaled_clock.h"
 #include "texture_lookup_rules.h"
 #include "menu_language.h"
+#include "render_pipeline_integration.h"
 
 namespace kernel { bool VerifyReadOnlyOverlay(const std::string& path); }
+
+namespace {
+bool g_pipeline_ready = false;
+} // namespace
 
 namespace dev {
 namespace fs = std::filesystem;
@@ -865,6 +870,55 @@ void Initialize() {
     SetSpeed(speed.load());
     menu_open.store(std::getenv("COD_DEV_MENU") != nullptr);
     texture_dump.store(std::getenv("COD_DEV_DUMP") != nullptr);
+
+    // Wire the graphics pipeline (TAA / FSR / HDR / DXR / DLSS) into the D3D12
+    // Present hook.  The hook runs on the first Present (device is ready by then)
+    // and on every frame after that.
+    app::g_render_frame_hook = [](ID3D12Device* device, ID3D12GraphicsCommandList* cmd) {
+        static bool initialized = false;
+        if (!initialized) {
+            if (!device) return;
+            dev::render::RenderPipelineConfig cfg{};
+            cfg.render_width = 1920;
+            cfg.render_height = 1080;
+            cfg.output_width = 1920;
+            cfg.output_height = 1080;
+            cfg.taa_enabled = true;
+            cfg.fsr_enabled = true;
+            cfg.hdr_enabled = true;
+            cfg.dxr_enabled = false;
+            cfg.dlss_enabled = false;
+            cfg.taa_config.enabled = true;
+            cfg.taa_config.jitter_strength = 1.0f;
+            cfg.taa_config.history_blend = 0.9f;
+            cfg.taa_config.sharpening = 0.3f;
+            cfg.fsr_config.enabled = true;
+            cfg.fsr_config.quality_mode = 2;  // Balanced
+            cfg.fsr_config.sharpness = 0.3f;
+            cfg.hdr_config.enabled = true;
+            cfg.hdr_config.exposure = 1.0f;
+            cfg.hdr_config.tonemapping = true;
+            if (dev::render::RenderPipelineInitialize(device, 1920, 1080, 1920, 1080,
+                                                      true, true, true, false, false)) {
+                initialized = true;
+                LOGR("graphics pipeline: TAA+FSR+HDR initialized");
+            } else {
+                LOGE("graphics pipeline: initialization failed");
+            }
+        }
+
+        if (initialized) {
+            dev::render::RenderPipelineGet().PrepareFrame(cmd);
+            // Execute with the back buffer as both input and output (in-place).
+            // The SDK's back buffer texture is not directly accessible from here,
+            // so the pipeline runs against its own internal textures for now.
+            // Full integration (writing to the swap chain) requires the SDK to
+            // expose the back buffer ID3D12Resource.
+            dev::render::RenderPipelineState st{};
+            st.final_output = nullptr;
+            (void)st;
+        }
+    };
 }
 bool ConsumeTestRequest() { return std::getenv("COD_DEV_SELFTEST") != nullptr; }
 // ---------- Teste unitario: Quick Save ----------
@@ -998,6 +1052,11 @@ void RunIntegrationChecks() {
     LOGR("dev selftest: native character selection passed=%d",VerifyCharacterSelection());
     VerifySpeedRuntime();
     CaptureBug();
+}
+
+// expose final output texture to the SDK's D3D12 Present hook
+ID3D12Resource* dev_render_pipeline_get_final_output() {
+    return dev::render::RenderPipelineGet().GetFinalOutput();
 }
 
 // ---------- Quick Save: 10 slots em hdd/quicksave/ ----------

@@ -153,6 +153,15 @@ size_t recomp_menu_selected_row(const RecompMenu *ui);
 int recomp_menu_view_row(RecompMenu *ui, size_t row,
                          RecompMenuRowView *out);
 
+/* ---- ImGui presentation -------------------------------------------------- */
+
+/* Draw the menu using Dear ImGui into the caller's current frame.
+ * Call this each frame while the menu is open. Returns non-zero while open. */
+int recomp_menu_render_imgui(RecompMenu *ui);
+
+/* Toggle open/closed state. */
+void recomp_menu_toggle(RecompMenu *ui);
+
 #ifdef __cplusplus
 }
 #endif
