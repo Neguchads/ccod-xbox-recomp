@@ -878,16 +878,23 @@ void SavesPage() {
             if(QuickSave(selected,label)) {
                 slots=QuickSaveList();
                 label[0]='\0';
+                // selecionar o slot que acabou de ser salvo para habilitar o load
+                if(!slots.empty()) selected=slots.back().index;
             }
         }
         ImGui::SameLine();
         if(ImGui::Button(Tr("Apagar slot")) && QuickSaveExists(selected)) {
             QuickSaveDelete(selected);
             slots=QuickSaveList();
+            if(!slots.empty() && !QuickSaveExists(selected)) selected=slots.front().index;
         }
         if(slots.empty()) {
             ImGui::TextUnformatted(Tr("Nenhum slot salvo."));
         } else {
+            // garantir que selected aponte para um slot valido
+            bool found=false;
+            for(const auto& s:slots) if(s.index==selected) {found=true;break;}
+            if(!found) selected=slots.front().index;
             ImGui::BeginChild("##quicksave_list",ImVec2(0,120),true);
             for(const auto& s:slots) {
                 char buf[128];

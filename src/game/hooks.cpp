@@ -471,11 +471,22 @@ X86_FUNC(sub_002F6B00) {
         const auto queued=Unpack(request.exchange(0));
         const auto reject=[](){status.store(Status::Rejected);LOGR("stage select: request rejected by runtime guard");};
         uint32_t busy=0,pending=0;uint8_t stage=0,room=0;
-        if (!queued || !Compatible(base) || !Read(base,0xB234F4,stage) || !Read(base,0xB234F5,room) ||
-            !Fresh(*queued,NowMs(),stage,room) || !Read(base,0xB23528,busy) || !Read(base,0xB2352C,pending) ||
-            !SafePoll(caller,busy,pending,PlayerReady(base),dev::NativeMenuActive(base),Blocked(base)) ||
-            ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024) ||
-            !Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) reject();
+        uint32_t compat = Compatible(base) ? 1u : 0u;
+        uint32_t playerReady = PlayerReady(base) ? 1u : 0u;
+        uint32_t menuActive = dev::NativeMenuActive(base) ? 1u : 0u;
+        uint32_t blocked = Blocked(base) ? 1u : 0u;
+        if (!queued) { reject(); LOGR("stage select: reject - no queued request"); }
+        else if (!compat) { reject(); LOGR("stage select: reject - incompatible image"); }
+        else if (!Read(base,0xB234F4,stage) || !Read(base,0xB234F5,room)) { reject(); LOGR("stage select: reject - cannot read stage/room"); }
+        else if (!Fresh(*queued,NowMs(),stage,room)) { reject(); LOGR("stage select: reject - not fresh (req stage=%u room=%u, cur stage=%u room=%u)", queued->stage, queued->room, stage, room); }
+        else if (!Read(base,0xB23528,busy) || !Read(base,0xB2352C,pending)) { reject(); LOGR("stage select: reject - cannot read busy/pending"); }
+        else if (!SafePoll(caller,busy,pending,playerReady!=0,menuActive!=0,blocked!=0)) {
+            reject();
+            LOGR("stage select: reject - unsafe poll (caller=%08X busy=%u pending=%u player=%u menu=%u blocked=%u)",
+                 caller,busy,pending,playerReady,menuActive,blocked);
+        }
+        else if (ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024)) { reject(); LOGR("stage select: reject - stack not writable"); }
+        else if (!Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) { reject(); LOGR("stage select: reject - memory not writable"); }
         else if (const auto dest = queued->index < kNativeEntryCount
             ? Target(base, queued->index)
             : ExtendedTarget(queued->index - kNativeEntryCount);
