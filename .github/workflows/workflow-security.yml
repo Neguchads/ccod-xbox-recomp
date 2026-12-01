@@ -3,7 +3,7 @@ name: Workflow security (zizmor)
 'on':
   pull_request:
   push:
-    branches: ["publish/public-safe"]
+    branches: ["main"]
     paths:
       - ".github/workflows/**"
       - ".github/zizmor.yml"

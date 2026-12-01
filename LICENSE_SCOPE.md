@@ -1,5 +1,10 @@
 # License scope and third-party rights
 
+English · [Português (Brasil)](#pt-br)
+<a id="pt-br"></a>
+
+# License scope and third-party rights
+
 The MIT license in [LICENSE](LICENSE) is proposed for **original project code
 and documentation authored and owned by Neguchads only**.
 
