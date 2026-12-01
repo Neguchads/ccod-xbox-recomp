@@ -1054,6 +1054,11 @@ void RunIntegrationChecks() {
     CaptureBug();
 }
 
+// expose final output texture to the SDK's D3D12 Present hook
+ID3D12Resource* dev_render_pipeline_get_final_output() {
+    return dev::render::RenderPipelineGet().GetFinalOutput();
+}
+
 // ---------- Quick Save: 10 slots em hdd/quicksave/ ----------
 namespace {
 constexpr char kQuickSaveDir[] = "hdd/quicksave";
