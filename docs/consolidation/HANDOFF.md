@@ -25,3 +25,11 @@ On the supplied local source snapshot with the earlier native-only patch applied
 ## Merge boundary
 
 Do not promote to main or release. Do not merge this integration into development until candidate CI and technical review pass, including local Windows linkage (new menu/runtime source interactions), stage transition and save isolation. Keep old branches until semantic equivalence/ownership is verified. No game data, generated code, proprietary binary, save or private local note was added.
+
+## CI follow-up — 2026-12-01
+
+For integration commit `0cd34004f0ad2c4620643a3b7d1aa85e6596ce14`, GitHub Actions completed Python helpers (#73), advanced quality (#61), workflow security/zizmor (#49), and source-only regression (#65, both Linux and Windows including public hygiene and packaging) successfully. CodeQL (#61) failed for both languages at Analyze source because init used v4.39.4 and analyze used v4.39.5. Both actions are now pinned to the same verified upstream v4.39.5 commit `915412ff23e8b7659517e607487dbeae018f2934`; Dependabot groups CodeQL action updates. The previous results apply only to the previous commit. New CI must run.
+
+The pinned XboxXBERecomp SDK's `runtime/app/app.h` does not declare `app::g_render_frame_hook`. Remove the incompatible automatic pipeline registration and unused output accessor, and exclude the unfinished renderer and replacement menu translation units from the host build while preserving their sources and history. The original renderer and full F1 menu remain the integration path. Quick Save's runtime self-test assumed no guest image and empty live slots but ran with a loaded image, potentially writing files; remove the unsafe self-test and unlinked standalone executable from the local runner. Remove per-frame prototype tracking/auto-save call. Do not claim Quick Save support or a fully built executable. The isolated settings prototype remains in source, not a campaign save.
+
+Exact blob comparisons against archived main: automation/security-ci-licenses has identical Dependabot, LICENSE and LICENSE_SCOPE blobs, but workflow-security differs. The old chore/CI Dependabot and CI files, supply-chain branch workflow, and Windows regression branch workflow differ from main. Retain these branches for semantic review; no deletions. Full Windows build, runtime testing and new checks are still required.

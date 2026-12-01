@@ -27,6 +27,9 @@ include(${SDK}/cmake/XbeRecomp.cmake)
 
 file(GLOB XBE_HOST_SOURCES CONFIGURE_DEPENDS src/*/*.cpp)
 list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/game/")
+# Retain experimental sources for review without linking unfinished menu/renderer prototypes.
+set(COD_EXPERIMENTAL_SOURCES "/src/common/(game_menu|recomp_menu|render_(dlss|dxr|fsr|hdr|pipeline|pipeline_integration|taa))[.](c|cpp)$")
+list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "${COD_EXPERIMENTAL_SOURCES}")
 
 # partitions as xbe_symbols wrote them into config/game.toml
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS config/game.toml)
@@ -67,6 +70,7 @@ list(FILTER COD_HOST_SOURCES EXCLUDE REGEX "/runtime/core/input[.]cpp$")
 list(FILTER COD_HOST_SOURCES EXCLUDE REGEX "/runtime/cpu/dispatch[.]cpp$")
 list(FILTER COD_HOST_SOURCES EXCLUDE REGEX "/runtime/kernel/objects[.]cpp$")
 list(FILTER COD_HOST_SOURCES EXCLUDE REGEX "/runtime/kernel/xboxkrnl[.]cpp$")
+list(FILTER COD_HOST_SOURCES EXCLUDE REGEX "${COD_EXPERIMENTAL_SOURCES}")
 set_property(TARGET CastlevaniaCOD PROPERTY SOURCES ${COD_HOST_SOURCES})
 set_source_files_properties(src/common/input_extension.cpp PROPERTIES
     INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:SDL3::SDL3-static,INTERFACE_INCLUDE_DIRECTORIES>")
