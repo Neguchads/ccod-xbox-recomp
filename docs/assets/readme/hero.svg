@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+<title id="title">Castlevania: Curse of Darkness — Recomp</title><desc id="desc">Original vector illustration of a Gothic fortress, with native Xbox recompilation project branding.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101017"/><stop offset=".62" stop-color="#25202c"/><stop offset="1" stop-color="#401e32"/></linearGradient><radialGradient id="moon"><stop stop-color="#f1d2a2"/><stop offset="1" stop-color="#a75d55"/></radialGradient><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d3aa83" stroke-opacity=".07"/></pattern></defs>
+<rect x="1" y="1" width="1118" height="358" rx="22" fill="url(#bg)" stroke="#735368" stroke-width="2"/><rect x="2" y="2" width="1116" height="356" rx="22" fill="url(#grid)"/>
+<circle cx="912" cy="127" r="93" fill="url(#moon)" opacity=".91"/><circle cx="912" cy="127" r="109" fill="none" stroke="#d2a67e" stroke-opacity=".24"/>
+<path d="M636 311 697 241 731 255 790 190 843 245 918 197 1001 251 1110 187V337H636Z" fill="#382c40"/>
+<path d="M660 332V255H692V223L712 194 732 223V255H757V180L777 151 797 180V220H826V125L858 77 890 125V225H914V182L935 148 956 182V255H981V218L1001 189 1021 218V255H1050V232L1072 201 1093 232V332Z" fill="#13121b" stroke="#6b4657" stroke-width="1.5"/>
+<path d="M846 142Q858 118 870 142V175H846ZM769 190Q777 175 785 190V207H769ZM927 194Q935 179 943 194V211H927ZM848 263Q858 236 868 263V316H848Z" fill="#c4986f" opacity=".66"/>
+<path d="M40 38H1080M40 322H1080" stroke="#bf946b" stroke-opacity=".35"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#ead9c4"><text x="62" y="80" font-size="13" letter-spacing="4" fill="#d2aa81">NEGUCHADS / RECOMPILATION PROJECTS</text>
+<text x="60" y="137" font-size="46" font-weight="700" letter-spacing="-1">CASTLEVANIA</text><text x="60" y="189" font-size="49" font-family="Georgia,serif" font-weight="700">Curse of Darkness</text>
+<path d="M62 210H572" stroke="#bf946b" stroke-width="2"/><text x="62" y="247" font-size="25" font-weight="700" letter-spacing="5" fill="#d5a780">RECOMPILED</text>
+<text x="62" y="284" font-size="15" fill="#c8bcc8">Original Xbox • Native Windows • Experimental fan project</text></g>
+<text x="1074" y="315" text-anchor="end" fill="#c8a58a" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">STATIC x86 / AOT</text></svg>
