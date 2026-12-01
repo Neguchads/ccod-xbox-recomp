@@ -213,4 +213,37 @@ bool QuickLoad(uint32_t slot);
 bool QuickSaveDelete(uint32_t slot);
 // Verifica se o slot tem save valido.
 bool QuickSaveExists(uint32_t slot);
+
+// ---------- Quick Save Automato ----------
+// Configuracao de auto-save (carregada/salva em settings.toml).
+inline std::atomic<bool> quicksave_enabled{false};   // auto-save ligado/desligado
+inline std::atomic<uint32_t> quicksave_interval_ms{300000};  // 5 minutos default
+inline std::atomic<uint32_t> quicksave_slot{0};      // slot usado pelo auto-save
+inline std::atomic<uint64_t> quicksave_last_ms{0};   // ultimo auto-save (ms)
+inline std::atomic<uint32_t> quicksave_last_stage{0}; // ultima area salva
+inline std::atomic<uint32_t> quicksave_last_room{0};  // ultima sala salva
+
+// Auto-save: chamada a cada quadro pelo loop principal. Salva so se passou o intervalo
+// ou se mudou a area/sala. Nao sobrescreve saves manuais do jogador.
+void QuickSaveAuto();
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto();
+
+// Atualiza o ultimo stage/room conhecidos (chamado a cada quadro).
+void QuickSaveTrackStageRoom(uint32_t stage, uint32_t room);
+
+// Auto-save: chamada a cada quadro pelo loop principal.
+void QuickSaveAuto();
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto();
+
+// Le o stage/room atuais da memoria do jogo.
+bool ReadStageRoom(uint32_t& stage, uint32_t& room);
+
+// Retorna o ultimo stage conhecido.
+inline uint32_t QuickSaveLastStage() { return quicksave_last_stage.load(); }
+// Retorna o ultimo room conhecido.
+inline uint32_t QuickSaveLastRoom() { return quicksave_last_room.load(); }
 }

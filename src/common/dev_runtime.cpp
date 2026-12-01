@@ -228,6 +228,10 @@ void Load(const void* raw) {
     shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
     godmode.store(table["godmode"].value_or(false));
     fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
+    // Quick Save automato
+    quicksave_enabled.store(table["quicksave_enabled"].value_or(false));
+    quicksave_interval_ms.store(table["quicksave_interval_ms"].value_or(300000u));
+    quicksave_slot.store(table["quicksave_slot"].value_or(0u));
     const float saved_speed=table["game_speed"].value_or(1.0f);
     speed.store(std::isfinite(saved_speed)?std::clamp(saved_speed,float(kMinSpeed),float(kMaxSpeed)):1.0f);
     selected_profile=std::clamp(table["selected_profile"].value_or(0),0,4);
@@ -321,6 +325,10 @@ void Save(void* raw) {
     table.insert_or_assign("post_shader", shader.load());
     table.insert_or_assign("godmode",godmode.load());
     table.insert_or_assign("fairy_no_push_hector",fairy_no_push_hector.load());
+    // Quick Save automato
+    table.insert_or_assign("quicksave_enabled",quicksave_enabled.load());
+    table.insert_or_assign("quicksave_interval_ms",quicksave_interval_ms.load());
+    table.insert_or_assign("quicksave_slot",quicksave_slot.load());
     table.insert_or_assign("game_speed",speed.load());
     table.insert_or_assign("selected_profile",selected_profile);
     for(size_t i=0;i<user_profiles.size();++i) {
@@ -745,6 +753,24 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         }
         if (wp == VK_F8) { CaptureBug(); return true; }
         if (wp == VK_F9) { muted.store(!muted.load()); return true; }
+        if (wp == VK_F5) {
+            uint32_t slot = quicksave_slot.load();
+            if (QuickSave(slot, "hotkey-F5")) {
+                LOGR("quicksave: hotkey F5 - saved slot %u", slot);
+            } else {
+                LOGE("quicksave: hotkey F5 - save failed slot %u", slot);
+            }
+            return true;
+        }
+        if (wp == VK_F12) {
+            uint32_t slot = quicksave_slot.load();
+            if (QuickLoad(slot)) {
+                LOGR("quicksave: hotkey F12 - loaded slot %u", slot);
+            } else {
+                LOGE("quicksave: hotkey F12 - load failed slot %u", slot);
+            }
+            return true;
+        }
     }
     int key = -1;
     bool down = false;
@@ -1132,4 +1158,69 @@ bool QuickSaveDelete(uint32_t slot) {
     LOGR("quicksave: slot %u deleted OK",slot);
     return true;
 }
+
+// ---------- Quick Save Automato ----------
+
+// Le o stage/room atuais da memoria do jogo (enderecos conhecidos do XBE).
+bool ReadStageRoom(uint32_t& stage, uint32_t& room) {
+    if (!kernel::g_base) return false;
+    return dev::ReadableGuestRange(kernel::g_base, 0xB234F4, 8) &&
+        std::memcpy(&stage, kernel::g_base + 0xB234F4, 4), true &&
+        std::memcpy(&room, kernel::g_base + 0xB234F5, 4), true;
 }
+
+// Atualiza o ultimo stage/room conhecidos. Chamada a cada quadro pelo loop principal.
+void QuickSaveTrackStageRoom(uint32_t stage, uint32_t room) {
+    uint32_t last_stage = quicksave_last_stage.load();
+    uint32_t last_room = quicksave_last_room.load();
+    if (stage != last_stage || room != last_room) {
+        quicksave_last_stage.store(stage);
+        quicksave_last_room.store(room);
+        LOGR("quicksave: stage/room changed stage=%u room=%u", stage, room);
+    }
+}
+
+// Auto-save: chamada a cada quadro pelo loop principal.
+void QuickSaveAuto() {
+    if (!quicksave_enabled.load()) return;
+    if (!kernel::g_base) return;
+
+    uint64_t now = GetTickCount64();
+    uint64_t last = quicksave_last_ms.load();
+    uint32_t interval = quicksave_interval_ms.load();
+
+    // Verifica se passou o intervalo
+    if (now - last < interval) return;
+
+    // Verifica se mudou a area/sala
+    uint32_t cur_stage = 0, cur_room = 0;
+    if (!ReadStageRoom(cur_stage, cur_room)) {
+        return;  // nao conseguiu ler, nao salva
+    }
+
+    bool changed = (cur_stage != quicksave_last_stage.load() || cur_room != quicksave_last_room.load());
+    if (!changed && (now - last < interval * 2)) return;  // nao mudou e nao passou o dobro do intervalo
+
+    uint32_t slot = quicksave_slot.load();
+    std::string label = "auto-" + std::to_string(cur_stage) + "-" + std::to_string(cur_room);
+
+    if (QuickSave(slot, label)) {
+        quicksave_last_ms.store(now);
+        quicksave_last_stage.store(cur_stage);
+        quicksave_last_room.store(cur_room);
+        LOGR("quicksave: auto-saved slot %u stage=%u room=%u", slot, cur_stage, cur_room);
+    }
+}
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto() {
+    if (!quicksave_enabled.load()) {
+        LOGR("quickload: auto-load disabled");
+        return false;
+    }
+    uint32_t slot = quicksave_slot.load();
+    LOGR("quickload: auto-loading slot %u", slot);
+    return QuickLoad(slot);
+}
+
+}  // namespace dev

@@ -938,6 +938,46 @@ void SavesPage() {
         ImGui::EndDisabled();
     }
     ImGui::Separator();
+    ImGui::TextWrapped("%s",Tr("Quick Save Automatico"));
+    ImGui::TextWrapped("%s",Tr("Auto-save salva a cada intervalo e ao mudar de area/sala."));
+    {
+        static bool scanned_auto=false;
+        static char interval_buf[16]={};
+        static char slot_buf[8]={};
+        bool enabled = dev::quicksave_enabled.load();
+        uint32_t interval_ms = dev::quicksave_interval_ms.load();
+        uint32_t slot = dev::quicksave_slot.load();
+        if (!scanned_auto) {
+            std::snprintf(interval_buf, sizeof(interval_buf), "%u", interval_ms / 1000);
+            std::snprintf(slot_buf, sizeof(slot_buf), "%u", slot);
+            scanned_auto = true;
+        }
+        ImGui::Checkbox(Tr("Salvar automaticamente"), &enabled);
+        dev::quicksave_enabled.store(enabled);
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", Tr("F5 = Quick Save  |  F12 = Quick Load"));
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", Tr("Arquivos salvos em hdd/quicksave/."));
+        ImGui::InputText(Tr("Intervalo (segundos)"), interval_buf, sizeof(interval_buf), ImGuiInputTextFlags_CharsDecimal);
+        if (ImGui::IsItemDeactivatedAfterEdit()) {
+            int val = std::atoi(interval_buf);
+            if (val < 1) val = 1;
+            if (val > 3600) val = 3600;
+            dev::quicksave_interval_ms.store(uint32_t(val) * 1000u);
+            LOGR("quicksave: UI - interval set to %u seconds", val);
+        }
+        ImGui::SameLine();
+        ImGui::InputText(Tr("Slot do auto-save"), slot_buf, sizeof(slot_buf), ImGuiInputTextFlags_CharsDecimal);
+        if (ImGui::IsItemDeactivatedAfterEdit()) {
+            int val = std::atoi(slot_buf);
+            if (val < 0) val = 0;
+            if (val >= (int)kQuickSaveSlots) val = int(kQuickSaveSlots) - 1;
+            dev::quicksave_slot.store(uint32_t(val));
+            LOGR("quicksave: UI - auto-save slot set to %u", val);
+        }
+        ImGui::TextDisabled("Proximo auto-save em ~%llu segundos", (dev::quicksave_interval_ms.load() - (GetTickCount64() - dev::quicksave_last_ms.load())) / 1000);
+    }
+    ImGui::Separator();
     ImGui::TextWrapped("%s",Tr("Para carregar outro slot, reinicie no titulo e escolha Load Game. O progresso que ainda nao foi salvo sera perdido."));
     if(ImGui::Button(Tr("Reiniciar no titulo / carregar save"))) ImGui::OpenPopup("###confirm_restart");
     if(ImGui::BeginPopupModal((std::string(Tr("Confirmar reinicio"))+"###confirm_restart").c_str(),nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
