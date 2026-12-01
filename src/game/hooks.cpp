@@ -466,6 +466,16 @@ std::optional<Request> CurrentRequest(const uint8_t* base,unsigned index) {
 X86_FUNC(sub_002F6B00) {
     using namespace dev::stage_select;
     uint32_t caller=0;
+    // Log every call for debugging - low frequency (once per second)
+    static uint32_t last_log=0;
+    uint32_t now=GetTickCount64();
+    if(request.load() && now-last_log>1000) {
+        LOGR("stage select: hook called - request=%llu base_match=%d caller_match=%d menu_open=%d",
+             request.load(), base==kernel::g_base ? 1 : 0,
+             Read(base,ctx.esp,caller) && caller==kPollCaller ? 1 : 0,
+             dev::menu_open.load() ? 1 : 0);
+        last_log=now;
+    }
     // The same poll is used in other states; intercept only the active gameplay caller.
     if (request.load() && base==kernel::g_base && Read(base,ctx.esp,caller) && caller==kPollCaller && !dev::menu_open.load()) {
         const auto queued=Unpack(request.exchange(0));

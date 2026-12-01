@@ -802,7 +802,13 @@ void StageSelectPage() {
     static int selected=-1;
     const auto* base=kernel::g_base;
     const bool compatible=Compatible(base);
-    if (!compatible) ImGui::TextDisabled("%s",Tr("Imagem do jogo nao confirmada."));
+    if (!compatible) {
+        ImGui::TextDisabled("%s",Tr("Imagem do jogo nao confirmada."));
+        LOGR("stageselect: page shown but image incompatible - Compatible(base) returned false");
+    } else {
+        LOGR("stageselect: page shown - image compatible, %u native + %u extended destinations available",
+             kNativeEntryCount, ExtendedCount());
+    }
 
     // Lista combinada: nativa (tabela XBE) + estendida (compilada)
     const unsigned nativeCount = compatible ? kNativeEntryCount : 0;
@@ -824,7 +830,11 @@ void StageSelectPage() {
             char label[128];
             std::snprintf(label, sizeof(label), "%s / %u%s##stage%u",
                 AreaName(dest->stage), unsigned(dest->room), dest->extended ? " [est]" : "", i);
-            if (ImGui::Selectable(label, selected == int(i))) selected = int(i);
+            if (ImGui::Selectable(label, selected == int(i))) {
+                selected = int(i);
+                LOGR("stageselect: user selected index=%u stage=%u room=%u entry=%u extended=%u",
+                     i, dest->stage, dest->room, dest->entry, dest->extended ? 1u : 0u);
+            }
         }
         ImGui::EndCombo();
     }
@@ -837,12 +847,18 @@ void StageSelectPage() {
             : kNativeEntryCount + (static_cast<unsigned>(selected) - kNativeEntryCount);
         request.store(Pack(MakeRequest(*candidate, idx, NowMs())));
         menu_open.store(false);
+        LOGR("stageselect: request queued - index=%u stage=%u room=%u entry=%u extended=%u",
+             idx, candidate->stage, candidate->room, candidate->entry, candidate->extended ? 1u : 0u);
     }
     ImGui::EndDisabled();
     ImGui::EndDisabled();
     if (const auto queued = Unpack(request.load()); queued && uint32_t(NowMs() - queued->created) > kTimeoutMs) {
         uint64_t expected = Pack(*queued);
-        if (request.compare_exchange_strong(expected, 0)) status.store(Status::Rejected);
+        if (request.compare_exchange_strong(expected, 0)) {
+            status.store(Status::Rejected);
+            LOGR("stageselect: request expired - index=%u stage=%u room=%u created=%u now=%u",
+                 queued->index, queued->stage, queued->room, queued->created, NowMs());
+        }
     }
     switch(status.load()) {
         case Status::Queued: ImGui::TextUnformatted(Tr("Aguardando o motor."));break;
@@ -875,15 +891,20 @@ void SavesPage() {
         ImGui::EndDisabled();
         ImGui::SameLine();
         if(ImGui::Button(Tr("Salvar slot")) && scanned) {
+            LOGR("quicksave: UI - save button clicked slot=%u label='%s'",selected,label.empty()?"<empty>":label.c_str());
             if(QuickSave(selected,label)) {
                 slots=QuickSaveList();
                 label[0]='\0';
                 // selecionar o slot que acabou de ser salvo para habilitar o load
                 if(!slots.empty()) selected=slots.back().index;
+                LOGR("quicksave: UI - save OK slot=%u",selected);
+            } else {
+                LOGR("quicksave: UI - save FAILED slot=%u",selected);
             }
         }
         ImGui::SameLine();
         if(ImGui::Button(Tr("Apagar slot")) && QuickSaveExists(selected)) {
+            LOGR("quicksave: UI - delete button clicked slot=%u",selected);
             QuickSaveDelete(selected);
             slots=QuickSaveList();
             if(!slots.empty() && !QuickSaveExists(selected)) selected=slots.front().index;
@@ -899,7 +920,10 @@ void SavesPage() {
             for(const auto& s:slots) {
                 char buf[128];
                 std::snprintf(buf,sizeof(buf),"%s ##%u",s.label.empty()?Tr("Vazio"):s.label.c_str(),s.index);
-                if(ImGui::Selectable(buf,selected==s.index)) selected=s.index;
+                if(ImGui::Selectable(buf,selected==s.index)) {
+                    selected=s.index;
+                    LOGR("quicksave: UI - user selected slot %u",selected);
+                }
                 ImGui::SameLine();
                 ImGui::TextDisabled("slot %u | ts=%llu",s.index,static_cast<unsigned long long>(s.timestamp));
             }
@@ -907,7 +931,10 @@ void SavesPage() {
         }
         ImGui::SameLine();
         ImGui::BeginDisabled(!QuickSaveExists(selected));
-        if(ImGui::Button(Tr("Carregar slot"))) QuickLoad(selected);
+        if(ImGui::Button(Tr("Carregar slot"))) {
+            LOGR("quicksave: UI - load button clicked slot=%u",selected);
+            QuickLoad(selected);
+        }
         ImGui::EndDisabled();
     }
     ImGui::Separator();
