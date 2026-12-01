@@ -891,7 +891,7 @@ void SavesPage() {
         ImGui::EndDisabled();
         ImGui::SameLine();
         if(ImGui::Button(Tr("Salvar slot")) && scanned) {
-            LOGR("quicksave: UI - save button clicked slot=%u label='%s'",selected,label.empty()?"<empty>":label.c_str());
+            LOGR("quicksave: UI - save button clicked slot=%u label='%s'",selected,label[0]?label:"<empty>");
             if(QuickSave(selected,label)) {
                 slots=QuickSaveList();
                 label[0]='\0';
