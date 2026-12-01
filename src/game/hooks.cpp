@@ -1,5 +1,7 @@
 #include "xdk/hle.h"
 #include "common/dev_runtime.h"
+#include "common/stage_select.h"
+#include "common/guest_memory_guard.h"
 #include "common/game_cheat_rules.h"
 #include "common/enemy_probe_rules.h"
 #include "common/dev_rules.h"
@@ -10,6 +12,7 @@
 #include <array>
 #include <atomic>
 #include <cstring>
+#include <initializer_list>
 #include <vector>
 #include "core/log.h"
 
@@ -19,6 +22,10 @@ X86_EXTERN_FUNC(__imp__sub_00336680);
 X86_EXTERN_FUNC(__imp__sub_00335D30);
 X86_EXTERN_FUNC(__imp__sub_00337A00);
 X86_EXTERN_FUNC(__imp__sub_002F6230);
+X86_EXTERN_FUNC(__imp__sub_002F62E0);
+X86_EXTERN_FUNC(__imp__sub_002F6950);
+X86_EXTERN_FUNC(__imp__sub_002F6AD0);
+X86_EXTERN_FUNC(__imp__sub_002F6B00);
 X86_EXTERN_FUNC(__imp__sub_0031F270);
 X86_EXTERN_FUNC(__imp__sub_00090660);
 
@@ -364,4 +371,117 @@ bool VerifyGodmodeOriginal() {
     godmode.store(saved);prevented_damage.store(saved_counter);
     return ok;
 }
+}
+
+
+// Experimental native stage select. Never write the committed map/room fields.
+namespace dev::stage_select {
+namespace {
+template<class T> bool Read(const uint8_t* base, uint32_t address, T& value) {
+    if (!dev::ReadableGuestRange(base,address,sizeof(T))) return false;
+    std::memcpy(&value,base+address,sizeof(T)); return true;
+}
+template<size_t N> bool Match(const uint8_t* base,uint32_t address,const std::array<uint8_t,N>& bytes) {
+    return dev::ReadableGuestRange(base,address,N) && std::memcmp(base+address,bytes.data(),N)==0;
+}
+bool Writable(const uint8_t* base,uint32_t address,uint32_t bytes) {
+    if (!dev::ReadableGuestRange(base,address,bytes)) return false;
+    auto cursor=reinterpret_cast<uintptr_t>(base)+address;
+    const auto end=cursor+bytes;
+    while(cursor<end) {
+        MEMORY_BASIC_INFORMATION info{};
+        if (!VirtualQuery(reinterpret_cast<const void*>(cursor),&info,sizeof(info))) return false;
+        const auto protection=info.Protect&0xFFu;
+        if (protection!=PAGE_READWRITE && protection!=PAGE_WRITECOPY &&
+            protection!=PAGE_EXECUTE_READWRITE && protection!=PAGE_EXECUTE_WRITECOPY) return false;
+        const auto next=reinterpret_cast<uintptr_t>(info.BaseAddress)+info.RegionSize;
+        if(next<=cursor) return false;
+        cursor=next;
+    }
+    return true;
+}
+bool PlayerReady(const uint8_t* base) {
+    uint32_t player=0; int16_t index=0,state=0; uint8_t flags=0; int32_t hp=0;
+    return Read(base,0xB41394,player) && player && player<=0xFFFFFD00u &&
+        Read(base,player+0x144,index) && index>=0 && index<=127 &&
+        Read(base,player+0x146+uint32_t(index)*2,state) && state==2 &&
+        Read(base,player+0xEE,flags) && (flags&0x18)==0x18 && Read(base,0xB2CCD8,hp) && hp>0;
+}
+// These are group-1 flags. Native getter/setter use pointer 0x548C10 and bit fields.
+bool FlagValue(const uint8_t* base,uint32_t flag,uint32_t& value) {
+    uint32_t root=0,word=0;
+    const uint32_t offset=((flag>>14)&0x3FFFu)*4;
+    const unsigned width=((flag>>5)&31)+1, shift=flag&31;
+    if (width+shift>32 || !Read(base,0x548C10,root) || !root || root>UINT32_MAX-offset ||
+        !Read(base,root+offset,word)) return false;
+    value=(word>>shift)&(UINT32_MAX>>(32-width));return true;
+}
+bool Blocked(const uint8_t* base) {
+    uint32_t menu=0;
+    if (!Read(base,0xB25518,menu) || menu) return true;
+    for (auto flag:{0x1000000Fu,0x10000010u,0x10000011u,0x10008010u,0x10010001u,kTransitionStyleFlag}) {
+        uint32_t value=0;if (!FlagValue(base,flag,value) || value) return true;
+    }
+    uint32_t root=0;
+    return !Read(base,0x548C10,root) || !root || !Writable(base,root,4);
+}
+// Use a copied context and a scratch frame on the active guest stack, not the render thread.
+// All three native functions are caller-cleanup. Preserve the real caller's registers and arguments.
+template<class Fn> uint32_t Invoke(X86Context& ctx,uint8_t* base,Fn fn,
+                std::initializer_list<uint32_t> args) {
+    X86Context call=ctx;call.esp=ctx.esp-64;
+    const uint32_t ret=0;
+    std::memcpy(base+call.esp,&ret,4);
+    std::memcpy(base+call.esp+4,args.begin(),args.size()*4);
+    fn(call,base);
+    return call.eax;
+}
+}
+bool Compatible(const uint8_t* base) {
+    // Signature bytes follow the supplied USA image's decoded instructions.
+    return Match(base,0x57462,std::array<uint8_t,5>{0xE8,0x99,0xF6,0x29,0x00}) &&
+           Match(base,0x2F6950,std::array<uint8_t,4>{0x8A,0x44,0x24,0x04}) &&
+           Match(base,0x2F6AD0,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
+           Match(base,0x2F6B00,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
+           Match(base,0x2F62E0,std::array<uint8_t,4>{0x8B,0x4C,0x24,0x04}) &&
+           dev::ReadableGuestRange(base,kTableAddress,kEntryCount*kEntrySize);
+}
+std::optional<Destination> Target(const uint8_t* base,unsigned index) {
+    std::array<uint8_t,kEntrySize> bytes{};
+    if (index>=kEntryCount || !Read(base,kTableAddress+index*kEntrySize,bytes)) return {};
+    return Decode(bytes);
+}
+std::optional<Request> CurrentRequest(const uint8_t* base,unsigned index) {
+    uint8_t stage=0,room=0;
+    const auto target=Target(base,index);
+    if (!target || !Compatible(base) || !PlayerReady(base) || !Read(base,0xB234F4,stage) ||
+        !Read(base,0xB234F5,room) || (stage==target->stage && room==target->room)) return {};
+    return Request{index,stage,room,NowMs()};
+}
+}
+X86_FUNC(sub_002F6B00) {
+    using namespace dev::stage_select;
+    uint32_t caller=0;
+    // The same poll is used in other states; intercept only the active gameplay caller.
+    if (request.load() && base==kernel::g_base && Read(base,ctx.esp,caller) && caller==kPollCaller && !dev::menu_open.load()) {
+        const auto queued=Unpack(request.exchange(0));
+        const auto reject=[](){status.store(Status::Rejected);LOGR("stage select: request rejected by runtime guard");};
+        uint32_t busy=0,pending=0;uint8_t stage=0,room=0;
+        if (!queued || !Compatible(base) || !Read(base,0xB234F4,stage) || !Read(base,0xB234F5,room) ||
+            !Fresh(*queued,NowMs(),stage,room) || !Read(base,0xB23528,busy) || !Read(base,0xB2352C,pending) ||
+            !SafePoll(caller,busy,pending,PlayerReady(base),dev::NativeMenuActive(base),Blocked(base)) ||
+            ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024) ||
+            !Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) reject();
+        else if (const auto dest=Target(base,queued->index); dest && (dest->stage!=stage || dest->room!=room)) {
+            // Same request sequence as the native generic transition at 0x888D2.
+            // Do not set the special teleporter/story flag 0x4000400D or replay its cinematic.
+            Invoke(ctx,base,__imp__sub_002F6950,{dest->stage,dest->room,dest->entry});
+            if (Invoke(ctx,base,__imp__sub_002F6AD0,{kTransition})) {
+                Invoke(ctx,base,__imp__sub_002F62E0,{kTransitionStyleFlag,1});
+                status.store(Status::Submitted);
+                LOGR("stage select: native request submitted stage=%u room=%u entry=%u",unsigned(dest->stage),unsigned(dest->room),unsigned(dest->entry));
+            } else reject();
+        } else reject();
+    }
+    __imp__sub_002F6B00(ctx,base);
 }
