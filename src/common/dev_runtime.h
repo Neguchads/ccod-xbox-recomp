@@ -107,6 +107,8 @@ inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, speed{1};
 inline std::atomic<int> shader{0};
 inline std::atomic<bool> texture_dump{false};
 inline std::atomic<bool> texture_packs{false},translation_textures{false};
+// Toggle opt-in: impede que a fada empurre o Hector (default off, comportamento vanilla)
+inline std::atomic<bool> fairy_no_push_hector{false};
 bool HdTexturesActive();
 inline std::atomic<unsigned> texture_generation{0}, texture_replacements{0}, texture_exports{0};
 struct Binding { const char* action; int key; int button; };

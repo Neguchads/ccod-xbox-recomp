@@ -227,6 +227,7 @@ void Load(const void* raw) {
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
     shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
     godmode.store(table["godmode"].value_or(false));
+    fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
     const float saved_speed=table["game_speed"].value_or(1.0f);
     speed.store(std::isfinite(saved_speed)?std::clamp(saved_speed,float(kMinSpeed),float(kMaxSpeed)):1.0f);
     selected_profile=std::clamp(table["selected_profile"].value_or(0),0,4);
@@ -319,6 +320,7 @@ void Save(void* raw) {
     table.insert_or_assign("mouse_sensitivity", sensitivity.load());
     table.insert_or_assign("post_shader", shader.load());
     table.insert_or_assign("godmode",godmode.load());
+    table.insert_or_assign("fairy_no_push_hector",fairy_no_push_hector.load());
     table.insert_or_assign("game_speed",speed.load());
     table.insert_or_assign("selected_profile",selected_profile);
     for(size_t i=0;i<user_profiles.size();++i) {
