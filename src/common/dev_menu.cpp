@@ -13,6 +13,7 @@
 #include "core/log.h"
 #include "kernel/kernel.h"
 #include "area_names.h"
+#include "stage_select.h"
 #include "dev_runtime.h"
 #include "menu_input.h"
 #include "menu_language.h"
@@ -792,8 +793,52 @@ void ProfilesPage() {
     ImGui::TextWrapped("%s",Tr("O perfil vanilla restaura imagem, controles, audio, camera e opcoes do port aos valores originais. Seus perfis salvos permanecem disponiveis, e voce pode alterar qualquer opcao logo depois."));
     ImGui::TextWrapped("%s",Tr("O perfil Dev liga Godmode, PT-BR, minimapa rotativo e HUD em 50%. Mantem a camera original para evitar o modo orbital que voce relatou como bugado."));
 }
+void StageSelectPage() {
+    using namespace stage_select;
+    ImGui::SeparatorText(Tr("Selecao de fases (experimental)"));
+    ImGui::TextWrapped("%s",Tr("Use apenas uma partida de teste. A progressao pode mudar; nao salve esta partida."));
+    static bool acknowledged=false;
+    ImGui::Checkbox(Tr("Estou usando um save descartavel"),&acknowledged);
+    static int selected=-1;
+    const auto* base=kernel::g_base;
+    const bool compatible=Compatible(base);
+    if (!compatible) ImGui::TextDisabled("%s",Tr("Imagem do jogo nao confirmada."));
+    const auto current=selected>=0 && compatible ? Target(base,unsigned(selected)) : std::nullopt;
+    char preview[128]{};
+    if (current) std::snprintf(preview,sizeof(preview),"%s / %u",AreaName(current->stage),unsigned(current->room));
+    ImGui::BeginDisabled(!compatible || !acknowledged);
+    if (ImGui::BeginCombo("##stage_select",current ? preview : Tr("Escolha um destino"))) {
+        for (unsigned i=0;i<kEntryCount;++i) {
+            const auto dest=Target(base,i);if(!dest) continue;
+            char label[128];std::snprintf(label,sizeof(label),"%s / %u##stage%u",AreaName(dest->stage),unsigned(dest->room),i);
+            if (ImGui::Selectable(label,selected==int(i))) selected=int(i);
+        }
+        ImGui::EndCombo();
+    }
+    const auto candidate=selected>=0 && compatible ? CurrentRequest(base,unsigned(selected)) : std::nullopt;
+    ImGui::BeginDisabled(!candidate || request.load()!=0);
+    if (ImGui::Button(Tr("Carregar fase"),MenuSize(-1,36)) && candidate) {
+        status.store(Status::Queued);
+        request.store(Pack(*candidate));
+        menu_open.store(false);
+    }
+    ImGui::EndDisabled();
+    ImGui::EndDisabled();
+    if (const auto queued=Unpack(request.load()); queued && uint32_t(NowMs()-queued->created)>kTimeoutMs) {
+        uint64_t expected=Pack(*queued);
+        if(request.compare_exchange_strong(expected,0)) status.store(Status::Rejected);
+    }
+    switch(status.load()) {
+        case Status::Queued: ImGui::TextUnformatted(Tr("Aguardando o motor."));break;
+        case Status::Rejected: ImGui::TextUnformatted(Tr("Solicitacao recusada. Volte ao gameplay normal."));break;
+        case Status::Submitted: ImGui::TextUnformatted(Tr("Solicitacao enviada. Confirme o destino no jogo."));break;
+        default: break;
+    }
+}
 void SavesPage() {
     Heading("Saves e sessao", "Arquivos de progresso do jogo. Carregamento usa o menu original.");
+    StageSelectPage();
+    ImGui::Separator();
     ImGui::TextWrapped("%s",Tr("Para carregar outro slot, reinicie no titulo e escolha Load Game. O progresso que ainda nao foi salvo sera perdido."));
     if(ImGui::Button(Tr("Reiniciar no titulo / carregar save"))) ImGui::OpenPopup("###confirm_restart");
     if(ImGui::BeginPopupModal((std::string(Tr("Confirmar reinicio"))+"###confirm_restart").c_str(),nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {

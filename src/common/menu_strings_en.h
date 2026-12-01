@@ -5,6 +5,15 @@
 
 namespace dev {
 inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
+    {"Selecao de fases (experimental)", "Stage Select (experimental)"},
+    {"Use apenas uma partida de teste. A progressao pode mudar; nao salve esta partida.", "Use only a test session. Progression may change; do not save this session."},
+    {"Estou usando um save descartavel", "I am using a disposable save"},
+    {"Imagem do jogo nao confirmada.", "Game image not confirmed."},
+    {"Escolha um destino", "Choose a destination"},
+    {"Carregar fase", "Load stage"},
+    {"Aguardando o motor.", "Waiting for the game engine."},
+    {"Solicitacao recusada. Volte ao gameplay normal.", "Request rejected. Return to normal gameplay."},
+    {"Solicitacao enviada. Confirme o destino no jogo.", "Request submitted. Confirm the destination in-game."},
     {" - salvo, nao visto nesta sessao", " - saved, not seen this session"},
     {"%.0f graus", "%.0f degrees"},
     {"%s    Mapa ID %d    Sala ID %d", "%s    Map ID %d    Room ID %d"},
