@@ -13,6 +13,7 @@ Initial inventory from the public guide and open issues at baseline `3578409`. T
 | MAP-001 | CCODex Mortvia water survey | Open | Reproduce the reported packet counts in a second environment and record the fork revision and procedure. | [Issue #19](https://github.com/Neguchads/ccod-xbox-recomp/issues/19) records a run on the fork. Independent reproduction is pending. |
 | GAME-001 | Optional fairy push toggle | Open | If accepted, demonstrate the default behavior and the requested opt-in behavior in the same encounter. | [Proposal](https://github.com/Neguchads/ccod-xbox-recomp/issues/20). |
 | PLAT-001 | Linux / Proton | Open | Record a clean start and a reproducible gameplay scenario with the tested build, distro, GPU driver and Proton version. | [Platform limitation](GUIDE.md#pc-requirements). |
+| PLAT-002 | RecompLauncher integration | Ready | recomplauncher.json format 1 present and valid; SHA-256 and size to be filled at release. | [Manifest](recomplauncher.json). Release asset pending v0.2.0 cut. |
 
 <a id="pt-br"></a>
 
@@ -29,3 +30,4 @@ Inventário inicial baseado no guia público e nas issues abertas na revisão `3
 | MAP-001 | Levantamento de água do CCODex em Mortvia | Em aberto | Reproduzir as contagens de pacotes em outro ambiente e registrar a revisão do fork e o procedimento. | A [issue #19](https://github.com/Neguchads/ccod-xbox-recomp/issues/19) registra uma execução no fork. Falta reprodução independente. |
 | GAME-001 | Opção para empurrão da fada | Em aberto | Se aceita, demonstrar o comportamento padrão e a opção solicitada no mesmo encontro. | [Proposta](https://github.com/Neguchads/ccod-xbox-recomp/issues/20). |
 | PLAT-001 | Linux / Proton | Em aberto | Registrar uma inicialização limpa e um cenário de jogo reproduzível com build, distribuição, driver e versão do Proton. | [Limite de plataforma](GUIDE.md#requisitos-de-pc). |
+| PLAT-002 | Integração RecompLauncher | Pronto | recomplauncher.json formato 1 presente e válido; SHA-256 e tamanho a preencher no release. | [Manifesto](recomplauncher.json). Release asset pendente do corte v0.2.0. |
