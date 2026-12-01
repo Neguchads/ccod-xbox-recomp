@@ -135,7 +135,7 @@ float4 psmain(O i) : SV_Target {
     int n = max((int)opts.z, 1);
     float2 px = fwidth(i.uv);
     for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++) c += img.SampleLevel(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), 0);
+        for (int x = 0; x < n; x++) c += img.SampleGrad(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), px, px);
     c /= n * n;
     c.rgb *= opts.w;
     if (any(post.yzw != 0)) {  // so o quadro final usa: as outras copias passam intactas
@@ -159,7 +159,7 @@ O vs(uint id : SV_VertexID) {
     o.p = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);
     return o;
 }
-float psmain(O i) : SV_Depth { return img.SampleLevel(ps, i.uv, 0); }
+float psmain(O i) : SV_Depth { return img.Sample(ps, i.uv); }
 )";
 
 float Bits(uint32_t v) {
