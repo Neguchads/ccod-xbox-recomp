@@ -803,19 +803,32 @@ void StageSelectPage() {
     const auto* base=kernel::g_base;
     const bool compatible=Compatible(base);
     if (!compatible) ImGui::TextDisabled("%s",Tr("Imagem do jogo nao confirmada."));
-    const auto current=selected>=0 && compatible ? Target(base,unsigned(selected)) : std::nullopt;
+
+    // Lista combinada: nativa (tabela XBE) + estendida (compilada)
+    const unsigned nativeCount = compatible ? kNativeEntryCount : 0;
+    const unsigned totalCount = nativeCount + ExtendedCount();
+
+    auto GetDest = [&](unsigned idx) -> std::optional<Destination> {
+        if (idx < nativeCount) return Target(base, idx);
+        return ExtendedTarget(idx - nativeCount);
+    };
+
+    const auto current = selected >= 0 && compatible ? GetDest(unsigned(selected)) : std::nullopt;
     char preview[128]{};
-    if (current) std::snprintf(preview,sizeof(preview),"%s / %u",AreaName(current->stage),unsigned(current->room));
+    if (current) std::snprintf(preview,sizeof(preview),"%s / %u%s",AreaName(current->stage),unsigned(current->room), current->extended ? " (estendido)" : "");
+
     ImGui::BeginDisabled(!compatible || !acknowledged);
-    if (ImGui::BeginCombo("##stage_select",current ? preview : Tr("Escolha um destino"))) {
-        for (unsigned i=0;i<kEntryCount;++i) {
-            const auto dest=Target(base,i);if(!dest) continue;
-            char label[128];std::snprintf(label,sizeof(label),"%s / %u##stage%u",AreaName(dest->stage),unsigned(dest->room),i);
-            if (ImGui::Selectable(label,selected==int(i))) selected=int(i);
+    if (ImGui::BeginCombo("##stage_select", current ? preview : Tr("Escolha um destino"))) {
+        for (unsigned i = 0; i < totalCount; ++i) {
+            const auto dest = GetDest(i); if (!dest) continue;
+            char label[128];
+            std::snprintf(label, sizeof(label), "%s / %u%s##stage%u",
+                AreaName(dest->stage), unsigned(dest->room), dest->extended ? " [est]" : "", i);
+            if (ImGui::Selectable(label, selected == int(i))) selected = int(i);
         }
         ImGui::EndCombo();
     }
-    const auto candidate=selected>=0 && compatible ? CurrentRequest(base,unsigned(selected)) : std::nullopt;
+    const auto candidate = selected >= 0 && compatible ? GetDest(unsigned(selected)) : std::nullopt;
     ImGui::BeginDisabled(!candidate || request.load()!=0);
     if (ImGui::Button(Tr("Carregar fase"),MenuSize(-1,36)) && candidate) {
         status.store(Status::Queued);
@@ -824,9 +837,9 @@ void StageSelectPage() {
     }
     ImGui::EndDisabled();
     ImGui::EndDisabled();
-    if (const auto queued=Unpack(request.load()); queued && uint32_t(NowMs()-queued->created)>kTimeoutMs) {
-        uint64_t expected=Pack(*queued);
-        if(request.compare_exchange_strong(expected,0)) status.store(Status::Rejected);
+    if (const auto queued = Unpack(request.load()); queued && uint32_t(NowMs() - queued->created) > kTimeoutMs) {
+        uint64_t expected = Pack(*queued);
+        if (request.compare_exchange_strong(expected, 0)) status.store(Status::Rejected);
     }
     switch(status.load()) {
         case Status::Queued: ImGui::TextUnformatted(Tr("Aguardando o motor."));break;
@@ -834,10 +847,61 @@ void StageSelectPage() {
         case Status::Submitted: ImGui::TextUnformatted(Tr("Solicitacao enviada. Confirme o destino no jogo."));break;
         default: break;
     }
+    ImGui::TextDisabled("%s", Tr("%u destinos disponiveis (nativos + estendidos)").c_str());
+    char countBuf[32]; std::snprintf(countBuf, sizeof(countBuf), "%u", totalCount);
+    ImGui::SameLine();
+    ImGui::TextUnformatted(countBuf);
 }
 void SavesPage() {
     Heading("Saves e sessao", "Arquivos de progresso do jogo. Carregamento usa o menu original.");
     StageSelectPage();
+    ImGui::Separator();
+    ImGui::TextWrapped("%s",Tr("Quick Save"));
+    ImGui::TextWrapped("%s",Tr("Quick save: slots para salvar e carregar rapido sem sair do jogo."));
+    ImGui::TextWrapped("%s",Tr("Arquivos salvos em hdd/quicksave/. Nao sobrescreve saves nativos do jogo."));
+    {
+        static std::vector<QuickSaveSlot> slots;
+        static bool scanned=false;
+        static uint32_t selected=0;
+        static char label[64]{};
+        const bool refresh=ImGui::Button(Tr("Atualizar lista de slots"));
+        if(!scanned || refresh) {
+            scanned=true;
+            slots=QuickSaveList();
+        }
+        ImGui::BeginDisabled(slots.size()>=kQuickSaveSlots);
+        if(ImGui::InputText(Tr("Label (opcional)"),label,sizeof(label))) {}
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if(ImGui::Button(Tr("Salvar slot")) && scanned) {
+            if(QuickSave(selected,label)) {
+                slots=QuickSaveList();
+                label[0]='\0';
+            }
+        }
+        ImGui::SameLine();
+        if(ImGui::Button(Tr("Apagar slot")) && QuickSaveExists(selected)) {
+            QuickSaveDelete(selected);
+            slots=QuickSaveList();
+        }
+        if(slots.empty()) {
+            ImGui::TextUnformatted(Tr("Nenhum slot salvo."));
+        } else {
+            ImGui::BeginChild("##quicksave_list",ImVec2(0,120),true);
+            for(const auto& s:slots) {
+                char buf[128];
+                std::snprintf(buf,sizeof(buf),"%s ##%u",s.label.empty()?Tr("Vazio"):s.label.c_str(),s.index);
+                if(ImGui::Selectable(buf,selected==s.index)) selected=s.index;
+                ImGui::SameLine();
+                ImGui::TextDisabled("slot %u | ts=%llu",s.index,static_cast<unsigned long long>(s.timestamp));
+            }
+            ImGui::EndChild();
+        }
+        ImGui::SameLine();
+        ImGui::BeginDisabled(!QuickSaveExists(selected));
+        if(ImGui::Button(Tr("Carregar slot"))) QuickLoad(selected);
+        ImGui::EndDisabled();
+    }
     ImGui::Separator();
     ImGui::TextWrapped("%s",Tr("Para carregar outro slot, reinicie no titulo e escolha Load Game. O progresso que ainda nao foi salvo sera perdido."));
     if(ImGui::Button(Tr("Reiniciar no titulo / carregar save"))) ImGui::OpenPopup("###confirm_restart");

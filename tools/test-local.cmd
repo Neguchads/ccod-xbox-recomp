@@ -84,6 +84,10 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_stage_select.exe
 if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_quicksave.cpp -o .local\test_quicksave.exe
+if errorlevel 1 exit /b 1
+.local\test_quicksave.exe
+if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_enemy_probe.cpp -o .local\test_enemy_probe.exe
 if errorlevel 1 exit /b 1
 .local\test_enemy_probe.exe

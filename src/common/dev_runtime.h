@@ -192,4 +192,25 @@ void DumpTexture(uint64_t hash, uint32_t width, uint32_t height, const std::vect
 std::filesystem::path Root();
 bool ConsumeTestRequest();
 void RunIntegrationChecks();
+
+// Quick Save: slots numerados 0..kQuickSaveSlots-1 para salvar/carregar rapido.
+// Nao sobrescreve saves nativos do jogo; arquivos proprios em hdd/quicksave/.
+inline constexpr uint32_t kQuickSaveSlots = 10;
+struct QuickSaveSlot {
+    uint32_t index = 0;
+    uint64_t timestamp = 0;  // epoch ms quando salvo
+    uint32_t stage = 0;      // area atual (se disponivel)
+    uint32_t room = 0;       // sala atual (se disponivel)
+    std::string label;       // nome opcional do jogador
+};
+// Retorna lista de slots com metadados (apenas os que tem save).
+std::vector<QuickSaveSlot> QuickSaveList();
+// Salva o estado atual no slot (retorna false se nao suportado ou erro).
+bool QuickSave(uint32_t slot, const std::string& label);
+// Carrega o estado do slot (retorna false se nao existe ou erro).
+bool QuickLoad(uint32_t slot);
+// Apaga o save do slot.
+bool QuickSaveDelete(uint32_t slot);
+// Verifica se o slot tem save valido.
+bool QuickSaveExists(uint32_t slot);
 }

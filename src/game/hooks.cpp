@@ -444,16 +444,20 @@ bool Compatible(const uint8_t* base) {
            Match(base,0x2F6AD0,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
            Match(base,0x2F6B00,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
            Match(base,0x2F62E0,std::array<uint8_t,4>{0x8B,0x4C,0x24,0x04}) &&
-           dev::ReadableGuestRange(base,kTableAddress,kEntryCount*kEntrySize);
+           dev::ReadableGuestRange(base,kTableAddress,kNativeEntryCount*kEntrySize);
 }
 std::optional<Destination> Target(const uint8_t* base,unsigned index) {
     std::array<uint8_t,kEntrySize> bytes{};
-    if (index>=kEntryCount || !Read(base,kTableAddress+index*kEntrySize,bytes)) return {};
+    if (index>=kNativeEntryCount || !Read(base,kTableAddress+index*kEntrySize,bytes)) return {};
     return Decode(bytes);
 }
 std::optional<Request> CurrentRequest(const uint8_t* base,unsigned index) {
     uint8_t stage=0,room=0;
-    const auto target=Target(base,index);
+    // Native table entries (0..kNativeEntryCount-1) read from XBE table.
+    // Extended entries (kNativeEntryCount..) come from the compiled list.
+    const auto target = index < kNativeEntryCount
+        ? Target(base, index)
+        : ExtendedTarget(index - kNativeEntryCount);
     if (!target || !Compatible(base) || !PlayerReady(base) || !Read(base,0xB234F4,stage) ||
         !Read(base,0xB234F5,room) || (stage==target->stage && room==target->room)) return {};
     return Request{index,stage,room,NowMs()};
@@ -472,14 +476,18 @@ X86_FUNC(sub_002F6B00) {
             !SafePoll(caller,busy,pending,PlayerReady(base),dev::NativeMenuActive(base),Blocked(base)) ||
             ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024) ||
             !Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) reject();
-        else if (const auto dest=Target(base,queued->index); dest && (dest->stage!=stage || dest->room!=room)) {
+        else if (const auto dest = queued->index < kNativeEntryCount
+            ? Target(base, queued->index)
+            : ExtendedTarget(queued->index - kNativeEntryCount);
+            dest && (dest->stage != stage || dest->room != room)) {
             // Same request sequence as the native generic transition at 0x888D2.
             // Do not set the special teleporter/story flag 0x4000400D or replay its cinematic.
             Invoke(ctx,base,__imp__sub_002F6950,{dest->stage,dest->room,dest->entry});
             if (Invoke(ctx,base,__imp__sub_002F6AD0,{kTransition})) {
                 Invoke(ctx,base,__imp__sub_002F62E0,{kTransitionStyleFlag,1});
                 status.store(Status::Submitted);
-                LOGR("stage select: native request submitted stage=%u room=%u entry=%u",unsigned(dest->stage),unsigned(dest->room),unsigned(dest->entry));
+                LOGR("stage select: request submitted stage=%u room=%u entry=%u extended=%u",
+                     unsigned(dest->stage),unsigned(dest->room),unsigned(dest->entry), dest->extended ? 1u : 0u);
             } else reject();
         } else reject();
     }

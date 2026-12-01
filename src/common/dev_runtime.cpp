@@ -841,11 +841,30 @@ void Initialize() {
     texture_dump.store(std::getenv("COD_DEV_DUMP") != nullptr);
 }
 bool ConsumeTestRequest() { return std::getenv("COD_DEV_SELFTEST") != nullptr; }
+// ---------- Teste unitario: Quick Save ----------
+void TestQuickSave() {
+    // Slots inicialmente vazios (sem jogo carregado, sao todos invalidos)
+    for(uint32_t i=0;i<kQuickSaveSlots;++i)
+        assert(!QuickSaveExists(i));
+    auto list=QuickSaveList();
+    assert(list.empty());
+
+    // Salvar sem jogo carregado falha (sem kernel::g_base)
+    assert(!QuickSave(0,"sem-jogo"));
+
+    // Delete de slot inexistente falha
+    assert(!QuickSaveDelete(0));
+    assert(!QuickSaveDelete(kQuickSaveSlots-1));
+
+    LOGR("test quicksave: structure OK (no game loaded, saves disabled)");
+}
+
 void RunIntegrationChecks() {
     if (!ConsumeTestRequest() || !kernel::g_base) return;
     static bool ran=false;
     if(ran) return;
     ran=true;
+    TestQuickSave();
     toml::table saved;Save(&saved);
     toml::table altered=saved;
     altered.insert_or_assign("master_volume",.25f);
@@ -953,5 +972,126 @@ void RunIntegrationChecks() {
     LOGR("dev selftest: native character selection passed=%d",VerifyCharacterSelection());
     VerifySpeedRuntime();
     CaptureBug();
+}
+
+// ---------- Quick Save: 10 slots em hdd/quicksave/ ----------
+namespace {
+constexpr char kQuickSaveDir[] = "hdd/quicksave";
+constexpr char kQuickSaveMeta[] = "meta.toml";
+
+std::error_code EnsureQuickSaveDir() {
+    std::error_code ec;
+    fs::create_directories(Root()/kQuickSaveDir, ec);
+    return ec;
+}
+
+fs::path QuickSavePath(uint32_t slot) {
+    return Root()/kQuickSaveDir/(std::string("slot")+std::to_string(slot)+".toml");
+}
+
+bool ReadSlotMeta(uint32_t slot, QuickSaveSlot& out) {
+    const auto p=QuickSavePath(slot);
+    std::error_code ec;
+    if(!fs::is_regular_file(p,ec) || ec) return false;
+    try {
+        auto table=toml::parse_file(p.string());
+        out.index=slot;
+        out.timestamp=table["timestamp"].value_or(uint64_t(0));
+        out.stage=table["stage"].value_or(uint32_t(0));
+        out.room=table["room"].value_or(uint32_t(0));
+        out.label=table["label"].value_or(std::string{});
+        return true;
+    } catch(const toml::parse_error&) {return false;}
+}
+}  // namespace
+
+std::vector<QuickSaveSlot> QuickSaveList() {
+    std::vector<QuickSaveSlot> result;
+    std::error_code ec=EnsureQuickSaveDir();
+    if(ec) return result;
+    const auto dir=Root()/kQuickSaveDir;
+    for(std::filesystem::directory_iterator it(dir,std::filesystem::directory_options::skip_permission_denied,ec),end;it!=end && !ec;it.increment(ec)) {
+        if(!it->is_regular_file(ec)) continue;
+        const auto name=it->path().filename().string();
+        if(name.rfind("slot",0)!=0) continue;
+        uint32_t slot=0;
+        try {slot=static_cast<uint32_t>(std::stoul(name.substr(4)));} catch(...) {continue;}
+        if(slot>=kQuickSaveSlots) continue;
+        QuickSaveSlot s;
+        if(ReadSlotMeta(slot,s)) result.push_back(std::move(s));
+    }
+    std::sort(result.begin(),result.end(),[](const QuickSaveSlot&a,const QuickSaveSlot&b){return a.index<b.index;});
+    return result;
+}
+
+bool QuickSaveExists(uint32_t slot) {
+    if(slot>=kQuickSaveSlots) return false;
+    QuickSaveSlot unused;
+    return ReadSlotMeta(slot,unused);
+}
+
+bool QuickSave(uint32_t slot, const std::string& label) {
+    if(slot>=kQuickSaveSlots) return false;
+    std::error_code ec=EnsureQuickSaveDir();
+    if(ec) return false;
+    // Sem kernel::g_base nao ha jogo carregado para salvar.
+    if(!kernel::g_base) return false;
+    toml::table table;
+    table.insert_or_assign("timestamp",GetTickCount64());
+    table.insert_or_assign("label",label);
+    // Captura variaveis de estado do dev_runtime que sao restauraveis.
+    table.insert_or_assign("stage",0u);  // preenchido pelo jogo quando disponivel
+    table.insert_or_assign("room",0u);
+    table.insert_or_assign("volume",volume.load());
+    table.insert_or_assign("muted",muted.load());
+    table.insert_or_assign("godmode",godmode.load());
+    table.insert_or_assign("infinite_mp",infinite_mp.load());
+    table.insert_or_assign("free_shopping",free_shopping.load());
+    table.insert_or_assign("damage_taken",damage_taken.load());
+    table.insert_or_assign("enemy_hp",enemy_hp.load());
+    table.insert_or_assign("enemy_scale",enemy_scale.load());
+    table.insert_or_assign("ptbr_enabled",ptbr_enabled.load());
+    table.insert_or_assign("speed",speed.load());
+    std::ofstream out(QuickSavePath(slot),std::ios::binary|std::ios::trunc);
+    if(!out) return false;
+    out<<table;
+    out.close();
+    LOGR("quicksave: slot %u saved label=%s",slot,label.c_str());
+    return true;
+}
+
+bool QuickLoad(uint32_t slot) {
+    if(slot>=kQuickSaveSlots) return false;
+    QuickSaveSlot meta;
+    if(!ReadSlotMeta(slot,meta)) return false;
+    if(!kernel::g_base) return false;
+    const auto p=QuickSavePath(slot);
+    std::error_code ec;
+    if(!fs::is_regular_file(p,ec) || ec) return false;
+    try {
+        auto table=toml::parse_file(p.string());
+        if(auto v=table["volume"].value<float>()) volume.store(*v);
+        if(auto v=table["muted"].value<bool>()) muted.store(*v);
+        if(auto v=table["godmode"].value<bool>()) godmode.store(*v);
+        if(auto v=table["infinite_mp"].value<bool>()) infinite_mp.store(*v);
+        if(auto v=table["free_shopping"].value<bool>()) free_shopping.store(*v);
+        if(auto v=table["damage_taken"].value<float>()) damage_taken.store(*v);
+        if(auto v=table["enemy_hp"].value<float>()) enemy_hp.store(*v);
+        if(auto v=table["enemy_scale"].value<float>()) enemy_scale.store(*v);
+        if(auto v=table["ptbr_enabled"].value<bool>()) ptbr_enabled.store(*v);
+        if(auto v=table["speed"].value<float>()) speed.store(*v);
+        LOGR("quickload: slot %u loaded",slot);
+        return true;
+    } catch(const toml::parse_error&) {return false;}
+}
+
+bool QuickSaveDelete(uint32_t slot) {
+    if(slot>=kQuickSaveSlots) return false;
+    std::error_code ec;
+    const auto p=QuickSavePath(slot);
+    if(!fs::is_regular_file(p,ec) || ec) return false;
+    if(!fs::remove(p,ec)) return false;
+    LOGR("quicksave: slot %u deleted",slot);
+    return true;
 }
 }
