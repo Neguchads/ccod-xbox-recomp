@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md) and existing issues and PRs first.
+        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/docs/FEATURE_STATUS.md) and existing issues and PRs first.
         Consulte a auditoria, issues e PRs existentes antes de enviar.
   - type: textarea
     id: problem

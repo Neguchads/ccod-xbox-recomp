@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Feature audit / Auditoria de funcionalidades
-    url: https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md
+    url: https://github.com/Neguchads/ccod-xbox-recomp/blob/main/docs/FEATURE_STATUS.md
     about: Check evidence, limitations and open work. / Consulte evidências, limites e pendências.

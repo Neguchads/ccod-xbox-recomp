@@ -11,7 +11,7 @@ Describe the behavior or documentation changed.
 - Command or gameplay scenario and result
 - Pending checks and known limits
 
-Update the [feature audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md) when the evidence or status changes.
+Update the [feature audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/docs/FEATURE_STATUS.md) when the evidence or status changes.
 
 <a id="pt-br"></a>
 
@@ -26,4 +26,4 @@ Descreva o comportamento ou a documentação alterada.
 - Comando ou cenário em jogo e resultado
 - Verificações pendentes e limites conhecidos
 
-Atualize a [auditoria](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md#pt-br) quando surgirem novas evidências ou o estado mudar.
+Atualize a [auditoria](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/docs/FEATURE_STATUS.md#pt-br) quando surgirem novas evidências ou o estado mudar.

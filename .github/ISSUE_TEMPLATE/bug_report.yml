@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/publish/public-safe/docs/FEATURE_STATUS.md), release notes and existing issues and PRs. Add evidence to an existing report when it matches.
+        Check the [audit](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/docs/FEATURE_STATUS.md), release notes and existing issues and PRs. Add evidence to an existing report when it matches.
         Consulte a auditoria, as notas de versão, issues e PRs existentes. Se já houver um relato equivalente, acrescente suas evidências nele.
   - type: input
     id: environment
