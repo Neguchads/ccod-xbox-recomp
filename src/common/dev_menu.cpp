@@ -307,7 +307,51 @@ void Draw(double fps) {
 // ============================================================================
 
 void General() {
-    ImGui::TextUnformatted("Jogabilidade: em implementacao.");
+    ImGui::TextUnformatted("Jogabilidade:");
+    ImGui::Separator();
+
+    // Warp para área — permite testar texturas em locais específicos (Issue #4: água/clouds na Abandoned Castle).
+    static int warp_stage = 6; // Dracula's Castle
+    static int area_idx = 3; // índice padrão = Dracula's Castle (6)
+    static int warp_room = 0;
+    static bool warp_sent = false;
+
+    const char* area_labels[] = {
+        "Garibaldi Temple (2)", "Eneomaos Machine Tower (3)",
+        "Aiolon Ruins (4)", "Dracula's Castle (6)",
+        "Forest of Jigramunt (8)", "Infinite Corridor (9)",
+        "Mortvia Aqueduct (10)", "Cordova (11)", "Baljhet Mountains (13)"
+    };
+    const int area_values[] = {2, 3, 4, 6, 8, 9, 10, 11, 13};
+    const int area_count = IM_ARRAYSIZE(area_labels);
+
+    if (ImGui::Combo("##warp_area", &area_idx, area_labels, area_count)) {
+        warp_stage = area_values[area_idx];
+    }
+    ImGui::SameLine();
+    ImGui::InputInt("Sala", &warp_room);
+    ImGui::SameLine();
+    if (ImGui::Button("Ir para##warp")) {
+        auto all = dev::stage_select::AllDestinations();
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].stage == static_cast<uint8_t>(warp_stage) &&
+                all[i].room == static_cast<uint8_t>(warp_room)) {
+                dev::stage_select::request.store(
+                    dev::stage_select::Pack(dev::stage_select::MakeRequest(
+                        all[i], static_cast<unsigned>(dev::stage_select::kNativeEntryCount + i),
+                        dev::stage_select::NowMs())));
+                warp_sent = true;
+                break;
+            }
+        }
+    }
+    ImGui::SameLine();
+    if (warp_sent) {
+        ImGui::TextColored(ImVec4(0, 1, 0, 1), "Warp enviado");
+        warp_sent = false;
+    }
+    ImGui::Text("Dicas: Abandoned Castle = área 6 (sala 0 = entrada). Água e nuvens ficam nas salas externas.");
+    ImGui::Separator();
 }
 
 void Graphics() {
@@ -328,7 +372,6 @@ void CheatsPage() {
     bool fairy = dev::fairy_no_push_hector.load();
     if (ImGui::Checkbox(MenuText("Fada nao empurra Hector", menu_english.load()), &fairy)) {
         dev::fairy_no_push_hector.store(fairy);
-        dev::app::Save();
     }
     ImGui::SameLine();
     ImGui::TextDisabled("Opt-in: impede a fada de empurrar Hector (comportamento vanilla quando desligado).");
