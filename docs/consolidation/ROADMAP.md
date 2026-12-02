@@ -1,3 +1,43 @@
+# Roadmap da versão consolidada
+
+## Base e fluxo Git
+
+A branch de trabalho canônica é `integration/complete-ccod`, no checkout `COD-Consolidado`. A build de desenvolvimento é `out/build/release` desse checkout. A primeira build de referência foi compilada em `1449e9c` com XboxXBERecomp `e0de3e4` e o F1 completo do PR #29. A build de jogar existente continua identificada separadamente até a promoção da candidata. O [handoff](HANDOFF.md) registra como distinguir os binários.
+
+O [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) entrega a base de consolidação a `development`, preservando as duas histórias. O trabalho da versão completa fica em um PR em rascunho sobre a branch do #29. Após a integração do #29, conferir a ancestralidade e redirecionar o rascunho para `development`. Promover a `main` após os critérios de release. Preservar as referências dos experimentos e evitar novas branches permanentes para o mesmo runtime.
+
+## Referências auditadas
+
+- Xbox consolidado em `1449e9c`, com F1 de seis abas, busca, menus PT-BR/EN e testes locais. [Auditoria](../FEATURE_STATUS.md)
+- jmafort em `00408f145232c2593fef47499979adac5024ba98`. Levar mudanças pelo D3D12 efetivo do CCOD. O patch do SDK tem licença MIT declarada. Conferir arquivo por arquivo ao adaptar código de jogo, bibliotecas de GPU e exemplos. [Plano gráfico existente](../GRAPHICS-UPSTREAM.md)
+- CDOS em `d771d43f4dfeab401b91ad5b697795b2cbbe363f`. Referência de opções e hierarquia, com implementação e layout próprios do Xbox. [Guia e opções do CDOS](https://github.com/Neguchads/cdos-nintendods-recomp/blob/d771d43f4dfeab401b91ad5b697795b2cbbe363f/README.en.md)
+
+## Entregas e critérios
+
+| Etapa | Escopo | Estado e aceite |
+| --- | --- | --- |
+| 0. Consolidação | F1, Stage Select nativo, prompts de teclado, cache, PNG/mipmaps, opção da fada, manifesto do launcher | Código integrado. Nove testes CTest e a suíte local passaram na candidata anterior ao roadmap. Confirmar na candidata atual F1, idioma, reports, saves normais, prompts, fada desligada/ligada/desligada e outro Devil. Confirmar o Stage Select com dois teleportes nativos e uma porta depois de cada chegada. |
+| 1. Sombra, água e nuvens | Sombra original do Hector pelo stencil e 4× MSAA, personagem separado de sombra de DXR. Issue #4 investigada na ponte e na varanda de Abandoned Castle. | Há correção de escala e toggle da sombra. Falta prova em jogo de sombra nos pés, sem duplicação ou projeção deslocada, em chão/parede e múltiplos aspectos. Registrar captura com packs desligados e avaliar neblina/transparência, culling, sampler e UV sem presumir a causa da issue #4. |
+| 2. Alcance e neblina | Presets 100/150/200/400%, fog independente e opção desligada, preservando FOV e câmera do CCOD. | Referência em `src/game/view.cpp` do jmafort. Identificar os pontos que o jogo reescreve e restaurar o estado original ao desativar ou trocar de sala. Validar interior, área aberta, transição, cutscene e efeitos que dependem de fog. |
+| 3. Cena 3D independente da interface | Render targets de cena, profundidade, tamanhos viewport/scissor separados, composição de HUD/F1/minimapa na resolução final. | O CCOD já escala viewport por eixo. Adaptar a seleção de tamanho da cena na passagem D3D12 real. HUD original também precisa de identificação. Validar 4:3, 16:9, ultrawide, resize, troca de modo, texto nítido e caminhos de frameskip/captura. |
+| 4. Materiais dos packs | Nomes PCSX2, normal, ORM e altura/parallax. Compatibilidade dos hashes Xbox, DDS/PNG/BMP e sobrescritas PT-BR. | O carregamento base PNG/DDS/BMP está integrado. Adaptar resolução por material, formatos e ligações no shader. Validar um pack existente, cada mapa isoladamente, textura sem material, alpha e ausência de mudança no HUD. |
+| 5. TAA, FSR e DLSS | Cor, profundidade, movimento, jitter, máscara reativa, reset de histórico e saída antes do HUD. TAA próprio como fallback. FSR temporal e DLSS via integração suportada. | O PR #27 contém protótipos. Validar primeiro motion/depth/debug views e estabilidade em giro de câmera, corte, partículas, menus, pausa, warp e mudanças de resolução. Depois confirmar cada opção com GPU/driver registrados e fallback automático. |
+| 6. HDR e geração de quadros | HDR no swapchain com espaço de cor e tone mapping, SDR de fallback, HUD com luminância controlada. Frame generation após resolução e sincronização válidas. | Validar em tela HDR e SDR, troca de monitor, resize, resolução e alt-tab. Validar geração de quadros separadamente de speedhack/frameskip, com suporte e fallback por GPU. |
+| 7. Ray tracing | AO e fallback, captura de geometria, BLAS/TLAS, despacho DXR e composição. Sombras/reflexos/iluminação separadamente. | O DXR existente contém placeholders. Provar despacho e efeito em uma cena, atualização ao trocar de sala, falha segura sem DXR e independência da sombra stencil do Hector. |
+| 8. Controles e perfis | Remapeamento completo de botões, gatilhos e analógicos, zonas mortas, sensibilidade, curvas, inversão, limpeza por tecla, restaurar/importar perfis, detecção Xbox/DualShock 4 e glifos no F1 e nas telas elegíveis. Teclado e mouse com aliases e conflitos visíveis. | SDL já reconhece Xbox/PlayStation. Existem mapeamento digital, layout Xbox/PS2, pack PS2 de ícones e teclado/mouse remapeável. DualShock 4 precisa de validação USB/Bluetooth. Glifos automáticos do jogo são uma entrega separada do pack estático. Provar troca a quente, teclado, mouse, controle e recuperação do F1. |
+| 9. Paridade de opções do CDOS | Preservar as seis abas e a busca. Agrupar tela/aspecto, monitor, escala e área segura, VSync, filtros e presets visuais, áudio, pausa/mute sem foco, controles, mods, cheats, desempenho e diagnóstico. Avaliar música por área/jukebox, presets de HUD, importação/organização de mods, perfis e backups. | Reaproveitar as opções equivalentes já existentes no Xbox. Recursos de duas telas, toque, Magic Seals, Slot-2, patch de ROM e formatos .dsv/.sav são específicos do NDS. Vulkan nativo e interpolação do CDOS entram como avaliação de arquitetura, com pouco acoplamento à primeira entrega D3D12. Aceite: matriz de opções, padrão, persistência, restauração, busca e PT-BR/EN. |
+| 10. Speedhack e macros | Preservar 0,5×–4× e frameskip, adicionar atalhos e perfis de turbo/macros de controle opt-in. Tecla física, cancelamento, conflitos, foco e pausa. | Speedhack já existe com relógio e frameskip. Não foi identificado sistema completo de macros no Xbox nem confirmado um equivalente no CDOS auditado. Provar timer, áudio, lógica a 1× e velocidades alteradas, e ausência de entradas presas após cancelamento/desconexão. |
+| 11. Save state e load state | Estado real de CPU/memória guest, threads/temporizadores, I/O, áudio e estado GPU necessário ou reconstruível. Formato com versão/hash, slots, compatibilidade, gravação atômica, retorno seguro em falha. Separar saves normais e snapshots. | O Quick Save experimental atual grava preferências. O formato do NDS serve de referência de UX, com implementação própria Xbox. Provar round-trip em uma sala e transição, após reiniciar, em slots isolados, e rejeição de arquivo corrompido/incompatível com saves normais intactos. Preservar F8 para relatos. |
+| 12. Fechamento | Issues #4, #19, #20, #22, vídeos HD externos com timing e PT-BR, opções de acessibilidade, embalagem e validação da campanha. | #19 passou fixture do fork; falta survey em jogo. #22 passou esquema e pacote sintético; falta instalação limpa real. Validar vídeo se integrado, áudio, controles, saves, mods, RecompLauncher e máquinas com e sem os recursos de GPU. |
+
+## Critério para promover a versão
+
+Executar build Release limpa, regressão Windows e testes de código-fonte aplicáveis na revisão exata. Registrar GPU/driver e combinações realmente testadas. Cada motor precisa produzir efeito observável no D3D12 ativo e ter fallback testado nas GPUs sem suporte. Para release, comprovar campanha e isolamento de save, gerar a embalagem com a ferramenta pública, conferir integridade e testar instalação limpa do ZIP. Separar resultados de build, testes automatizados, gameplay e distribuição. O dono abre o jogo nos testes manuais.
+
+---
+
+## Histórico da consolidação inicial
+
 # Consolidation roadmap
 
 - [x] Inventory all original branches and compare ancestry/changed paths.

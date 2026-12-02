@@ -1,3 +1,29 @@
+# Handoff da versão consolidada
+
+## Ponto de partida
+
+- **Branch canônica** `integration/complete-ccod`. Checkout `COD-Consolidado`. A pasta que recebe o próximo build de trabalho é `COD-Consolidado/out/build/release`.
+- **Build de referência** EXE/DLL de 02/12/2026, compilados na revisão `1449e9c` e com SDK limpo `e0de3e4`. Os commits de documentação posteriores não exigem recompilação. O F1 completo foi confirmado pelo dono na build de QA anterior do #29. Nessa build consolidada, F1, fada, materiais e demais funções devem ser confirmados no binário atual conforme o [Roadmap](ROADMAP.md).
+- **Build habitual** `Castlevania COD Recomp/out/build/release` continua como referência de recuperação. A branch local `main` em `ce712a6` guarda a experiência gráfica de dezembro. `COD-PR29-F1-QA` guarda a prova isolada da restauração do F1. `COD-Jmafort-Reference` permanece referência somente de comparação.
+
+## PRs e dependências
+
+- [#29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) consolida os históricos legados, restaura o F1 e protege o caminho nativo de saves. Seu destino é `development`. O PR da versão completa fica empilhado sobre `integration/consolidate-20261201`, para revisar as mudanças desta candidata sem duplicar a consolidação.
+- [#17](https://github.com/Neguchads/ccod-xbox-recomp/pull/17) está mesclado na linha pública antiga. Os arquivos gráficos foram reaplicados na candidata em `6b118f8`. [#27](https://github.com/Neguchads/ccod-xbox-recomp/pull/27) é antecedente histórico do protótipo gráfico. O runtime novo deve chegar pelo D3D12 local. [#26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26) e [#18](https://github.com/Neguchads/ccod-xbox-recomp/pull/18) já estão na ancestralidade da candidata, com validações em jogo ainda a registrar.
+- Commits locais da candidata: `2243fc7` catálogo F1, `6b118f8` cache/PNG/mipmaps, `589e429` manifesto RecompLauncher e `1449e9c` contato da fada. A branch preserva as bases. Conferir o SHA do PR #29 antes de redirecionar o PR empilhado para `development`.
+
+## Evidência e continuidade
+
+- Build Release e ligação EXE/DLL passaram. CTest Windows 9/9 e suíte local com 101 testes Python (3 pulados) mais C++ passaram. Dez assinaturas da fada conferidas no XBE local. O fixture sintético de Mortvia no fork passou. O manifesto passou contra o esquema oficial fixado e o teste sintético de ZIP. Nenhum resultado de GPU ou save de campanha é inferido desses testes.
+- Para reproduzir, preparar um SDK limpo em `e0de3e4`, o XBE USA fornecido localmente e o `config/game.toml` validado para o mesmo XBE. O gerador automático não encontrou a paleta nesse caso. Confirmar que o header gerado contém `HAS_D3DDevice_SetPalette 1`. Compilar Release, rodar `tools/test-local.cmd` e CTest em `tools/ci`. Usar o fluxo build em CI para suprimir a abertura automática.
+- Próxima fatia gráfica: capturar as cenas da issue #4 e comparar a sombra de Hector, sem ativar efeitos avançados. Em paralelo ao diagnóstico, delimitar a passagem de composição para separar cena e HUD. O ponto de entrada compilado é `src/common/d3d12_diagnostics.cpp`, que inclui `d3d12_runtime.inc`. O `Present` externo do SDK não é a passagem executada por esta build.
+- Próxima fatia do menu: inventário de mapeamentos/atalhos e perfis do Xbox contra o CDOS antes de alterar a hierarquia. O layout atual, em `src/common/menu_layout.h`, tem 22 páginas. A busca e o catálogo PT-BR/EN devem acompanhar as opções adicionadas.
+- Não inserir ROM/XBE, saves, configurações pessoais, binários ou logs locais nos commits. Usar saves descartáveis em QA e manter hashes da instalação habitual. Somente o dono abre o jogo. Cada avanço atualiza o estado e a evidência por etapa no [Roadmap](ROADMAP.md).
+
+---
+
+## Histórico da consolidação inicial
+
 # Consolidation handoff
 
 Date: 2026-12-01. No feature expansion. Review candidate only.
