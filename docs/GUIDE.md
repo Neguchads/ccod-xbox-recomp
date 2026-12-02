@@ -36,7 +36,7 @@ It builds, runs the tests and, only if everything passes, creates or updates the
 - **Start over:** delete the save folder in `hdd\E\UDATA\4b4e002d` (the one that contains `C2Save.dat`).
 - **Icon:** your own `assets\icon.ico` becomes the exe and window icon on the next build.
 
-**From the project (development):** see "Install and run" in the [README](../README.md). The exe is in `out\build\release`.
+**From the project (development):** see the [source build guide](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/README.en.md#build-from-source). The exe is in `out\build\release`.
 
 The folder contains your game files. Do not share it.
 
@@ -238,7 +238,7 @@ Ele faz o build, roda os testes e, só se tudo passar, cria ou atualiza a pasta 
 - **Começar do zero:** apague a pasta do save em `hdd\E\UDATA\4b4e002d` (a que contém `C2Save.dat`).
 - **Ícone:** um `assets\icon.ico` seu vira o ícone do exe e da janela no próximo build.
 
-**Pelo projeto (desenvolvimento):** veja "Como instalar e rodar" no [README](../README.md#pt-br). O exe fica em `out\build\release`.
+**Pelo projeto (desenvolvimento):** veja o [guia de compilação](https://github.com/Neguchads/ccod-xbox-recomp/blob/main/README.pt-BR.md#como-compilar). O exe fica em `out\build\release`.
 
 A pasta tem os arquivos do seu jogo. Não compartilhe.
 

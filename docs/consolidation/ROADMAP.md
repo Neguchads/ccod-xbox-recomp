@@ -37,3 +37,10 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Register release v1.0.0 plan in separate PR #30.
 - [ ] Confirm the cooldown finding clears on the new head; review full alert inventory through authorized GitHub Security access.
 - [ ] Rerun exact-head CI and native acceptance gates before any merge. Do not treat green workflow conclusions as zero alerts.
+
+### Distribution and documentation follow-up
+
+- [x] Confirm five successful workflows on 8366a20 and resolved cooldown review thread.
+- [x] Correct offline kit document/legal-notice inventory and add synthetic full-kit regression.
+- [x] Reconcile documentation language tests with split homepage and English engineering docs; fix manifest links and run doc checks in CI.
+- [ ] Verify latest exact-head checks and any new findings; test actual Windows public kit and verify redistribution rights.
