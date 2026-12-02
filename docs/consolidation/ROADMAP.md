@@ -29,3 +29,11 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Restore previously present /tools Dependabot scope and development advanced-quality push coverage.
 - [x] Document local Windows acceptance procedure and repository protection findings.
 - [ ] Verify current-head CI, inspect alert inventory, apply branch protections through repository administration, and collect local native build/gameplay evidence.
+
+### Stable release preparation and security review
+
+- [x] Verify five successful workflows on snapshot 4459ac3.
+- [x] Inspect PR security review; address alert #8 with seven-day version-update cooldown for all Dependabot scopes.
+- [x] Register release v1.0.0 plan in separate PR #30.
+- [ ] Confirm the cooldown finding clears on the new head; review full alert inventory through authorized GitHub Security access.
+- [ ] Rerun exact-head CI and native acceptance gates before any merge. Do not treat green workflow conclusions as zero alerts.
