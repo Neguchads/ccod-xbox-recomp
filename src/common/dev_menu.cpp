@@ -323,7 +323,15 @@ void ControllerPage() {
 }
 
 void CheatsPage() {
-    ImGui::TextUnformatted("Cheats: em implementacao.");
+    ImGui::TextUnformatted("Cheats:");
+    ImGui::Separator();
+    bool fairy = dev::fairy_no_push_hector.load();
+    if (ImGui::Checkbox(MenuText("Fada nao empurra Hector", menu_english.load()), &fairy)) {
+        dev::fairy_no_push_hector.store(fairy);
+        dev::app::Save();
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("Opt-in: impede a fada de empurrar Hector (comportamento vanilla quando desligado).");
 }
 
 void ModsPage() {

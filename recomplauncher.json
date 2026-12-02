@@ -16,8 +16,8 @@
       "name": "CastlevaniaCOD-Recomp-Windows.zip",
       "url": "https://github.com/Neguchads/ccod-xbox-recomp/releases/download/v0.2.0/CastlevaniaCOD-Recomp-Windows.zip",
       "hash_type": "sha256",
-      "hash": "PLACEHOLDER_SHA256",
-      "size_bytes": "PLACEHOLDER_SIZE",
+      "hash": "377EFBC5C0885E4ECB7283CC10777B6675DEC80BA04F9A5BB4026BB4CE414B21",
+      "size_bytes": "6232576",
       "platform": "windows",
       "architecture": "x64",
       "required": true
