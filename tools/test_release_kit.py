@@ -166,7 +166,7 @@ class ReadmeTextTests(unittest.TestCase):
         from release_kit import DOCS, KIT_README, PACKS, pack_readme
         named = set()
         for text in (KIT_README, *map(pack_readme, PACKS)):
-            named |= {name.replace(chr(92), "/") for name in regex.findall(r"(?:docs\\)?[A-Z]+\.md", text)}
+            named |= {name.replace(chr(92), "/") for name in regex.findall(r"(?:docs\\)?[A-Z][A-Z_-]*\.md", text)}
         self.assertTrue({"docs/GUIDE.md", "MODDING.md", "docs/CREDITS.md"} <= named, named)
         self.assertEqual(named - set(DOCS), set())
 
