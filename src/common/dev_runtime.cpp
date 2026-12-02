@@ -1283,3 +1283,6 @@ bool QuickLoadAuto() {
 }
 
 }  // namespace dev
+
+// Render pipeline hook definition (defined here to avoid SDK linkage issues)
+app::RenderFrameHook app::g_render_frame_hook;
