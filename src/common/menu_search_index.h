@@ -141,6 +141,7 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {21, "Innocent Devils"},
     {21, "Chance de cristais dos Innocent Devils"},
     {21, "Cristais por drop"},
+    {21, "Fada nao empurra Hector"},
     {21, "Diagnostico dos cristais"},
 };
 }

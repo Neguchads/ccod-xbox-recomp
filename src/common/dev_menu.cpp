@@ -274,6 +274,7 @@ void PetsPage() {
     Heading("Innocent Devils","Cristais de evolucao (shards) que os inimigos soltam para o Innocent Devil em campo. So na memoria.");
     Slider("Chance de cristais dos Innocent Devils",crystal_rate,0,kMaxDropFactor,"%.2fx");
     Slider("Cristais por drop",crystal_amount,1,kMaxCrystalAmount,"%.2fx");
+    Toggle("Fada nao empurra Hector",fairy_no_push_hector);
     ImGui::TextColored(muted_text,"%s",Tr("Cristais de evolucao so caem com um Innocent Devil em campo. O jogo junta no maximo 4 cristais por drop."));
     ImGui::TextColored(muted_text,"%s",Tr("Dano recebido pelo Innocent Devil: Jogabilidade > Dificuldade."));
     ImGui::SeparatorText(Tr("Diagnostico dos cristais"));

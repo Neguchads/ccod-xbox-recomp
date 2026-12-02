@@ -174,6 +174,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
      "Exports up to 200 textures per run to texture-dumps. Packs use BMP, PNG or DDS named by the texture hash; see MODDING.md."},
     {"Exportar texturas para criar um pack HD", "Export textures to build an HD pack"},
     {"Facil", "Easy"},
+    {"Fada nao empurra Hector", "Prevent fairy pushing"},
     {"Faixas do sorteio", "Roll ranges"},
     {"Falha ao criar a pasta do relato", "Failed to create the report folder"},
     {"Falha ao salvar o relato", "Failed to save the report"},
