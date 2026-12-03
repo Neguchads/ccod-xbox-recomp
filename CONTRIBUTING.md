@@ -2,6 +2,8 @@
 
 English · [Português (Brasil)](#pt-br)
 
+See the [repository layout and build configuration](docs/DEVELOPMENT.md) for folder ownership, shared settings and local overrides.
+
 1. **Orient.** Read the current [handoff](docs/consolidation/HANDOFF.md) and [roadmap](docs/consolidation/ROADMAP.md). Start from the documented branch and check the working tree. For a regression, reproduce the symptom with the same revision and configuration when available.
 2. **Specify.** Use the [spec template](docs/specs/TEMPLATE.md) for features, difficult regressions and integration work. Give each acceptance criterion a reproducible check. A small fix can record the same information in its issue or PR.
 3. **Implement.** Follow the active build path and existing code conventions. Keep work related to the spec together. Changes from a fork need a pinned revision, per-file provenance and the applicable notices.
