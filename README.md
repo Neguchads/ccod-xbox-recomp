@@ -22,7 +22,7 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 
 **Play** · [Windows installation](#how-to-play) · [Brazilian Portuguese guide](README.pt-BR.md)
 
-**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md)
+**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Contribution workflow](CONTRIBUTING.md) · [Feature assurance](docs/FEATURE_ASSURANCE.md)
 
 **Experimental status:** the full campaign has not been validated. Use a legal Xbox USA copy and back up your saves.
 
@@ -57,7 +57,7 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 4. Open `CastlevaniaCOD.exe`. The first start generates the recompiled game code locally; subsequent starts can reuse it.
 5. Press **F1** or **L3 + R3** to configure graphics, controls, gameplay and mods.
 
-Verify the published SHA-256 checksums when provided. The RecompLauncher [manifest](recomplauncher.json) still contains placeholder hash and size values; the listing is not proof of a verified installer.
+Verify the published SHA-256 checksums when provided. The RecompLauncher [manifest](recomplauncher.json) defines the Xbox ISO setup. A clean install of this candidate through the launcher remains to be verified.
 
 Optional packs: see [credits and original sources](docs/CREDITS.md), [translation guide](docs/TRANSLATION.md) and [modding guide](MODDING.md). Obtain third-party content only from authorized sources; no commercial game files are included.
 

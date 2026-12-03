@@ -65,7 +65,9 @@ settings.toml
 /hdd/
 /CrashDumps/
 
-# editors
+# Local editor and CMake configuration
+/CMakeUserPresets.json
+/compile_commands.json
 .vs/
 .vscode/
 .idea/
