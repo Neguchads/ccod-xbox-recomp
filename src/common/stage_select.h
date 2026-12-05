@@ -5,13 +5,11 @@
 
 namespace dev::stage_select {
 // UI submits a one-shot request; only the native gameplay poll consumes it.
-inline std::atomic<uint64_t> request{0};
-enum class Status { Idle, Queued, Rejected, Submitted };
-inline std::atomic<Status> status{Status::Idle};
-inline uint32_t NowMs() {
-    return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count());
-}
+// Defined in stage_select.cpp (single instance across all translation units).
+extern std::atomic<uint64_t> request;
+enum class Status : uint8_t { Idle, Queued, Rejected, Submitted };
+extern std::atomic<Status> status;
+uint32_t NowMs();
 bool Compatible(const uint8_t* base);
 std::optional<Destination> Target(const uint8_t* base, unsigned index);
 std::optional<Request> CurrentRequest(const uint8_t* base, unsigned index);

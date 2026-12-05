@@ -1,12 +1,20 @@
 # Castlevania: Curse of Darkness Recomp
 
-[Página principal](README.md) · [English](README.en.md) · Português (Brasil)
+<p align="center"><img src="docs/assets/readme/hero.webp" alt="Ilustração do projeto Castlevania: Curse of Darkness Recomp" width="100%"></p>
+
+[Página principal em inglês](README.md) · [Guia técnico em inglês](README.en.md) · Português (Brasil)
+
+*Banner ilustrativo fornecido pelo mantenedor; não é uma captura do jogo.*
+
+**Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. [Candidata de consolidação](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) · [Plano de lançamento](https://github.com/Neguchads/ccod-xbox-recomp/pull/30).
 
 **Download:** o port em [Releases](https://github.com/Neguchads/ccod-xbox-recomp/releases) (sem arquivos do jogo: use a sua cópia de Xbox) · pacotes opcionais (HD4K, PT-BR, botões do PS2) na [pasta do Google Drive](https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk). Passo a passo: [Baixar e jogar](#baixar-e-jogar-sem-compilar).
 
 Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows, por recompilação estática. O código x86 do XBE original vira C++ nativo, e um runtime próprio substitui os serviços do Xbox: Direct3D 8 sobre Direct3D 12, áudio em XAudio2, controle por SDL3 e arquivos no disco local.
 
 ## Estado do projeto
+
+**Painel da candidata:** implementação 41/46 (89,1%), evidência automatizada 23/46 (50%) e observação nativa registrada 8/36 (22,2%). Sete gates finais de release continuam pendentes. Indicadores da candidata #32 `665b631`, com evidências históricas; não representam conclusão da campanha. [Inventário e metodologia em inglês](docs/readme-showcase/PROGRESS.md).
 
 [Jogar no Windows](#baixar-e-jogar-sem-compilar) · [Compilar](#como-compilar) · [Abrir uma issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
 
@@ -37,6 +45,10 @@ O jogo só roda em Xbox original ou em emulador. Emulação de Xbox é pesada e 
 | SDL3 | Controles de Xbox, PlayStation e genéricos com um código só. |
 | Python (Pillow, NumPy) | Ferramentas offline: conversão de texturas e áudio do PS2, pareamento do pacote 4K com as texturas do Xbox. |
 | texconv (DirectXTex) | Comprime as texturas HD em BC7 com mipmaps, que a placa de vídeo lê direto. |
+
+## Estado experimental da integração
+
+O pipeline gráfico (TAA, FSR, HDR, DXR e DLSS) inclui código incompleto ou provisório; nenhuma capacidade em execução está certificada. A candidata de integração restaura o menu F1 completo anterior, restringe a seleção de fases aos teleportes nativos e desativa a ativação automática e por atalhos do Quick Save, pois o protótipo grava preferências, não a campanha. Consulte o [handoff de integração](docs/consolidation/HANDOFF.md).
 
 ## Destaques técnicos
 
@@ -101,7 +113,7 @@ Mantenha três pastas separadas, para as ferramentas de build nunca irem parar n
 
 ## Demonstração
 
-Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), câmera livre e orbital, idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
+Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), modos de câmera original, personalizada e livre (modo orbital removido da candidata atual), idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
 
 ## Não inclui
 
@@ -121,6 +133,6 @@ As verificações de navegador, as propostas de versão e os artefatos de
 integridade estão descritos em [docs/CI_AUTOMATION.md](docs/CI_AUTOMATION.md).
 A publicação de releases permanece sujeita a revisão humana.
 
-## Final release verification
+## Verificação da versão final
 
-[AutoVerify](docs/AUTOVERIFY.md) is an optional final stable release-only integrity and VirusTotal hash lookup. No development builds or PRs are queried.
+[AutoVerify](docs/AUTOVERIFY.md) é uma verificação opcional de integridade e consulta de hash ao VirusTotal, exclusiva para a versão estável final. Builds de desenvolvimento e PRs não são consultados.

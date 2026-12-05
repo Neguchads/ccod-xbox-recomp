@@ -10,6 +10,10 @@
 #include <map>
 #include <mutex>
 #include <cstring>
+#include <cstdlib>
+#include "common/pc_prompt_rules.h"
+#include "common/pc_save_text.h"
+#include "common/pc_prompt_memory.h"
 
 X86_EXTERN_FUNC(__imp__sub_003681B0);
 X86_FUNC(sub_003681B0);
@@ -52,6 +56,29 @@ uint32_t Store(uint32_t id,const char* text) {
     const uint32_t address=storage+used;used+=uint32_t(length);
     std::memcpy(kernel::g_base+address,text,length);strings.emplace(id,address);return address;
 }
+// Content-keyed storage keeps previously returned guest pointers valid while
+// binding changes produce fresh text. It shares the bounded translation arena.
+uint32_t StoreRuntimeText(const std::string& text) {
+    static std::map<std::string,uint32_t> prompts;
+    std::lock_guard guard(strings_lock);
+    if(auto it=prompts.find(text);it!=prompts.end())return it->second;
+    if(!storage){uint32_t size=1048576;if(mem::AllocateVirtual(storage,size,mem::kMemReserve|mem::kMemCommit,4)!=0)return 0;}
+    const size_t length=text.size()+1;if(used+length>1048576)return 0;
+    const uint32_t address=storage+used;used+=uint32_t(length);
+    std::memcpy(kernel::g_base+address,text.c_str(),length);
+    prompts.emplace(text,address);return address;
+}
+void ApplyPcPrompt(uint32_t id,X86Context& ctx,uint8_t* base) {
+    static const bool enabled=[] {const char* value=std::getenv("COD_PC_PROMPTS");return value && std::strcmp(value,"1")==0;}();
+    if(!enabled || !ctx.eax || !pc_prompts::Owned(id) ||
+       !dev::ReadableGuestRange(base,0xB235E0,4) ||
+       !pc_prompts::Eligible(enabled,dev::keyboard,dev::ControllerConnected(),dev::ptbr_enabled,Read<uint32_t>(base,0xB235E0)))return;
+    const auto original=pc_prompts::ReadText(base,ctx.eax);
+    if(!original)return;
+    const auto labels=pc_prompts::BindingLabels(dev::Bindings());
+    if(auto text=pc_prompts::Format(id,*original,labels))
+        if(auto address=StoreRuntimeText(*text))ctx.eax=address;
+}
 thread_local uint32_t caption_input=0;
 int candidate=1;
 }
@@ -92,8 +119,24 @@ bool VerifyLanguageHooks() {
         Write(base,0x210000+16+id*4,0x220000);
         call.esp=GuestTestMemory::stack;Write(base,call.esp,0x12345);Write(base,call.esp+4,id);
         sub_003681B0(call,base);
-        ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(translation.size()+1))&&
-            std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),translation.c_str())==0;
+        const char* replacement=PcSaveText(id,true);
+        const char* expected=replacement ? replacement : translation.c_str();
+        ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(std::strlen(expected)+1))&&
+            std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),expected)==0;
+    }
+    for(bool translated:{false,true}) {
+        ptbr_enabled=translated;
+        Write(base,0xB235E0,1);
+        for(uint32_t id=1542;id<=1640;++id) {
+            const char* expected=PcSaveText(id,translated);
+            if(!expected)continue;
+            Write(base,0x210000+16+id*4,0x220000);
+            call.esp=GuestTestMemory::stack;
+            Write(base,call.esp,0x12345);Write(base,call.esp+4,id);
+            sub_003681B0(call,base);
+            ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(std::strlen(expected)+1))&&
+                std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),expected)==0;
+        }
     }
     ptbr_enabled=saved;
     LOGR("dev selftest: PTBR text hook=%d translations=%u preserves-original=%d",ok,unsigned(Translations().size()),english==0x220000);
@@ -107,9 +150,13 @@ X86_FUNC(sub_003681B0) {
     __imp__sub_003681B0(ctx,base);
     if(caller==0x30B750 && candidate==2) {
         if(auto address=Store(0xFFFFFFFE,"Português (Brasil)"))ctx.eax=address;
+    } else if(const bool translated=dev::ptbr_enabled.load(); ctx.eax && dev::PcSaveText(id,translated)) {
+        if(auto address=StoreRuntimeText(dev::PcSaveText(id,translated)))ctx.eax=address;
     } else if(dev::ptbr_enabled) {
         const auto& catalog=Translations();
         if(auto it=catalog.find(id);it!=catalog.end())if(auto address=Store(id,it->second.c_str()))ctx.eax=address;
+    } else {
+        ApplyPcPrompt(id,ctx,base);
     }
 }
 // Opcoes > Idioma: B25360/B25364 sao a copia editada de B235E0 (texto) e B235E4 (voz).

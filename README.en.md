@@ -38,6 +38,10 @@ The game only runs on an original Xbox or in an emulator. Xbox emulation is heav
 | Python (Pillow, NumPy) | Offline tools: conversion of PS2 textures and audio, matching the 4K pack to the Xbox textures. |
 | texconv (DirectXTex) | Compresses the HD textures to BC7 with mipmaps, which the GPU reads directly. |
 
+## Experimental integration status
+
+The graphics pipeline sources (TAA, FSR, HDR, DXR and DLSS) include incomplete or placeholder work; no runtime capability is certified. The consolidated candidate restores the previous full F1 menu, limits Stage Select to native teleporters, and disables automatic/hotkey Quick Save activation because its prototype stores preferences rather than campaign state. See [integration handoff](docs/consolidation/HANDOFF.md).
+
 ## Technical highlights
 
 - **Hooks on recompiled functions:** any game function can be replaced while keeping the original callable. Godmode, difficulty and economy (gold/EXP) go through the game's own attribute setter, and the *Lament of Innocence* save bonus (Moai statue) is unlocked by answering a flag in the flag reader.
@@ -101,7 +105,7 @@ Keep three folders apart, so the build tools never end up in the folder you play
 
 ## Demo
 
-Screenshots and video are still to come. In game: tools menu (F1), free and orbital cameras, English/Portuguese language in the pause menu, HD4K pack and PS2-Botoes in the Mods tab.
+Screenshots and video are still to come. In game: tools menu (F1), native, custom and free camera modes (orbital mode removed in the current candidate), English/Portuguese language in the pause menu, HD4K pack and PS2-Botoes in the Mods tab.
 
 ## Not included
 

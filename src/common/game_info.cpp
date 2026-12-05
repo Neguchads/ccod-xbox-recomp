@@ -2,6 +2,7 @@
 #include "dev_runtime.h"
 #include "core/log.h"
 #include "gpu/backend.h"
+#include "kernel/kernel.h"
 #include <chrono>
 #include <cstdlib>
 #include <thread>
@@ -32,7 +33,10 @@ const app::GameInfo app::kGame = {
     .load = dev::Load,                      // reads more from the settings file's toml::table
     .save = dev::Save,                      // writes more into it
     .init = StartDiagnostics,                      // after the settings load, before the window and boot
-    .loaded = nullptr,                    // image in memory, before its entry point runs
+    .loaded = [] {
+        dev::ValidateFairyPushImage(kernel::g_base);
+        dev::ValidateViewDistanceImage(kernel::g_base);
+    },                    // image in memory, before its entry point runs
     .window = dev::Window,                    // the game window is up
     .message = dev::Message,                   // window messages first; true takes one
     .ui = dev::Draw,                        // ImGui drawing each frame

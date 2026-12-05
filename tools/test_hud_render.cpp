@@ -3,6 +3,25 @@
 #include <initializer_list>
 #include <cstdio>
 int main() {
+    if (cod_hud::NativeDrawActive()) return 11;
+    {
+        cod_hud::NativeDrawScope outer;
+        {
+            cod_hud::NativeDrawScope inner;
+            if (!cod_hud::NativeDrawActive()) return 12;
+        }
+        if (!cod_hud::NativeDrawActive()) return 13;
+    }
+    if (cod_hud::NativeDrawActive()) return 14;
+    cod_hud::SceneBoundary boundary;
+    if (boundary.BeforeHud(1, 100)) return 15;
+    boundary.WorldDraw(1, 100);
+    if (!boundary.BeforeHud(1, 100) || boundary.BeforeHud(1, 200) || boundary.BeforeHud(2, 100)) return 16;
+    boundary.snapshot_frame = 1;
+    if (boundary.BeforeHud(1, 100)) return 17;
+    boundary.WorldDraw(2, 100);
+    if (!boundary.BeforeHud(2, 100)) return 18;
+    std::puts("Scene boundary: nested native HUD, matching target, frame and single snapshot passed");
     if(!cod_hud::PetTextureSet(64,64,256,256,0x1000,256,256,0x1000))return 9;
     // Tres desenhos do logo na captura221903: mesmos shaders, outras texturas.
     if(cod_hud::PetTextureSet(256,256,256,256,0x1000,512,512,0x2000) ||

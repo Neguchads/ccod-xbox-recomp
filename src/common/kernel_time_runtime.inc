@@ -1216,7 +1216,7 @@ KERNEL_EXPORT(29, ExSaveNonVolatileSetting, 4) {
 // settings and hardware
 
 // widescreen (a 4:3 output plays the console's 4:3), 480p
-static uint32_t VideoFlags() { return (app::Widescreen() ? 0x00010000 : 0) | 0x00080000; }
+static uint32_t VideoFlags() { return (dev::PresentationWidescreen() ? 0x00010000 : 0) | 0x00080000; }
 
 KERNEL_EXPORT(24, ExQueryNonVolatileSetting, 5) {
     uint32_t index = a[0], type_out = a[1], value = a[2], len = a[3], result_len = a[4];

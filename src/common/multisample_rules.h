@@ -10,8 +10,10 @@ namespace multisample_rules {
 struct Factor {
     uint32_t x = 1, y = 1;
 };
-inline Factor ModeFactor(uint32_t mode, bool swizzled) {
-    if (!mode || swizzled) return {};
+// Matches the grid in jmafort's MIT SDK patch at 00408f1.
+inline constexpr bool UsesReducedGrid(uint32_t mode) { return mode == 1 || mode == 2; }
+inline Factor ModeFactor(uint32_t mode, bool linear) {
+    if (!linear || !UsesReducedGrid(mode)) return {};
     return mode == 2 ? Factor{2, 2} : Factor{2, 1};
 }
 inline uint32_t Logical(uint32_t size, uint32_t factor) { return factor > 1 ? (size + 1) / factor : size; }

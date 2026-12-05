@@ -39,12 +39,6 @@ std::mutex fly_lock;
 FlyInput fly_input;
 bool flying=false;
 Vec3 fly_position;float fly_yaw=0,fly_pitch=0;
-bool orbiting=false;
-Vec3 orbit_target;
-float orbit_yaw=0,orbit_pitch=.25f;
-float orbit_manual_delay=0;
-uint32_t orbit_view=0;
-uint16_t orbit_area=0;
 std::chrono::steady_clock::time_point fly_time;
 bool Finite(Vec3 value) {return std::isfinite(value.x)&&std::isfinite(value.y)&&std::isfinite(value.z);}
 bool PlayerPose(uint8_t* base,Vec3& position,float& yaw) {
@@ -106,16 +100,15 @@ X86_FUNC(sub_00362190) {
 X86_FUNC(sub_003623B0) {
     uint32_t view=0;
     const int requested=dev::camera_mode.load();
-    const bool orbit=requested==5;
     Vec3 player_position{};float player_yaw=0;
-    const bool pose_valid=!orbit || PlayerPose(base,player_position,player_yaw);
+    const bool pose_valid=PlayerPose(base,player_position,player_yaw);
     const auto scene=Read<uint32_t>(base,0x12B6FAC);
     const bool scene_valid=scene && dev::ReadableGuestRange(base,scene,16);
-    const bool active=(requested==4 || (orbit && scene_valid && pose_valid)) && ViewArg(ctx,base,view);
+    const bool active=(requested==4 && scene_valid && pose_valid) && ViewArg(ctx,base,view);
     dev::camera_live.store(active);
     if(!active) {
         const bool valid_view=ViewArg(ctx,base,view);
-        flying=false;orbiting=false;__imp__sub_003623B0(ctx,base);
+        flying=false;__imp__sub_003623B0(ctx,base);
         if(valid_view) {
             const auto camera=Read<Vec3>(base,view+0x40),target=Read<Vec3>(base,view+0x30);
             if(Finite(camera)&&Finite(target)) dev::camera_heading.store(std::atan2(target.x-camera.x,target.z-camera.z));
@@ -126,18 +119,14 @@ X86_FUNC(sub_003623B0) {
     const auto callback=Read<uint32_t>(base,view+0x150);
     const auto mode=Read<uint16_t>(base,view+0x170);
     const uint16_t area=Read<uint16_t>(base,0xB414E8);
-    const Vec3 wanted=cod_view::OrbitTarget(player_position,dev::camera_height.load());
-    const bool relocated=orbit && (view!=orbit_view || area!=orbit_area ||
-        std::hypot(wanted.x-orbit_target.x,wanted.z-orbit_target.z)>2500);
-    if(!flying || orbit!=orbiting || relocated) {
+    if(!flying) {
         fly_position=Read<Vec3>(base,view+0x40);
         const auto target=Read<Vec3>(base,view+0x30);
         if(!Finite(fly_position)||!Finite(target)){__imp__sub_003623B0(ctx,base);return;}
         const Vec3 delta{target.x-fly_position.x,target.y-fly_position.y,target.z-fly_position.z};
         fly_yaw=std::atan2(delta.x,delta.z);fly_pitch=std::atan2(delta.y,std::hypot(delta.x,delta.z));
-        orbit_yaw=player_yaw;orbit_pitch=.25f;orbit_target=wanted;orbit_manual_delay=0;
-        orbit_view=view;orbit_area=area;
-        flying=true;orbiting=orbit;fly_time=std::chrono::steady_clock::now();
+        fly_time=std::chrono::steady_clock::now();
+        flying=true;
     }
     const auto now=std::chrono::steady_clock::now();
     const float dt=std::clamp(std::chrono::duration<float>(now-fly_time).count(),0.0f,.05f);fly_time=now;
@@ -156,37 +145,23 @@ X86_FUNC(sub_003623B0) {
     fly_position.z+=(direction.z*input.forward-std::sin(fly_yaw)*input.side)*speed;
     Vec3 target{fly_position.x+direction.x*100,fly_position.y+direction.y*100,fly_position.z+direction.z*100};
     Vec3 position=fly_position;
-    if(orbit) {
-        const float smoothing=1-std::exp(-dev::orbit_smoothing.load()*dt);
-        {
-            orbit_target.x+=(wanted.x-orbit_target.x)*smoothing;
-            orbit_target.y+=(wanted.y-orbit_target.y)*smoothing;
-            orbit_target.z+=(wanted.z-orbit_target.z)*smoothing;
-        }
-        const bool manual=input.yaw!=0 || input.pitch!=0 || input.mouse_x!=0 || input.mouse_y!=0;
-        orbit_manual_delay=manual ? 1.5f : std::max(0.f,orbit_manual_delay-dt);
-        if(orbit_manual_delay==0)orbit_yaw=cod_view::FollowYaw(orbit_yaw,player_yaw,smoothing);
-        orbit_yaw+=input.yaw*dt*1.8f+input.mouse_x*.003f;
-        orbit_pitch=std::clamp(orbit_pitch+input.pitch*dt*1.8f+input.mouse_y*.003f,-.8f,1.3f);
-        const float distance=400*dev::camera_distance.load();
-        target=orbit_target;
-        position=cod_view::OrbitPosition(target,orbit_yaw,orbit_pitch,distance);
-        // Consulta original da camera com margem nativa de duas unidades.
-        const uint32_t stack=ctx.esp;
-        if(stack>=256 && dev::ReadableGuestRange(base,stack-256,256)) {
-            const uint32_t scratch=stack-192;
-            Write(base,scratch,std::array<float,4>{target.x,target.y,target.z,1});
-            Write(base,scratch+16,std::array<float,4>{position.x,position.y,position.z,1});
-            Write(base,scratch+32,std::array<float,4>{});
-            X86Context query=ctx;query.esp=stack-256;
-            Write(base,query.esp,uint32_t(0));Write(base,query.esp+4,scratch+32);
-            Write(base,query.esp+8,scratch);Write(base,query.esp+12,scratch+16);
-            __imp__sub_002FE650(query,base);
-            const auto correction=Read<Vec3>(base,scratch+32);
-            if(Finite(correction)){position.x+=correction.x;position.y+=correction.y;position.z+=correction.z;}
-        }
-        dev::camera_heading.store(orbit_yaw);
+    const float distance=400*dev::camera_distance.load();
+    target={fly_position.x+direction.x*distance,fly_position.y+direction.y*distance,fly_position.z+direction.z*distance};
+    // Consulta original da camera com margem nativa de duas unidades.
+    const uint32_t stack=ctx.esp;
+    if(stack>=256 && dev::ReadableGuestRange(base,stack-256,256)) {
+        const uint32_t scratch=stack-192;
+        Write(base,scratch,std::array<float,4>{target.x,target.y,target.z,1});
+        Write(base,scratch+16,std::array<float,4>{position.x,position.y,position.z,1});
+        Write(base,scratch+32,std::array<float,4>{});
+        X86Context query=ctx;query.esp=stack-256;
+        Write(base,query.esp,uint32_t(0));Write(base,query.esp+4,scratch+32);
+        Write(base,query.esp+8,scratch);Write(base,query.esp+12,scratch+16);
+        __imp__sub_002FE650(query,base);
+        const auto correction=Read<Vec3>(base,scratch+32);
+        if(Finite(correction)){position.x+=correction.x;position.y+=correction.y;position.z+=correction.z;}
     }
+    dev::camera_heading.store(fly_yaw);
     Write(base,view+0x30,target);
     Write(base,view+0x40,position);
     std::memset(base+view+0x50,0,32);
@@ -194,8 +169,7 @@ X86_FUNC(sub_003623B0) {
     __imp__sub_003623B0(ctx,base);
     const auto look_direction=Read<std::array<float,4>>(base,view+0x70);
     std::memcpy(base+view,saved.data(),saved.size());Write(base,view+0x150,callback);Write(base,view+0x170,mode);
-    // Direcao derivada deve acompanhar a matriz orbital para os consumidores de movimento.
-    if(orbit)Write(base,view+0x70,look_direction);
+    Write(base,view+0x70,look_direction);
 }
 X86_FUNC(sub_003623F0) {
     uint32_t view=0;const int mode=dev::camera_mode.load();
@@ -277,30 +251,10 @@ bool VerifyCameraHooks() {
     const auto hit=collide(0),miss=collide(500);
     const bool collision=hit.first==1 && std::abs(hit.second.z+52)<.05f && miss.first==0 &&
         miss.second.x==0 && miss.second.y==0 && miss.second.z==0;
-    // Exercita o hook orbital inteiro, com o D0 do handle propositalmente incorreto.
-    Write(memory,0x262030,uint32_t(0));
-    const auto prior_target=orbit_target;
-    const float prior_heading=camera_heading.load();
-    bool orbit_ok=true;
-    camera_mode=5;camera_distance=1;camera_height=30;
-    for(int i=0;i<4;++i) {
-        const float heading=i*1.5707963268f;
-        Write(memory,record+0x2C,heading);flying=false;orbiting=false;
-        X86Context orbital{};orbital.esp=GuestTestMemory::stack;Write(memory,orbital.esp+4,view);
-        sub_003623B0(orbital,memory);
-        const auto look=Read<Vec3>(memory,view+0x70);
-        const auto matrix=Read<std::array<float,16>>(memory,view+0x90);
-        orbit_ok=orbit_ok&&orbiting&&camera_live.load()&&orbit_target.x==100&&orbit_target.y==350&&orbit_target.z==200&&
-            std::abs(orbit_yaw-heading)<.001f&&Finite(look)&&std::hypot(look.x,look.z)>.5f&&
-            std::all_of(matrix.begin(),matrix.end(),[](float value){return std::isfinite(value);})&&
-            Read<uint32_t>(memory,view+0x150)==0x3622C0&&orbital.esp==GuestTestMemory::stack+4;
-    }
-    orbit_target=prior_target;camera_heading=prior_heading;
-    camera_mode=previous;camera_distance=distance;camera_height=height;camera_live=false;flying=false;orbiting=false;
+    camera_mode=previous;camera_distance=distance;camera_height=height;camera_live=false;flying=false;
     LOGR("dev selftest: camera native matrices/restore=%d freecam/restore=%d",ok,free_ok);
     LOGR("dev selftest: orbit native collision=%d hit=%u correctionZ=%.2f miss=%u",collision,hit.first,hit.second.z,miss.first);
     LOGR("dev selftest: orbit player pose native getter/negative height=%d",pose_ok);
-    LOGR("dev selftest: orbit mode5 native matrices/cardinal target/height=%d",orbit_ok);
-    return ok&&free_ok&&collision&&pose_ok&&orbit_ok;
+    return ok&&free_ok&&collision&&pose_ok;
 }
 }

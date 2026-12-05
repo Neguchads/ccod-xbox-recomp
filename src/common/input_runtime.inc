@@ -11,6 +11,13 @@
 #include "app/app.h"
 #include "core/log.h"
 
+#if defined(min)
+#undef min
+#endif
+#if defined(max)
+#undef max
+#endif
+
 namespace input {
 
 namespace {
