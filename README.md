@@ -23,13 +23,13 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 
 **Play** · [Windows installation](#how-to-play) · [Brazilian Portuguese guide](README.pt-BR.md)
 
-**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md)
+**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md) · [Contribution workflow](https://github.com/Neguchads/ccod-xbox-recomp/blob/665b631db8bd8b460ff6190a239d7dd0e4380069/CONTRIBUTING.md)
 
 > **Active development:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). The default branch and the integration candidates are not interchangeable. The full campaign has not been validated; stable v1.0.0 is the target, not a published certification. Use a legal Xbox USA copy and back up your saves.
 
 <p align="center">
   <a href="#how-to-play"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-play-dark.svg"><img src="docs/assets/readme/nav-play.svg" alt="Play on Windows — PLAYER GUIDE — Installation and downloads — Original Xbox USA game required — Open installation" width="49%"></picture></a>
-  <a href="#development-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-status-dark.svg"><img src="docs/assets/readme/nav-status.svg" alt="Development status — ROAD TO 1.0 — Evidence, blockers and milestones — Current integration candidates — View progress — Scoped audit: 37.5% (6/16 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="#development-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-status-dark.svg"><img src="docs/assets/readme/nav-status.svg" alt="Development status — implementation 89.1% (41/46), automated evidence 50% (23/46), live evidence 22.2% (8/36), release gates 0/7" width="49%"></picture></a>
 </p>
 <p align="center">
   <a href="#documentation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-docs-dark.svg"><img src="docs/assets/readme/nav-docs.svg" alt="Guides &amp; documentation — REFERENCE — Controls, mods and build tools — Player and developer documentation — Explore guides" width="49%"></picture></a>
@@ -41,20 +41,20 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 ## Features
 
 <p align="center">
-  <a href="README.en.md#technologies-and-why"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-native-dark.svg"><img src="docs/assets/readme/feature-native.svg" alt="Native execution — DOCUMENTED SCOPE — Static x86 AOT recompilation — Xbox services reconstructed on PC — Direct Windows runtime — View architecture — Scoped audit: not measured" width="49%"></picture></a>
-  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-graphics-dark.svg"><img src="docs/assets/readme/feature-graphics.svg" alt="Graphics — NATIVE QA PENDING — Direct3D 8 to Direct3D 12 — Resolution scaling and shadows — Moving-surface defect under review — Rendering investigation — Scoped audit: 0% (0/4 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="README.en.md#technologies-and-why"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-native-dark.svg"><img src="docs/assets/readme/feature-native.svg" alt="Native execution — implementation 100%, automated evidence 0%, live evidence 100%; campaign and save acceptance pending" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-graphics-dark.svg"><img src="docs/assets/readme/feature-graphics.svg" alt="Graphics — implementation 75%, automated evidence 33.3%, live evidence 8.3%; visual acceptance pending" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="docs/GUIDE.md#hotkeys"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-controls-dark.svg"><img src="docs/assets/readme/feature-controls.svg" alt="Controls &amp; audio — DOCUMENTED SCOPE — Keyboard, mouse and SDL3 gamepads — F1 / L3 + R3 tools menu — XAudio2 runtime — View controls — Scoped audit: 50% (1/2 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="docs/HUD-CAMERA.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-camera-dark.svg"><img src="docs/assets/readme/feature-camera.svg" alt="Camera &amp; HUD — NATIVE QA PENDING — Free and orbital camera profiles — HUD controls and native minimap — See documented limitations — View camera guide — Scoped audit: not measured" width="49%"></picture></a>
+  <a href="docs/GUIDE.md#hotkeys"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-controls-dark.svg"><img src="docs/assets/readme/feature-controls.svg" alt="Controls and audio — implementation 100%, automated evidence 40%, live evidence 20%" width="49%"></picture></a>
+  <a href="docs/HUD-CAMERA.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-camera-dark.svg"><img src="docs/assets/readme/feature-camera.svg" alt="Camera and HUD — implementation 100%, automated evidence 0%, live evidence 0%; orbital mode removed from current candidate" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="MODDING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-mods-dark.svg"><img src="docs/assets/readme/feature-mods.svg" alt="Mods &amp; localization — HISTORICAL EVIDENCE — Local file and texture replacement — HD4K, PT-BR and PS2 prompts — Authorized optional content only — Explore modding — Scoped audit: 100% (4/4 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="docs/FEATURE_ASSURANCE.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-diagnostics-dark.svg"><img src="docs/assets/readme/feature-diagnostics.svg" alt="Diagnostics &amp; QA — SOURCE-LEVEL TESTS — Bug reports and performance logs — C++ and Python regression checks — Full campaign QA pending — View quality policy — Scoped audit: not measured" width="49%"></picture></a>
+  <a href="MODDING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-mods-dark.svg"><img src="docs/assets/readme/feature-mods.svg" alt="Mods and localization — implementation 100%, automated evidence 66.7%, live evidence 66.7%" width="49%"></picture></a>
+  <a href="docs/FEATURE_ASSURANCE.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-diagnostics-dark.svg"><img src="docs/assets/readme/feature-diagnostics.svg" alt="Diagnostics and QA — implementation 100%, automated evidence 80%, live evidence 33.3%" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="docs/CI_AUTOMATION.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-distribution-dark.svg"><img src="docs/assets/readme/feature-distribution.svg" alt="Distribution — PACKAGE QA PENDING — Standalone Windows release workflow — RecompLauncher manifest present — Verify actual package hash and size — View release process — Scoped audit: 50% (1/2 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="README.en.md#build-from-source"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-build-dark.svg"><img src="docs/assets/readme/feature-build.svg" alt="Build &amp; development — DOCUMENTED TOOLCHAIN — C++20, Clang and CMake / Ninja — Pinned XboxXBERecomp SDK — Local generation from legal media — Build from source — Scoped audit: not measured" width="49%"></picture></a>
+  <a href="docs/CI_AUTOMATION.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-distribution-dark.svg"><img src="docs/assets/readme/feature-distribution.svg" alt="Distribution — implementation 50%, automated evidence 50%, live evidence not applicable" width="49%"></picture></a>
+  <a href="README.en.md#build-from-source"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-build-dark.svg"><img src="docs/assets/readme/feature-build.svg" alt="Build and development — implementation 100%, automated evidence 75%, live evidence not applicable" width="49%"></picture></a>
 </p>
 
 <details>
@@ -64,7 +64,7 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 | --- | --- |
 | Native execution | Static x86 AOT recompilation; custom Xbox service runtime |
 | Graphics | Direct3D 8 translated to Direct3D 12; internal resolution scaling, shadow-volume correction, HD textures |
-| Camera & HUD | Free and orbital camera, alternative camera profiles, HUD controls and native minimap; limitations in the guide |
+| Camera & HUD | Native, custom and free camera, HUD controls and native minimap in the current integration candidate; orbital mode removed, visual QA pending |
 | Gameplay | Difficulty presets, enemy health and size, drop modifiers, HP/MP and economy options |
 | Controls | Keyboard, mouse and SDL3 controller remapping; F1 or L3 + R3 in-game menu |
 | Audio | XAudio2 runtime, optional local Brazilian Portuguese dubbing |
@@ -89,7 +89,7 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 4. Open `CastlevaniaCOD.exe`. The first start generates the recompiled game code locally; subsequent starts can reuse it.
 5. Press **F1** or **L3 + R3** to configure graphics, controls, gameplay and mods.
 
-Verify the published SHA-256 checksums when provided. The RecompLauncher [manifest](recomplauncher.json) still contains placeholder hash and size values; the listing is not proof of a verified installer.
+Verify the published SHA-256 checksums when provided. The [current candidate manifest](https://github.com/Neguchads/ccod-xbox-recomp/blob/665b631db8bd8b460ff6190a239d7dd0e4380069/recomplauncher.json) defines Xbox USA ISO setup and CastlevaniaCOD.exe; clean installation and final release asset verification remain pending. The manifest on another branch may differ.
 
 Optional packs: see [credits and original sources](docs/CREDITS.md), [translation guide](docs/TRANSLATION.md) and [modding guide](MODDING.md). Obtain third-party content only from authorized sources; no commercial game files are included.
 
@@ -98,27 +98,27 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 
 ## Development status
 
-<a href="docs/FEATURE_STATUS.md">
+<a href="docs/readme-showcase/PROGRESS.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/project-status-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/project-status.svg">
-  <img alt="Scoped feature audit: 2 gameplay documented, 1 automated evidence, 1 integration ready, 4 open" src="docs/assets/readme/project-status.svg" width="880">
+  <img alt="Candidate evidence: implementation 41/46, automated evidence 23/46, live evidence 8/36, final release gates 0/7" src="docs/assets/readme/project-status.svg" width="880">
 </picture>
 </a>
 
 ### Subsystem evidence
 
 <p align="center">
-  <a href="docs/FEATURE_STATUS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-localization-dark.svg"><img src="docs/assets/readme/evidence-localization.svg" alt="Localization &amp; HD4K — HISTORICAL GAMEPLAY — 2 entries documented in Windows tests — LOC-001 / TEX-001 — Exact test revision not recorded — View scoped evidence — Scoped audit: 100% (4/4 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="docs/GUIDE.md#implemented-and-tested-waiting-for-in-game-confirmation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-menu-dark.svg"><img src="docs/assets/readme/evidence-menu.svg" alt="Developer menu — AUTOMATED EVIDENCE — 1 entry: English language toggle — UI-001 — In-game label fit still pending — View documented test — Scoped audit: 50% (1/2 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="docs/FEATURE_STATUS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-localization-dark.svg"><img src="docs/assets/readme/evidence-localization.svg" alt="Localization and HD4K — implementation 100%, automated evidence 100%, historical live evidence 100%" width="49%"></picture></a>
+  <a href="docs/GUIDE.md#implemented-and-tested-waiting-for-in-game-confirmation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-menu-dark.svg"><img src="docs/assets/readme/evidence-menu.svg" alt="Developer menu — implementation 100%, automated evidence 50%, historical live evidence 50%" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-rendering-dark.svg"><img src="docs/assets/readme/evidence-rendering.svg" alt="Rendering — OPEN / 2 ITEMS — GPU-001 / MAP-001 — Moving surfaces and Mortvia survey — Independent reproduction pending — Open rendering issue — Scoped audit: 0% (0/4 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/20"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-gameplay-dark.svg"><img src="docs/assets/readme/evidence-gameplay.svg" alt="Gameplay — OPEN / 1 ITEM — GAME-001: fairy contact option — Scoped proposal, not campaign coverage — Full campaign QA remains pending — Open gameplay issue — Scoped audit: 0% (0/2 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-rendering-dark.svg"><img src="docs/assets/readme/evidence-rendering.svg" alt="Rendering — implementation 75%, automated evidence 33.3%, live evidence 8.3%" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/20"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-gameplay-dark.svg"><img src="docs/assets/readme/evidence-gameplay.svg" alt="Gameplay — implementation 100%, automated evidence 75%, live evidence 12.5%" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="docs/GUIDE.md#pc-requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-linux-dark.svg"><img src="docs/assets/readme/evidence-linux.svg" alt="Linux / Proton — OPEN / 1 ITEM — PLAT-001: reproducible launch — Gameplay and driver evidence pending — No compatibility certification — View platform limits — Scoped audit: 0% (0/2 evidence steps); not release readiness" width="49%"></picture></a>
-  <a href="recomplauncher.json"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-launcher-dark.svg"><img src="docs/assets/readme/evidence-launcher.svg" alt="RecompLauncher — READY IN AUDIT / 1 ITEM — PLAT-002: manifest present — Release asset digest and size pending — Installer acceptance not certified — View manifest — Scoped audit: 50% (1/2 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="docs/GUIDE.md#pc-requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-linux-dark.svg"><img src="docs/assets/readme/evidence-linux.svg" alt="Linux / Proton — source tests pass; native compatibility not measured" width="49%"></picture></a>
+  <a href="recomplauncher.json"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-launcher-dark.svg"><img src="docs/assets/readme/evidence-launcher.svg" alt="RecompLauncher — implementation 50%, automated evidence 50%, live evidence not applicable; actual install pending" width="49%"></picture></a>
 </p>
 
 <details>
@@ -128,18 +128,16 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 | --- | --- |
 | Localization and HD4K | Historical Windows gameplay documented; exact revision not recorded |
 | Developer menu | Automated evidence; in-game English label fit pending |
-| Rendering | Moving-surface investigation and independent Mortvia water-survey reproduction open |
-| Gameplay | Optional fairy push proposal open; full campaign QA pending |
+| Rendering | Active cache, PNG/mips, sharpening and spatial AA; moving-surface defect and HUD composition acceptance open |
+| Gameplay | Fairy contact guard and native Stage Select implemented in candidate; gameplay and campaign QA pending |
 | Linux / Proton | Reproducible gameplay evidence pending |
-| RecompLauncher | Manifest present; package hash and size pending |
+| RecompLauncher | Candidate format 1 manifest and recorded schema check; final package and clean installation pending |
 
 </details>
 
-[Feature audit](docs/FEATURE_STATUS.md) · [Mortvia water survey](https://github.com/Neguchads/ccod-xbox-recomp/issues/19) · [Quality methodology](docs/FEATURE_ASSURANCE.md) · [CI and release automation](docs/CI_AUTOMATION.md)
+[Legacy feature audit](docs/FEATURE_STATUS.md) · [Current evidence ledger](docs/readme-showcase/PROGRESS.md) · [Mortvia water survey](https://github.com/Neguchads/ccod-xbox-recomp/issues/19) · [Quality methodology](docs/FEATURE_ASSURANCE.md) · [CI and release automation](docs/CI_AUTOMATION.md)
 
-The dashboard reports the eight entries in the scoped audit at baseline `3578409`. It is a documentary snapshot, not a full feature inventory, new test result or release-readiness score.
-
-**Scoped audit progress: 37.5% (6/16 evidence steps).** Two of eight entries (25%) have historical gameplay documentation. Each item has two equally weighted evidence steps: recorded implementation evidence and recorded gameplay acceptance evidence. Automated evidence or manifest readiness earns one step; historical gameplay documentation earns two; open items earn zero. These are historical documentation scores, not implementation percentages or current-release certification. N/A means no matching audit items. Other games retain their own evidence dashboards. [Scoring rules and item mapping](docs/readme-showcase/PROGRESS.md).
+**Development evidence v2** — [reviewed runtime candidate `665b631`](https://github.com/Neguchads/ccod-xbox-recomp/commit/665b631db8bd8b460ff6190a239d7dd0e4380069), not the default branch or a published release. The dashboard measures 46 explicitly scoped criteria: implementation 41/46 (89.1%), recorded automated evidence 23/46 (50%), recorded native observations 8/36 (22.2%). All seven final release gates remain unapproved. Historical evidence is included and marked in the ledger; N/A excludes non-gameplay criteria. The percentages are not full-game completion or engineering effort. Optional advanced graphics, save states and Linux/Proton are tracked separately. [Full evidence ledger and method](docs/readme-showcase/PROGRESS.md).
 
 ### Road to stable v1.0.0
 
@@ -153,14 +151,14 @@ The dashboard reports the eight entries in the scoped audit at baseline `3578409
 
 [Release plan proposal](https://github.com/Neguchads/ccod-xbox-recomp/pull/30) · [Current pull requests](https://github.com/Neguchads/ccod-xbox-recomp/pulls)
 
-Native Stage Select ([PR #26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26)) is experimental. The expanded F1/graphics work in PR #32 is under review; no support for TAA, FSR, HDR, DLSS or DXR is certified here.
+Native Stage Select remains restricted to native teleporters and requires live QA. The current #32 candidate has active D3D12 presentation features, not certified temporal reconstruction, TAA, FSR, HDR, DLSS or DXR. Automatic/hotkey Quick Save remains disabled because it stores preferences rather than campaign state. Four executed workflows passed on the reviewed runtime head; full native and release acceptance remain separate.
 
 ## Castlevania recompilation ecosystem
 
 We want to develop independent preservation projects around reusable recompilation, runtime services, graphics, audio, input, modding and reproducible quality assurance.
 
 <p align="center">
-  <a href="https://github.com/Neguchads/ccod-xbox-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-ccod-dark.svg"><img src="docs/assets/readme/ecosystem-ccod.svg" alt="Curse of Darkness — ORIGINAL XBOX — Static x86 recompilation — Experimental Windows port — Stable 1.0 target — Explore CCOD — Scoped audit: 37.5% (6/16 evidence steps); not release readiness" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-ccod-dark.svg"><img src="docs/assets/readme/ecosystem-ccod.svg" alt="Curse of Darkness — implementation 89.1%, automated evidence 50%, live evidence 22.2%, final release gates 0/7" width="49%"></picture></a>
   <a href="https://github.com/Neguchads/cdos-nintendods-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-cdos-dark.svg"><img src="docs/assets/readme/ecosystem-cdos.svg" alt="Dawn of Sorrow — NINTENDO DS — Static ARM9 / ARM7 recompilation — Native PC project — See project-specific release evidence — Explore CDOS" width="49%"></picture></a>
 </p>
 <p align="center">

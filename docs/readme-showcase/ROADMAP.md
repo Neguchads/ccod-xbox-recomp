@@ -35,3 +35,9 @@ Do not expand this documentation work into runtime changes.
 - [x] Define a reproducible, scoped historical evidence metric from the existing eight audit entries.
 - [x] Add aligned light/dark progress indicators, accessible text and methodology without invented game-completion figures.
 - [ ] Refresh both theme assets and README text whenever reviewed audit entries change; validate GitHub rendering and exact-head CI.
+
+## Final evidence model
+
+- [x] Replace historical eight-item index with 46 bounded candidate criteria, three independent evidence measures and seven separate final release gates.
+- [x] Generate 46 SVGs (22 cards and overview, light/dark), retain original WebP and PT-BR navigation, publish evidence ledger and deterministic generator.
+- [ ] Review exact combined candidate CI, rendering on GitHub, artwork provenance, current native build and gameplay; no automatic main promotion or release.

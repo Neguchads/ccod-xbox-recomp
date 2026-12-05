@@ -14,6 +14,8 @@ Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows,
 
 ## Estado do projeto
 
+**Painel de evidências da candidata:** 41/46 critérios com implementação (89,1%), 23/46 com evidência automatizada (50%) e 8/36 com observação nativa registrada (22,2%). Os sete critérios finais de release permanecem sem aprovação integral. Os dados são da candidata #32 (`665b631`), incluem evidências históricas e não representam a conclusão da campanha. [Metodologia e inventário em inglês](docs/readme-showcase/PROGRESS.md).
+
 [Jogar no Windows](#baixar-e-jogar-sem-compilar) · [Compilar](#como-compilar) · [Abrir uma issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
 
 | Área | Evidência disponível |
