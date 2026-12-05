@@ -123,7 +123,7 @@ inline bool GamePaused() {
 void PauseClock(bool paused);
 bool ValidateCharacterSelection();
 bool VerifyCharacterSelection();
-inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, speed{1};
+inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, camera_zoom_speed{.1f}, speed{1};
 inline std::atomic<int> shader{0};
 inline std::atomic<bool> texture_dump{false};
 inline std::atomic<bool> texture_packs{false},translation_textures{false};

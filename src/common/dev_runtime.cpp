@@ -243,6 +243,7 @@ void Load(const void* raw) {
     fog_distance_percent.store(cod_view::DistancePreset(table["fog_distance_percent"].value_or(100), cod_view::kFogDistances));
     fps_corner.store(std::clamp(table["fps_corner"].value_or(1),0,3));
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
+    camera_zoom_speed.store(std::clamp(table["camera_zoom_speed"].value_or(.1f), .01f, .5f));
     shader.store(std::clamp(table["post_shader"].value_or(0), 0, 3));
     godmode.store(table["godmode"].value_or(false));
     fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
@@ -350,6 +351,7 @@ void Save(void* raw) {
     table.insert_or_assign("fog_distance_percent",fog_distance_percent.load());
     table.insert_or_assign("fps_corner",fps_corner.load());
     table.insert_or_assign("mouse_sensitivity", sensitivity.load());
+    table.insert_or_assign("camera_zoom_speed", camera_zoom_speed.load());
     table.insert_or_assign("post_shader", shader.load());
     table.insert_or_assign("godmode",godmode.load());
     table.insert_or_assign("fairy_no_push_hector",fairy_no_push_hector.load());
@@ -446,6 +448,7 @@ void RestoreVanilla() {
     defaults.insert_or_assign("camera_distance",1.0f);defaults.insert_or_assign("camera_height",0.0f);
     defaults.insert_or_assign("camera_field",1.0f);defaults.insert_or_assign("camera_fly_speed",600.0f);
     defaults.insert_or_assign("orbit_smoothing",8.0f);defaults.insert_or_assign("mouse_sensitivity",.012f);
+    defaults.insert_or_assign("camera_zoom_speed",.1f);
     defaults.insert_or_assign("post_shader",0);defaults.insert_or_assign("game_speed",1.0f);
     defaults.insert_or_assign("presentation_aspect",0);
     defaults.insert_or_assign("godmode",false);defaults.insert_or_assign("enabled_mods",toml::array{});
@@ -766,11 +769,28 @@ void Window(void* hwnd) {
     RAWINPUTDEVICE device{1, 2, 0, window};
     if (!RegisterRawInputDevices(&device, 1, sizeof(device))) LOGE("input: mouse raw registration failed");
 }
-void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1);std::lock_guard guard(input_lock);native_menu_key.Clear(); }
+void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1); std::lock_guard guard(input_lock); native_menu_key.Clear(); if (window && focus.load() && !UiCapturing()) ShowCursor(FALSE); else ShowCursor(TRUE); }
 void RequestTitleRestart() { menu_open.store(false); if(window) PostMessageW(window,WM_APP+3,0,0); }
 bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
-    if (msg == WM_ACTIVATE) { focus.store(LOWORD(wp) != WA_INACTIVE); if (!focus) ShutdownInput(); }
-    if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); }
+    if (msg == WM_ACTIVATE) {
+        const bool active = LOWORD(wp) != WA_INACTIVE;
+        focus.store(active);
+        if (!active) {
+            ShutdownInput();
+            ShowCursor(TRUE);
+        } else if (keyboard && !UiCapturing()) {
+            ShowCursor(FALSE);
+        }
+    }
+    if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); ShowCursor(TRUE); }
+    if (msg == WM_MOUSEWHEEL && !UiCapturing() && (camera_mode==4 || camera_mode==5) && keyboard && GameFocused()) {
+        const short delta = GET_WHEEL_DELTA_WPARAM(wp);
+        const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1);
+        float dist = camera_distance.load();
+        camera_distance.store(std::clamp(dist + step, 0.5f, 5.0f));
+        if (result) *result = 0;
+        return true;
+    }
     if (msg == WM_KEYDOWN && !(lp & (intptr_t(1)<<30))) {
         if (wp == VK_F1) { menu_open.store(!menu_open.load()); ShutdownInput(); return true; }
         if (wp == VK_ESCAPE && !UiCapturing()) {

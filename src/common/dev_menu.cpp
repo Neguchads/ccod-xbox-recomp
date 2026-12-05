@@ -746,9 +746,11 @@ void Controls() {
     Toggle("Mouse controla o analogico da camera", mouse_camera);
     Toggle("Inverter mouse horizontal",invert_mouse_x);
     Toggle("Inverter mouse vertical",invert_mouse_y);
-    Slider("Sensibilidade", sensitivity, .001f, .05f, "%.3f");
-    ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
-    ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla. F1, F8, F9 e Esc ficam reservadas."));
+    Slider("Sensibilidade da camera", sensitivity, .001f, .05f, "%.3f");
+    Slider("Velocidade do zoom (roda do mouse)", camera_zoom_speed, .01f, .5f, "%.2f");
+    ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, roda do mouse aproxima/afasta a camera (modos orbital e livre), setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
+    ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla ou botao do mouse (esquerdo, direito, central, laterais). F1, F8, F9 e Esc ficam reservadas."));
+    ImGui::TextWrapped("%s",Tr("Cursor do mouse: escondido automaticamente quando o jogo tem foco e o menu esta fechado; aparece ao abrir o menu (F1) ou perder foco."));
     ImGui::Spacing();
     if (ImGui::Button(Tr("Limpar todos os atalhos"))) ImGui::OpenPopup("###clear_key_bindings");
     ImGui::SameLine();
