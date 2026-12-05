@@ -7,8 +7,8 @@ This is a release gate, not an automated launch script. Use a new checkout/workt
 From a clean existing clone, fetch the PR head and create a separate worktree (choose an unused directory):
 
 ```powershell
-git fetch origin integration/consolidate-20261201
-git worktree add --detach ../ccod-consolidation-test origin/integration/consolidate-20261201
+git fetch origin integration/ccod-final-preview
+git worktree add --detach ../ccod-consolidation-test origin/integration/ccod-final-preview
 Set-Location ../ccod-consolidation-test
 git rev-parse HEAD
 git status --short
@@ -33,7 +33,7 @@ cmd /c tools\verify.cmd
 if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
 ```
 
-Record the candidate SHA, SDK SHA, compiler version, build exit code, test results and redacted secret-scan outcome. Verify the generated hook binding and code DLL linkage; a source-only build does not establish them. Do not publish the generated binaries, private paths or game-derived content.
+Record the exact checked-out candidate SHA (must match the PR under review), SDK SHA, compiler version, build exit code, test results and redacted secret-scan outcome. Verify the generated hook binding and code DLL linkage; a source-only build does not establish them. Do not publish the generated binaries, private paths or game-derived content.
 
 ## 3. Runtime checks (owner-operated only)
 

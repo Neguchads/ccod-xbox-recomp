@@ -4,6 +4,36 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const model=JSON.parse(fs.readFileSync(path.join(root,'docs/readme-showcase/PROGRESS.json'),'utf8'));
+
+// Reject malformed ledger input before rendering or writing any file.
+function validate(m) {
+  if (m.schema !== 2 || !/^[0-9a-f]{40}$/.test(m.runtime_sha)) throw Error('Invalid ledger schema or runtime SHA');
+  const rows = Object.values(m.groups).flat();
+  const ids = new Set();
+  for (const row of rows) {
+    if (row.length !== 6 || typeof row[0] !== 'string' || ids.has(row[0]) ||
+        ![0, 1].includes(row[2]) || ![0, 1].includes(row[3]) ||
+        ![0, 1, null].includes(row[4]) || typeof row[5] !== 'string' || !row[5].trim())
+      throw Error('Invalid or duplicate criterion: ' + row[0]);
+    ids.add(row[0]);
+  }
+  const cards = new Set();
+  for (const card of m.cards) {
+    const [id, title, key, group] = card;
+    if (card.length !== 7 || !/^(nav|feature|evidence|ecosystem)-[a-z0-9-]+$/.test(id) ||
+        cards.has(id) || typeof title !== 'string' ||
+        !['release','development','documentation','community','technology','gaming','projects','research'].includes(key) ||
+        (Array.isArray(group) && (!group.length || new Set(group).size !== group.length || group.some(x => !ids.has(x)))) ||
+        (typeof group === 'string' && group !== 'all' && !Object.hasOwn(m.groups, group)) ||
+        (group !== null && !Array.isArray(group) && typeof group !== 'string'))
+      throw Error('Invalid card: ' + id);
+    cards.add(id);
+  }
+  if (cards.size !== 22 || !m.gates.length || m.gates.some(g => typeof g.accepted !== 'boolean' || !g.criterion))
+    throw Error('Invalid card or gate inventory');
+}
+validate(model);
+
 function render(m){
 const all=Object.values(m.groups).flat(),stats=rs=>[2,3,4].map(k=>[rs.filter(r=>r[k]===1).length,rs.filter(r=>r[k]!==null).length]),pct=(n,d)=>d?Math.round(n/d*1000)/10:null,esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),out={};
 const colors={release:["#166534","#86efac"],development:["#1d4ed8","#93c5fd"],documentation:["#6b21a8","#d8b4fe"],community:["#9d174d","#f9a8d4"],technology:["#1d4ed8","#93c5fd"],gaming:["#6b21a8","#d8b4fe"],projects:["#80552e","#d5ab7e"],research:["#115e59","#99f6e4"]};

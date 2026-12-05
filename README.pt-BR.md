@@ -113,7 +113,7 @@ Mantenha três pastas separadas, para as ferramentas de build nunca irem parar n
 
 ## Demonstração
 
-Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), câmera livre e orbital, idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
+Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), modos de câmera original, personalizada e livre (modo orbital removido da candidata atual), idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
 
 ## Não inclui
 

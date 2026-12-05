@@ -44,3 +44,12 @@ Do not expand this documentation work into runtime changes.
 
 - [x] Prepare combined review preview with runtime and visual histories preserved; reconcile the two README conflicts.
 - [ ] Review preview and reconcile through existing PRs; no duplicate runtime PR or unapproved permanent-branch merge.
+
+## Stable v1.0 integration gates — 2026-12-05
+
+- [x] Preserve all three PR heads and main/development ancestry in one review candidate.
+- [x] Reconcile landing pages, current camera/FSR/HUD descriptions, and evidence-card methodology; add deterministic SVG verification to existing regression CI.
+- [ ] Verify combined-head CI, CodeQL and dependency findings; require review and provenance clearance.
+- [ ] Owner-operated native Windows build, F1, normal saves, aspect ratio, mouse, native warp and rendering regression acceptance.
+- [ ] Merge via merge commit into development only when applicable gates pass; preserve old PRs until verified incorporated.
+- [ ] Complete campaign, performance and package QA, then beta/RC and explicitly approved stable release. Optional temporal graphics, advanced materials, save states and Linux are not mandatory for Windows v1.0 unless included in the approved scope.

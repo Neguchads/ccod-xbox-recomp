@@ -95,7 +95,7 @@ Navigation:
 | Inimigos por tipo (enemies by type) | HP and size for each enemy type already seen, saved as a mod in `mods/Editor/enemies.toml`; they apply with "Aplicar edições" (apply edits) on. Includes "Voltar ao original" (reset this type) and "Voltar todos os tipos ao original" (reset all types). |
 | Drops e itens (drops and items) | Item drop rate (0x–10x); random items taken from the game's own drop table; size of items on the ground (0.25x–2x, "Itens pela metade" (half-size items) button) |
 | Innocent Devils | Innocent Devil crystal chance (0x–10x) and crystals per drop (1x–5x, at most 4 per drop); live diagnostic of the crystal roll. The Devil's Bestiary, Gráfico (chart) and Linha evolutiva (evolution line) pages only show up after opening the right chests (original game). |
-| Câmera (camera) | Modes Original, Cinemática (cinematic), Próxima (close), Personalizada (custom), Livre (free) and Orbital. Distance, height, field of view, horizontal angle, tilt and horizon roll, plus smooth follow and free-camera speed. |
+| Câmera (camera) | Modes Original, Cinemática (cinematic), Próxima (close), Personalizada (custom), and Livre (free). Distance, height, field of view, horizontal angle, tilt and horizon roll, plus smooth follow and free-camera speed. |
 | Minimapa e HUD (minimap and HUD) | Minimap (on/off, rotate with the camera, size 0.6–1.6x, zoom 1–4x, opacity, horizontal and vertical position, "top-right corner" button). HUD: Show the original HUD; HP and MP always visible; HUD scale; hide faster outside combat and the delay |
 | Saves e sessão (saves and session) | Lists the save files; "Reiniciar no título" (restart at title) to load another save. The menu does not delete or replace saves. |
 
@@ -182,7 +182,7 @@ Mods never change the original game files: they replace them in memory only. To 
 |---|---|
 | Cinemática, Próxima and Personalizada cameras | Framing profiles only; large angles skew movement and some cutscenes may be affected. |
 | Livre (free) camera | No collision; the character does not move while it is on. |
-| Orbital camera | Native collision tested on a single triangle; corners and tight rooms are untested. |
+| Camera modes | Orbital mode was removed from the current candidate; the remaining modes and mouse-wheel zoom still need native acceptance. |
 | HUD scale and fast hiding | Inventory and original menus are not scaled; full visual coverage pending. |
 | Minimap | Shows rooms you have not explored; no door, save or teleport icons. |
 | Custom `cheats.toml` profiles | Only for addresses you validated yourself; a wrong address can corrupt the game state. |
@@ -297,7 +297,7 @@ Navegação:
 | Inimigos por tipo | Vida e tamanho para cada tipo de inimigo já visto, como mod em `mods/Editor/enemies.toml`; valem com "Aplicar edições" ligado. Tem os botões "Voltar ao original" e "Voltar todos os tipos ao original". |
 | Drops e itens | Taxa de drop de itens (0x–10x); itens aleatórios tirados da tabela de drops do próprio jogo; tamanho dos itens no chão (0,25x–2x, botão "Itens pela metade") |
 | Innocent Devils | Chance de cristais dos Innocent Devils (0x–10x) e cristais por drop (1x–5x, no máximo 4 por drop); diagnóstico ao vivo do sorteio do cristal. Bestiário, Gráfico e Linha evolutiva do Devil só aparecem depois de abrir os baús certos (jogo original). |
-| Câmera | Modos Original, Cinemática, Próxima, Personalizada, Livre e Orbital. Ajustes de distância, altura, campo de visão, ângulo horizontal, inclinação e rotação do horizonte, além de acompanhamento suave e velocidade da câmera livre. |
+| Câmera | Modos Original, Cinemática, Próxima, Personalizada e Livre. Ajustes de distância, altura, campo de visão, ângulo horizontal, inclinação e rotação do horizonte, além de acompanhamento suave e velocidade da câmera livre. |
 | Minimapa e HUD | Minimapa (ligar, girar com a câmera, tamanho 0,6–1,6x, zoom 1–4x, opacidade, posição horizontal e vertical, botão "canto superior direito"). HUD: Mostrar HUD original; vida e MP sempre visíveis; escala do HUD; ocultar mais rápido fora de combate e tempo de espera |
 | Saves e sessão | Lista os arquivos de save; "Reiniciar no título" para carregar outro save. O menu não apaga nem troca saves. |
 
@@ -384,7 +384,7 @@ Os mods nunca alteram os arquivos originais do jogo: substituem só na memória.
 |---|---|
 | Câmeras Cinemática, Próxima e Personalizada | Só perfis de enquadramento; ângulos grandes entortam o movimento e algumas cenas podem ser afetadas. |
 | Câmera Livre | Sem colisão; o personagem fica parado enquanto ela está ligada. |
-| Câmera Orbital | Colisão nativa testada num único triângulo; cantos e salas apertadas não foram testados. |
+| Modos de câmera | O modo orbital foi removido da candidata atual; os modos restantes e o zoom pela roda do mouse ainda precisam de homologação em jogo. |
 | Escala do HUD e ocultação rápida | Inventário e menus originais não mudam de escala; cobertura visual completa pendente. |
 | Minimapa | Mostra salas ainda não exploradas; sem ícones de porta, save ou teleporte. |
 | Perfis próprios em `cheats.toml` | Só com endereços que você mesmo validou; endereço errado pode estragar o estado do jogo. |
