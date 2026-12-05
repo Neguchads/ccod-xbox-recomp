@@ -602,13 +602,20 @@ void Graphics() {
     const char* modes[]{Tr("Tela cheia"), Tr("Sem bordas"), Tr("Janela")};
     if (ImGui::Combo(Tr("Tela"), &mode, modes, 3)) { settings.display_mode = app::DisplayMode(mode); app::ApplyDisplay(); }
     ImGui::TextDisabled("%s",Tr("Alt+Enter: alternar janela / tela cheia."));
-    const char* resolutions[]{Tr("Area de trabalho"), "960 x 540", "1280 x 720", "1920 x 1080", "2560 x 1440", "3840 x 2160"};
-    constexpr std::array<app::Mode,6> sizes{{{0,0},{960,540},{1280,720},{1920,1080},{2560,1440},{3840,2160}}};
+    const char* resolutions[]{Tr("Area de trabalho"), "960 x 540", "1280 x 720", "1280 x 800", "1920 x 1080", "1920 x 1200", "2560 x 1440", "2560 x 1600", "3840 x 2160"};
+    constexpr std::array<app::Mode,9> sizes{{{0,0},{960,540},{1280,720},{1280,800},{1920,1080},{1920,1200},{2560,1440},{2560,1600},{3840,2160}}};
     int resolution = 0;
-    for (int i=0;i<6;i++) if (settings.width==sizes[size_t(i)].width && settings.height==sizes[size_t(i)].height) resolution=i;
-    if (ImGui::Combo(Tr("Resolucao"), &resolution, resolutions, 6)) {
+    for (int i=0;i<9;i++) if (settings.width==sizes[size_t(i)].width && settings.height==sizes[size_t(i)].height) resolution=i;
+    if (ImGui::Combo(Tr("Resolucao"), &resolution, resolutions, 9)) {
         settings.width=sizes[size_t(resolution)].width; settings.height=sizes[size_t(resolution)].height; app::ApplyDisplay();
     }
+    int aspect=presentation_aspect.load();
+    const char* aspects[]{Tr("Automatica (16:9 ou 4:3)"), "4:3", "16:9", "16:10"};
+    if (ImGui::Combo(Tr("Proporcao da tela"), &aspect, aspects, 4)) presentation_aspect.store(aspect);
+    if (aspect == 3)
+        ImGui::TextDisabled("%s",Tr("16:10 corrige a cena; o HUD e o menu nativo ainda seguem o layout 16:9."));
+    else
+        ImGui::TextDisabled("%s",Tr("Reinicie o jogo para aplicar a proporcao ao HUD e ao menu nativo."));
     int percent=int(settings.render_percent);
     if (ImGui::SliderInt(Tr("Resolucao interna"), &percent, 50, 200, "%d%%")) settings.render_percent=uint32_t(percent);
     int aniso=0;

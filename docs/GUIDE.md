@@ -107,7 +107,7 @@ Every page with options has "Restaurar padrões desta página" (restore this pag
 
 | Page | What it has |
 |---|---|
-| Gráficos | Fullscreen or window; resolution; internal resolution; anisotropic filtering; FPS cap; vsync; presentation anti-aliasing (off, spatial smoothing, supersampling, experimental scene smoothing); presentation shader (Original, grayscale, light CRT, sharpen) with sharpening intensity; brightness, contrast and saturation; gameplay field of view 100–200%; far view (4×); draw distance and fog distance (Original, 1.5×, 2×, 4× or fog off); on-screen FPS, with a choice of corner; character shadow (off by default) |
+| Gráficos | Fullscreen or window; resolution; screen aspect ratio (automatic, 4:3, 16:9, 16:10); internal resolution; anisotropic filtering; FPS cap; vsync; presentation anti-aliasing (off, spatial smoothing, supersampling, experimental scene smoothing); presentation shader (Original, grayscale, light CRT, sharpen) with sharpening intensity; brightness, contrast and saturation; gameplay field of view 100–200%; far view (4×); draw distance and fog distance (Original, 1.5×, 2×, 4× or fog off); on-screen FPS, with a choice of corner; character shadow (off by default) |
 | Áudio | Master volume; left/right balance; mute (F9); mute when the window loses focus |
 
 ### Controles (controls)
@@ -309,7 +309,7 @@ Cada página com opções tem "Restaurar padrões desta página"; o rodapé tem 
 
 | Página | O que tem |
 |---|---|
-| Gráficos | Tela cheia ou janela; resolução; resolução interna; filtro anisotrópico; limite de FPS; vsync; antisserrilhado da apresentação (desligado, suavização espacial, supersampling, suavização da cena experimental); shader de apresentação (Original, Escala de cinza, CRT leve, Nitidez) com intensidade da nitidez; brilho, contraste e saturação; campo de visão em jogo 100–200%; visão distante (4×); distância de desenho e da neblina (Original, 1,5×, 2×, 4× ou neblina desligada); FPS na tela, com escolha do canto; sombra do personagem (desligada por padrão) |
+| Gráficos | Tela cheia ou janela; resolução; proporção da tela (automática, 4:3, 16:9, 16:10); resolução interna; filtro anisotrópico; limite de FPS; vsync; antisserrilhado da apresentação (desligado, suavização espacial, supersampling, suavização da cena experimental); shader de apresentação (Original, Escala de cinza, CRT leve, Nitidez) com intensidade da nitidez; brilho, contraste e saturação; campo de visão em jogo 100–200%; visão distante (4×); distância de desenho e da neblina (Original, 1,5×, 2×, 4× ou neblina desligada); FPS na tela, com escolha do canto; sombra do personagem (desligada por padrão) |
 | Áudio | Volume geral; balanço esquerda/direita; sem som (F9); silenciar quando a janela perde o foco |
 
 ### Controles

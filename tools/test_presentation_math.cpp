@@ -50,5 +50,17 @@ int main() {
     const auto tiny=MinimapOrigin({200,100},{260,150},22,1,1);
     const auto nan=MinimapOrigin({1920,1080},{260,150},22,std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::quiet_NaN());
     if(outside.x!=corner.x || outside.y!=22 || tiny.x!=22 || tiny.y!=22 || nan.x!=corner.x || nan.y!=22)return 19;
-    std::puts("Presentation: HUD anchors/scale, focal ratio, free camera direction, view angle offsets and minimap position passed");
+    // Proporcao: automatica segue a janela; 4:3 e 16:9 trocam a sinalizacao; 16:10 usa widescreen.
+    if(AspectWidescreen(kAspectAuto,true)!=true || AspectWidescreen(kAspectAuto,false)!=false) return 20;
+    if(AspectWidescreen(kAspect4x3,true)!=false || AspectWidescreen(kAspect16x9,false)!=true) return 21;
+    if(AspectWidescreen(kAspect16x10,false)!=true) return 22;
+    if(std::abs(AspectWidthOverHeight(kAspect16x9,false)-16.0f/9.0f)>.0001f) return 23;
+    if(std::abs(AspectWidthOverHeight(kAspect16x10,false)-1.6f)>.0001f) return 24;
+    // A projecao compensa a diferenca entre a proporcao pedida e a que o jogo recebeu ao criar o dispositivo.
+    if(AspectProjectionScale(kAspectAuto,true,16.0f/9.0f)!=1) return 25;
+    if(std::abs(AspectProjectionScale(kAspect16x10,true,16.0f/9.0f)-1.1111111f)>.001f) return 26;
+    if(std::abs(AspectProjectionScale(kAspect4x3,true,16.0f/9.0f)-1.3333333f)>.001f) return 27;
+    if(AspectProjectionScale(kAspect16x9,true,16.0f/9.0f)!=1) return 28;
+    if(AspectProjectionScale(kAspect16x10,true,0)!=1) return 29;
+    std::puts("Presentation: HUD anchors/scale, focal ratio, free camera direction, view angle offsets, minimap position and aspect ratio passed");
 }

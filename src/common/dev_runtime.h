@@ -105,6 +105,13 @@ inline std::atomic<bool> lament_save{false};
 inline std::atomic<float> brightness{0.0f},contrast{1.0f},saturation{1.0f};
 inline constexpr float kDefaultSharpening = 30.0f;
 inline std::atomic<int> presentation_antialias{0};
+// Proporcao da tela: 0 automatica, 1 4:3, 2 16:9, 3 16:10 (cod_view::kAspect*).
+inline std::atomic<int> presentation_aspect{0};
+// Proporcao com que o jogo criou o dispositivo (4:3 ou 16:9); corrige a projecao se a pedida diferir.
+inline std::atomic<float> presentation_boot_aspect{0};
+bool PresentationWidescreen();
+float PresentationAspect();
+float PresentationProjectionScaleX();
 inline std::atomic<float> sharpening{kDefaultSharpening};
 inline std::atomic<bool> mute_unfocused{false};
 // Menu dev aberto pausa jogo, relogio, vblank e audio (fora da escolha de personagem, que precisa do jogo).

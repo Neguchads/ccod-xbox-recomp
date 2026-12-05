@@ -2318,7 +2318,13 @@ void FillTransformConstants(const State& s, GuestExtent size, DrawConstants& c) 
     float wv[16];
     float wvp[16];
     MatMul(s.transforms[kTsWorld].data(), s.transforms[kTsView].data(), wv);
-    MatMul(wv, s.transforms[kTsProjection].data(), wvp);
+    // 16:10 e 4:3 forcados usam a projecao que o jogo criou; o eixo x compensa a diferenca
+    const float projection_scale = dev::PresentationProjectionScaleX();
+    float projection[16];
+    std::memcpy(projection, s.transforms[kTsProjection].data(), sizeof(projection));
+    if (projection_scale != 1)
+        for (int r = 0; r < 4; r++) projection[r * 4] *= projection_scale;
+    MatMul(wv, projection, wvp);
     const auto& v = s.viewport;
     float sx = float(v.w) / gw;
     float sy = float(v.h) / gh;
@@ -3179,9 +3185,8 @@ void D3D12Backend::UploadGammaRamp() {
 }
 
 void D3D12Backend::BlitFrame(Target& t) {
-    // 16:9 when the console reports a widescreen display, else 4:3
-    bool wide = app::Widescreen();
-    float aspect = wide ? 16.0f / 9.0f : 4.0f / 3.0f;
+    // proporcao pedida no F1; automatica segue a janela (16:9 ou 4:3)
+    const float aspect = dev::PresentationAspect();
     float w = float(bb_w_);
     float h = float(bb_h_);
     float vw = std::min(w, h * aspect);

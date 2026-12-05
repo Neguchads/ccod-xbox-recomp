@@ -13,6 +13,7 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {2, "Canto do FPS"},
     {2, "Tela"},
     {2, "Resolucao"},
+    {2, "Proporcao da tela"},
     {2, "Resolucao interna"},
     {2, "Filtro anisotropico"},
     {2, "Limite de FPS"},

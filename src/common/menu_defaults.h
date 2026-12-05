@@ -38,7 +38,7 @@ inline SettingDefaults PageDefaults(int page) {
         case 20: return {{{&drop_rate, 1}, {&item_scale, 1}}, {{&random_drops, false}}, {}};
         case 21: return {{{&crystal_rate, 1}, {&crystal_amount, 1}}, {{&fairy_no_push_hector, false}}, {}};
         case 2: return {{{&brightness, 0}, {&contrast, 1}, {&saturation, 1}, {&sharpening, kDefaultSharpening}}, {{&show_fps, false}, {&character_shadow, false}},
-                        {{&fps_corner, 1}, {&shader, 0}, {&presentation_antialias, 0}, {&gameplay_fov_percent, 100}, {&draw_distance_percent, 100}, {&fog_distance_percent, 100}}};
+                        {{&fps_corner, 1}, {&shader, 0}, {&presentation_antialias, 0}, {&presentation_aspect, 0}, {&gameplay_fov_percent, 100}, {&draw_distance_percent, 100}, {&fog_distance_percent, 100}}};
         case 11: return {{{&camera_distance, 1}, {&camera_height, 0}, {&camera_field, 1}, {&camera_fly_speed, 600},
                           {&camera_yaw, 0}, {&camera_pitch, 0}, {&camera_roll, 0}, {&orbit_smoothing, 8}},
                          {}, {{&camera_mode, 0}}};
