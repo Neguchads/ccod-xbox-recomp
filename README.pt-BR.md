@@ -1,12 +1,20 @@
 # Castlevania: Curse of Darkness Recomp
 
-[Página principal](README.md) · [English](README.en.md) · Português (Brasil)
+<p align="center"><img src="docs/assets/readme/hero.webp" alt="Ilustração do projeto Castlevania: Curse of Darkness Recomp" width="100%"></p>
+
+[Página principal em inglês](README.md) · [Guia técnico em inglês](README.en.md) · Português (Brasil)
+
+*Banner ilustrativo fornecido pelo mantenedor; não é uma captura do jogo.*
+
+**Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. [Candidata de consolidação](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) · [Plano de lançamento](https://github.com/Neguchads/ccod-xbox-recomp/pull/30).
 
 **Download:** o port em [Releases](https://github.com/Neguchads/ccod-xbox-recomp/releases) (sem arquivos do jogo: use a sua cópia de Xbox) · pacotes opcionais (HD4K, PT-BR, botões do PS2) na [pasta do Google Drive](https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk). Passo a passo: [Baixar e jogar](#baixar-e-jogar-sem-compilar).
 
 Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows, por recompilação estática. O código x86 do XBE original vira C++ nativo, e um runtime próprio substitui os serviços do Xbox: Direct3D 8 sobre Direct3D 12, áudio em XAudio2, controle por SDL3 e arquivos no disco local.
 
 ## Estado do projeto
+
+**Painel da candidata:** implementação 41/46 (89,1%), evidência automatizada 23/46 (50%) e observação nativa registrada 8/36 (22,2%). Sete gates finais de release continuam pendentes. Indicadores da candidata #32 `665b631`, com evidências históricas; não representam conclusão da campanha. [Inventário e metodologia em inglês](docs/readme-showcase/PROGRESS.md).
 
 [Jogar no Windows](#baixar-e-jogar-sem-compilar) · [Compilar](#como-compilar) · [Abrir uma issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
 
@@ -125,6 +133,6 @@ As verificações de navegador, as propostas de versão e os artefatos de
 integridade estão descritos em [docs/CI_AUTOMATION.md](docs/CI_AUTOMATION.md).
 A publicação de releases permanece sujeita a revisão humana.
 
-## Final release verification
+## Verificação da versão final
 
-[AutoVerify](docs/AUTOVERIFY.md) is an optional final stable release-only integrity and VirusTotal hash lookup. No development builds or PRs are queried.
+[AutoVerify](docs/AUTOVERIFY.md) é uma verificação opcional de integridade e consulta de hash ao VirusTotal, exclusiva para a versão estável final. Builds de desenvolvimento e PRs não são consultados.
