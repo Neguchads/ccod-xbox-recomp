@@ -13,6 +13,10 @@ if exist "%CLANGXX%" goto :clangfound
 where "%CLANGXX%" >nul 2>nul || goto :noclang
 :clangfound
 if not exist .local mkdir .local
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_pc_prompts.cpp -o .local\test_pc_prompts.exe
+if errorlevel 1 exit /b 1
+.local\test_pc_prompts.exe
+if errorlevel 1 exit /b 1
 rem SDK: XBE_SDK_DIR, ou a primeira linha de .local\sdk-path.txt (relativa a esta pasta), ou ..\XboxXBERecomp
 set "SDK=..\XboxXBERecomp"
 if exist .local\sdk-path.txt set /p SDK=<.local\sdk-path.txt
@@ -24,6 +28,10 @@ if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_shadow_volume.cpp -o .local\test_shadow_volume.exe -ld3d12 -ldxgi -ld3dcompiler
 if errorlevel 1 exit /b 1
 .local\test_shadow_volume.exe
+if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_shader_disk_cache.cpp -o .local\test_shader_disk_cache.exe -ld3dcompiler -ladvapi32
+if errorlevel 1 exit /b 1
+.local\test_shader_disk_cache.exe
 if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_final_copy.cpp -o .local\test_final_copy.exe
 if errorlevel 1 exit /b 1
@@ -56,6 +64,14 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_texture_pack.exe
 if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_texture_pack_mips.cpp -o .local\test_texture_pack_mips.exe
+if errorlevel 1 exit /b 1
+.local\test_texture_pack_mips.exe
+if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_texture_pack_png.cpp -o .local\test_texture_pack_png.exe -lwindowscodecs -lole32
+if errorlevel 1 exit /b 1
+.local\test_texture_pack_png.exe
+if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_report_gallery.cpp -o .local\test_report_gallery.exe
 if errorlevel 1 exit /b 1
 .local\test_report_gallery.exe
@@ -84,6 +100,7 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_stage_select.exe
 if errorlevel 1 exit /b 1
+rem Quick Save prototype is excluded: its standalone test lacks runtime linkage and an isolated fixture.
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_enemy_probe.cpp -o .local\test_enemy_probe.exe
 if errorlevel 1 exit /b 1
 .local\test_enemy_probe.exe

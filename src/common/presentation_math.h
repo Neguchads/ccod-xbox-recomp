@@ -3,6 +3,32 @@
 #include <cmath>
 #include <cstdint>
 namespace cod_view {
+inline uint32_t ResolveTaps(float source_w, float source_h, float output_w, float output_h) {
+    if (output_w <= 0 || output_h <= 0) return 1;
+    const float ratio = std::max(source_w / output_w, source_h / output_h);
+    return uint32_t(std::ceil(std::clamp(ratio - .01f, 1.0f, 4.0f)));
+}
+// Proporcao da tela: 0 automatica (a da janela), 1 4:3, 2 16:9, 3 16:10.
+// O console so informa 4:3 ou 16:9 ao jogo. Quando a proporcao pedida difere da que o jogo recebeu
+// ao criar o dispositivo, o eixo x da projecao e corrigido para a imagem nao esticar.
+inline constexpr int kAspectAuto = 0, kAspect4x3 = 1, kAspect16x9 = 2, kAspect16x10 = 3;
+inline bool AspectWidescreen(int mode, bool auto_wide) {
+    if (mode == kAspect4x3) return false;
+    if (mode == kAspect16x9 || mode == kAspect16x10) return true;
+    return auto_wide;
+}
+inline float AspectWidthOverHeight(int mode, bool auto_wide) {
+    if (mode == kAspect4x3) return 4.0f / 3.0f;
+    if (mode == kAspect16x9) return 16.0f / 9.0f;
+    if (mode == kAspect16x10) return 16.0f / 10.0f;
+    return auto_wide ? 16.0f / 9.0f : 4.0f / 3.0f;
+}
+// Fator do eixo x da projecao: a proporcao recebida pelo jogo dividida pela proporcao pedida.
+inline float AspectProjectionScale(int mode, bool auto_wide, float boot_aspect) {
+    const float wanted = AspectWidthOverHeight(mode, auto_wide);
+    if (!std::isfinite(boot_aspect) || !std::isfinite(wanted) || boot_aspect <= 0 || wanted <= 0) return 1;
+    return boot_aspect / wanted;
+}
 inline float HudCoordinate(float value,float scale,bool horizontal) {
     const float anchor=horizontal ? -256.0f : (value>0 ? 224.0f : -224.0f);
     return anchor+(value-anchor)*scale;

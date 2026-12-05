@@ -347,8 +347,10 @@ HLE_STDCALL(Direct3D_CreateDevice, 6) {
     ScratchPush();
     g_state = gpu::State{};
     SetFrameBuffers("CreateDevice", a[4]);
-    // 60 Hz, widescreen
-    if (XDK_CDevice_DisplayFlags != xdk::kUnknown) SetDev(XDK_CDevice_DisplayFlags, 0x400000 | (app::Widescreen() ? 0x10000 : 0));
+    // 60 Hz; o console so conhece 4:3 e 16:9, entao 16:10 usa a sinalizacao widescreen
+    const bool wide = dev::PresentationWidescreen();
+    dev::presentation_boot_aspect.store(wide ? 16.0f / 9.0f : 4.0f / 3.0f);
+    if (XDK_CDevice_DisplayFlags != xdk::kUnknown) SetDev(XDK_CDevice_DisplayFlags, 0x400000 | (wide ? 0x10000 : 0));
     // the miniport's hardware init leaves an identity ramp in slot 0, which GetGammaRamp reads until one is set
     if (XDK_CDevice_GammaRamps != xdk::kUnknown) {
         uint8_t* ramp = static_cast<uint8_t*>(HostPtr(kDevice + XDK_CDevice_GammaRamps));  // red, green, blue

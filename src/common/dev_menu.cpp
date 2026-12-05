@@ -15,6 +15,7 @@
 #include "area_names.h"
 #include "stage_select.h"
 #include "dev_runtime.h"
+#include "view_distance_rules.h"
 #include "menu_input.h"
 #include "menu_language.h"
 #include "menu_language_ui.h"
@@ -198,6 +199,7 @@ void MinimapOptions() {
     Toggle("Mostrar minimapa",minimap_enabled);
     Toggle("Girar minimapa conforme a camera",minimap_rotating);
     Slider("Tamanho do minimapa",minimap_scale,.6f,1.6f,"%.2fx");
+    Slider("Zoom do minimapa",minimap_zoom,1.0f,4.0f,"%.2fx");
     Slider("Opacidade do minimapa",minimap_opacity,.2f,1.0f,"%.2f");
     Slider("Posicao horizontal do minimapa",minimap_x,0,1,"%.2f");
     Slider("Posicao vertical do minimapa",minimap_y,0,1,"%.2f");
@@ -274,6 +276,7 @@ void PetsPage() {
     Heading("Innocent Devils","Cristais de evolucao (shards) que os inimigos soltam para o Innocent Devil em campo. So na memoria.");
     Slider("Chance de cristais dos Innocent Devils",crystal_rate,0,kMaxDropFactor,"%.2fx");
     Slider("Cristais por drop",crystal_amount,1,kMaxCrystalAmount,"%.2fx");
+    Toggle("Fada nao empurra Hector",fairy_no_push_hector);
     ImGui::TextColored(muted_text,"%s",Tr("Cristais de evolucao so caem com um Innocent Devil em campo. O jogo junta no maximo 4 cristais por drop."));
     ImGui::TextColored(muted_text,"%s",Tr("Dano recebido pelo Innocent Devil: Jogabilidade > Dificuldade."));
     ImGui::SeparatorText(Tr("Diagnostico dos cristais"));
@@ -390,11 +393,11 @@ void HudPage() {
     ImGui::TextWrapped("%s",Tr("Usa o temporizador original do jogo; dano e outros eventos continuam exibindo a interface."));
 }
 void CameraPage() {
-    Heading("Camera", "Enquadramento, camera livre e orbital experimental.");
+    Heading("Camera", "Enquadramento e camera livre.");
     int camera=camera_mode.load();
-    const char* cameras[]{Tr("Original"),Tr("Cinematica (inspirada em Lords of Shadow 1)"),Tr("Proxima (inspirada em Lords of Shadow 2)"),Tr("Personalizada"),Tr("Livre"),Tr("Orbital em terceira pessoa")};
-    if(ImGui::Combo(Tr("Camera"),&camera,cameras,6)) camera_mode.store(camera);
-    if(camera==3 || camera==5) {
+    const char* cameras[]{Tr("Original"),Tr("Cinematica (inspirada em Lords of Shadow 1)"),Tr("Proxima (inspirada em Lords of Shadow 2)"),Tr("Personalizada"),Tr("Livre")};
+    if(ImGui::Combo(Tr("Camera"),&camera,cameras,5)) camera_mode.store(camera);
+    if(camera==3) {
         Slider("Distancia da camera",camera_distance,.5f,2.5f,"%.2fx");
         Slider("Altura da camera",camera_height,-200,300,"%.0f");
     }
@@ -405,16 +408,18 @@ void CameraPage() {
         Slider("Rotacao do horizonte",camera_roll,-cod_view::kMaxCameraRoll,cod_view::kMaxCameraRoll,Tr("%.0f graus"));
         if(ImGui::Button(Tr("Zerar angulo, inclinacao e rotacao"))) { camera_yaw=0;camera_pitch=0;camera_roll=0; }
         ImGui::TextWrapped("%s",Tr(camera==3 ? "Angulo e inclinacao giram a camera em volta do personagem; rotacao inclina o horizonte. O controle continua no referencial original, entao angulos grandes deixam o movimento torto."
-                                     : "Somados ao olhar da camera livre; rotacao inclina o horizonte."));
-    }
-    if(camera==5) {
-        Slider("Acompanhamento suave",orbit_smoothing,1,20,"%.1f");
-        ImGui::TextWrapped("%s",Tr("Mouse / analogico direito: olhar independente. Apos 1,5 s sem olhar manual, volta suavemente para tras do personagem. WASD / analogico esquerdo: movimento. Usa colisao nativa para encurtar a distancia junto a paredes."));
+                                         : "Somados ao olhar da camera livre; rotacao inclina o horizonte."));
     }
     if(camera==4) {
         Slider("Velocidade da camera livre",camera_fly_speed,100,2000,"%.0f");
         ImGui::TextWrapped("%s",Tr("Feche o painel: WASD move, Q/E desce/sobe, mouse olha. Controle: analogicos movem/olham, LT/RT descem/sobem. O personagem fica sem comandos; o mundo continua rodando."));
     }
+    if(camera==0 || camera==1 || camera==2 || camera==3) {
+        ImGui::Separator();
+        ImGui::TextWrapped("%s",Tr("Roda do mouse: zoom da camera (aproxima/afasta). Funciona em todos os modos."));
+    }
+    ImGui::Separator();
+    Toggle("Inverter roda do mouse (zoom)", invert_mouse_wheel);
     if(camera) ImGui::TextWrapped("%s",Tr("Experimental: perfis de enquadramento, sem copiar o sistema dos outros jogos. Pode afetar cenas com camera ativa e atravessar paredes. Original restaura o comportamento nativo."));
 }
 void Diagnostics(double fps) {
@@ -599,13 +604,20 @@ void Graphics() {
     const char* modes[]{Tr("Tela cheia"), Tr("Sem bordas"), Tr("Janela")};
     if (ImGui::Combo(Tr("Tela"), &mode, modes, 3)) { settings.display_mode = app::DisplayMode(mode); app::ApplyDisplay(); }
     ImGui::TextDisabled("%s",Tr("Alt+Enter: alternar janela / tela cheia."));
-    const char* resolutions[]{Tr("Area de trabalho"), "960 x 540", "1280 x 720", "1920 x 1080", "2560 x 1440", "3840 x 2160"};
-    constexpr std::array<app::Mode,6> sizes{{{0,0},{960,540},{1280,720},{1920,1080},{2560,1440},{3840,2160}}};
+    const char* resolutions[]{Tr("Area de trabalho"), "960 x 540", "1280 x 720", "1280 x 800", "1920 x 1080", "1920 x 1200", "2560 x 1440", "2560 x 1600", "3840 x 2160"};
+    constexpr std::array<app::Mode,9> sizes{{{0,0},{960,540},{1280,720},{1280,800},{1920,1080},{1920,1200},{2560,1440},{2560,1600},{3840,2160}}};
     int resolution = 0;
-    for (int i=0;i<6;i++) if (settings.width==sizes[size_t(i)].width && settings.height==sizes[size_t(i)].height) resolution=i;
-    if (ImGui::Combo(Tr("Resolucao"), &resolution, resolutions, 6)) {
+    for (int i=0;i<9;i++) if (settings.width==sizes[size_t(i)].width && settings.height==sizes[size_t(i)].height) resolution=i;
+    if (ImGui::Combo(Tr("Resolucao"), &resolution, resolutions, 9)) {
         settings.width=sizes[size_t(resolution)].width; settings.height=sizes[size_t(resolution)].height; app::ApplyDisplay();
     }
+    int aspect=presentation_aspect.load();
+    const char* aspects[]{Tr("Automatica (16:9 ou 4:3)"), "4:3", "16:9", "16:10"};
+    if (ImGui::Combo(Tr("Proporcao da tela"), &aspect, aspects, 4)) presentation_aspect.store(aspect);
+    if (aspect == 3)
+        ImGui::TextDisabled("%s",Tr("16:10 corrige a cena; o HUD e o menu nativo ainda seguem o layout 16:9."));
+    else
+        ImGui::TextDisabled("%s",Tr("Reinicie o jogo para aplicar a proporcao ao HUD e ao menu nativo."));
     int percent=int(settings.render_percent);
     if (ImGui::SliderInt(Tr("Resolucao interna"), &percent, 50, 200, "%d%%")) settings.render_percent=uint32_t(percent);
     int aniso=0;
@@ -616,13 +628,42 @@ void Graphics() {
     int cap=int(settings.fps_cap);
     if (ImGui::SliderInt(Tr("Limite de FPS"), &cap, 30, 240)) settings.fps_cap=uint32_t(cap);
     ImGui::Checkbox(Tr("Sincronizacao vertical"), &settings.vsync);
+    int antialias=presentation_antialias.load();
+    const char* antialias_modes[]{Tr("Desligado"), Tr("Suavizacao espacial"), Tr("Supersampling"), Tr("Suavizacao da cena (experimental)")};
+    if (ImGui::Combo(Tr("Antisserrilhado da apresentacao"), &antialias, antialias_modes, IM_ARRAYSIZE(antialias_modes)))
+        presentation_antialias.store(antialias);
     int selected=shader.load();
-    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)")};
-    if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, 3)) shader.store(selected);
+    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez")};
+    if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, IM_ARRAYSIZE(shaders))) shader.store(selected);
+    ImGui::BeginDisabled(shader.load()!=3);
+    Slider("Intensidade da nitidez",sharpening,0.0f,100.0f,"%.0f%%");
+    ImGui::EndDisabled();
     Slider("Brilho",brightness,-.3f,.3f,"%+.2f");
     Slider("Contraste",contrast,.5f,1.5f,"%.2fx");
     Slider("Saturacao",saturation,0,2,"%.2fx");
     if(ImGui::Button(Tr("Restaurar brilho, contraste e saturacao"))) { brightness=0;contrast=1;saturation=1; }
+    ImGui::BeginDisabled(!GameplayFovSupported());
+    int gameplay_fov=gameplay_fov_percent.load();
+    if (ImGui::SliderInt(Tr("Campo de visao em jogo"), &gameplay_fov, 100, 200, "%d%%"))
+        gameplay_fov_percent.store(gameplay_fov);
+    ImGui::EndDisabled();
+    const char* distances[]{Tr("Original"), "1.5x", "2x", "4x", Tr("Neblina desligada")};
+    const auto& draw_presets = cod_view::kDrawDistances;
+    const auto& fog_presets = cod_view::kFogDistances;
+    ImGui::BeginDisabled(!ViewDistanceSupported());
+    bool far_view = draw_distance_percent.load() == 400 && fog_distance_percent.load() == 400;
+    if (ImGui::Checkbox(Tr("Visao distante (4x)"), &far_view)) {
+        const int preset = far_view ? 400 : cod_view::kOriginalDistance;
+        draw_distance_percent.store(preset);
+        fog_distance_percent.store(preset);
+    }
+    int draw = int(std::ranges::find(draw_presets, draw_distance_percent.load()) - draw_presets.begin());
+    int fog = int(std::ranges::find(fog_presets, fog_distance_percent.load()) - fog_presets.begin());
+    if (ImGui::Combo(Tr("Distancia de desenho"), &draw, distances, int(draw_presets.size())))
+        draw_distance_percent.store(draw_presets[size_t(draw)]);
+    if (ImGui::Combo(Tr("Distancia da neblina"), &fog, distances, int(fog_presets.size())))
+        fog_distance_percent.store(fog_presets[size_t(fog)]);
+    ImGui::EndDisabled();
     Toggle("Sombra do personagem",character_shadow);
     ImGui::TextDisabled("%s",Tr("Sombra em volume do Xbox. Desligada por padrao: pode aparecer longe do personagem, em paredes e pedras."));
     ImGui::Spacing();
@@ -643,6 +684,10 @@ void Audio() {
 std::string KeyName(int key) {
     if (key==VK_LBUTTON) return Tr("Mouse esquerdo");
     if (key==VK_RBUTTON) return Tr("Mouse direito");
+    if (key==VK_MBUTTON) return Tr("Mouse central");
+    if (key==VK_XBUTTON1) return Tr("Mouse lateral 1");
+    if (key==VK_XBUTTON2) return Tr("Mouse lateral 2");
+    if (key==0) return Tr("Sem tecla");
     char text[96]{};
     LONG code=LONG(MapVirtualKeyA(UINT(key), MAPVK_VK_TO_VSC)<<16);
     if (GetKeyNameTextA(code,text,sizeof(text))) return text;
@@ -655,6 +700,10 @@ void ControllerPage() {
     Toggle("L3 + R3 abre e fecha o menu",controller_shortcut);
     Toggle("Inverter camera horizontal (analogico direito)",invert_stick_x);
     if(ImGui::IsItemHovered()) ImGui::SetTooltip("%s",Tr("A opcao de inverter camera do jogo so troca o eixo vertical. Esta troca o horizontal."));
+    Toggle("Inverter analogico direito no eixo vertical",invert_stick_y);
+    int deadzone = stick_deadzone_percent.load();
+    if (ImGui::SliderInt(Tr("Zona morta dos analogicos"), &deadzone, 0, 30, "%d%%"))
+        stick_deadzone_percent.store(deadzone);
     ImGui::TextWrapped("%s",Tr("Menu dev: direcional navega, A/cruz confirma, B/circulo volta, L1/R1 troca de aba. O menu dev, L3 + R3 e Start + Back + LT + RT usam sempre os botoes fisicos, para o controle nunca ficar travado."));
     auto map=ControllerMapping();
     const char* layouts[]{Tr("Xbox (padrao)"),"PS2",Tr("personalizado")};
@@ -699,12 +748,29 @@ void Controls() {
     Toggle("Mouse controla o analogico da camera", mouse_camera);
     Toggle("Inverter mouse horizontal",invert_mouse_x);
     Toggle("Inverter mouse vertical",invert_mouse_y);
-    Slider("Sensibilidade", sensitivity, .001f, .05f, "%.3f");
-    ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
-    ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla. F1, F8, F9 e Esc ficam reservadas."));
+    Toggle("Inverter roda do mouse (zoom)", invert_mouse_wheel);
+    Slider("Sensibilidade da camera", sensitivity, .001f, .2f, "%.3f");
+    Slider("Velocidade do zoom (roda do mouse)", camera_zoom_speed, .01f, .5f, "%.2f");
+    ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, roda do mouse aproxima/afasta a camera (modos orbital e livre), setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
+    ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla ou botao do mouse (esquerdo, direito, central, laterais). F1, F8, F9 e Esc ficam reservadas."));
+    ImGui::TextWrapped("%s",Tr("Cursor do mouse: escondido automaticamente quando o jogo tem foco e o menu esta fechado; aparece ao abrir o menu (F1) ou perder foco."));
     ImGui::Spacing();
-    if (ImGui::BeginTable("bindings", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
-        ImGui::TableSetupColumn(Tr("Botao Xbox"));ImGui::TableSetupColumn(Tr("Acao"));ImGui::TableSetupColumn(Tr("Teclado / mouse"));
+    if (ImGui::Button(Tr("Limpar todos os atalhos"))) ImGui::OpenPopup("###clear_key_bindings");
+    ImGui::SameLine();
+    if (ImGui::Button(Tr("Restaurar teclado e mouse"))) ResetBindings();
+    if (ImGui::BeginPopupModal((std::string(Tr("Limpar todos os atalhos"))+"###clear_key_bindings").c_str(),
+                               nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::TextUnformatted(Tr("Limpar os mapeamentos de teclado e mouse? O F1 continua disponivel."));
+        if (ImGui::Button(Tr("Limpar mapeamentos"))) {
+            ClearBindings();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(Tr("Cancelar"))) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+    if (ImGui::BeginTable("bindings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::TableSetupColumn(Tr("Botao Xbox"));ImGui::TableSetupColumn(Tr("Acao"));ImGui::TableSetupColumn(Tr("Teclado / mouse"));ImGui::TableSetupColumn("##clear", ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableHeadersRow();
         const char* xbox[]{"A","B","X","Y",Tr("Preto (RB)"),Tr("Branco (LB)"),"LT","RT","Start","Back",Tr("LS cima"),Tr("LS baixo"),Tr("LS esquerda"),Tr("LS direita"),Tr("D-pad cima"),Tr("D-pad baixo"),Tr("D-pad esquerda"),Tr("D-pad direita"),"A"};
         const auto bindings = Bindings();
@@ -717,6 +783,11 @@ void Controls() {
             ImGui::TableNextColumn();ImGui::TextUnformatted(Tr(binding.action));
             ImGui::TableNextColumn();
             if (ImGui::Button(KeyName(binding.key).c_str(), {-1,0})) BeginBinding(int(i));
+            ImGui::TableNextColumn();
+            ImGui::BeginDisabled(binding.key == 0);
+            if (ImGui::Button("X##unbind")) SetBinding(int(i), 0);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",Tr("Limpar este atalho"));
+            ImGui::EndDisabled();
             ImGui::PopID();
         }
         ImGui::EndTable();
@@ -729,6 +800,7 @@ void Appearance() {
     if(ImGui::Combo(Tr("Idioma do menu"),&menu_language,menu_languages,2)) SetMenuEnglish(menu_language==1);
     ImGui::TextColored(muted_text,"%s",Tr("Muda so o texto destas ferramentas. Os botoes PT-BR e EN no canto superior direito fazem o mesmo."));
     Toggle("Pausar o jogo com o menu aberto",pause_with_menu);
+    Toggle("Pausar quando a janela perde o foco",pause_unfocused);
     ImGui::TextColored(muted_text,"%s",Tr("Desligado (padrao): o jogo continua rodando; os analogicos andam e giram a camera e os botoes ficam com o menu."));
     ImGui::SliderFloat(Tr("Opacidade do painel"),&menu_preferences.opacity,.25f,1,"%.2f");
     ImGui::ColorEdit3(Tr("Fundo"),menu_preferences.background.data());
@@ -890,7 +962,7 @@ void ModsPage() {
     ImGui::TextWrapped("%s",Tr("Se dois mods substituirem o mesmo arquivo, o nome em ordem alfabetica mais alta tem prioridade. So arquivos do disco do jogo sao substituidos; saves ficam fora dessa camada."));
     Toggle("Exportar texturas para criar um pack HD", texture_dump);
     ImGui::Text(Tr("Texturas exportadas: %u | Substituicoes HD carregadas: %u"),texture_exports.load(),texture_replacements.load());
-    ImGui::TextWrapped("%s",Tr("Exporta ate 200 texturas por execucao para texture-dumps. Packs usam arquivos BMP nomeados pelo hash da textura; veja MODDING.md."));
+    ImGui::TextWrapped("%s",Tr("Exporta ate 200 texturas por execucao para texture-dumps. Packs usam BMP, PNG ou DDS nomeados pelo hash da textura; veja MODDING.md."));
 }
 void CheatsPage() {
     Heading("Cheats", "Patches de memoria para esta versao de Xbox, com valor esperado e reversao.");

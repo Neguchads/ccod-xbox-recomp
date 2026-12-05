@@ -107,6 +107,8 @@ inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, speed{1};
 inline std::atomic<int> shader{0};
 inline std::atomic<bool> texture_dump{false};
 inline std::atomic<bool> texture_packs{false},translation_textures{false};
+// Toggle opt-in: impede que a fada empurre o Hector (default off, comportamento vanilla)
+inline std::atomic<bool> fairy_no_push_hector{false};
 bool HdTexturesActive();
 inline std::atomic<unsigned> texture_generation{0}, texture_replacements{0}, texture_exports{0};
 struct Binding { const char* action; int key; int button; };
@@ -190,4 +192,58 @@ void DumpTexture(uint64_t hash, uint32_t width, uint32_t height, const std::vect
 std::filesystem::path Root();
 bool ConsumeTestRequest();
 void RunIntegrationChecks();
+
+// Quick Save: slots numerados 0..kQuickSaveSlots-1 para salvar/carregar rapido.
+// Nao sobrescreve saves nativos do jogo; arquivos proprios em hdd/quicksave/.
+inline constexpr uint32_t kQuickSaveSlots = 10;
+struct QuickSaveSlot {
+    uint32_t index = 0;
+    uint64_t timestamp = 0;  // epoch ms quando salvo
+    uint32_t stage = 0;      // area atual (se disponivel)
+    uint32_t room = 0;       // sala atual (se disponivel)
+    std::string label;       // nome opcional do jogador
+};
+// Retorna lista de slots com metadados (apenas os que tem save).
+std::vector<QuickSaveSlot> QuickSaveList();
+// Salva o estado atual no slot (retorna false se nao suportado ou erro).
+bool QuickSave(uint32_t slot, const std::string& label);
+// Carrega o estado do slot (retorna false se nao existe ou erro).
+bool QuickLoad(uint32_t slot);
+// Apaga o save do slot.
+bool QuickSaveDelete(uint32_t slot);
+// Verifica se o slot tem save valido.
+bool QuickSaveExists(uint32_t slot);
+
+// ---------- Quick Save Automato ----------
+// Configuracao de auto-save (carregada/salva em settings.toml).
+inline std::atomic<bool> quicksave_enabled{false};   // auto-save ligado/desligado
+inline std::atomic<uint32_t> quicksave_interval_ms{300000};  // 5 minutos default
+inline std::atomic<uint32_t> quicksave_slot{0};      // slot usado pelo auto-save
+inline std::atomic<uint64_t> quicksave_last_ms{0};   // ultimo auto-save (ms)
+inline std::atomic<uint32_t> quicksave_last_stage{0}; // ultima area salva
+inline std::atomic<uint32_t> quicksave_last_room{0};  // ultima sala salva
+
+// Auto-save: chamada a cada quadro pelo loop principal. Salva so se passou o intervalo
+// ou se mudou a area/sala. Nao sobrescreve saves manuais do jogador.
+void QuickSaveAuto();
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto();
+
+// Atualiza o ultimo stage/room conhecidos (chamado a cada quadro).
+void QuickSaveTrackStageRoom(uint32_t stage, uint32_t room);
+
+// Auto-save: chamada a cada quadro pelo loop principal.
+void QuickSaveAuto();
+
+// Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
+bool QuickLoadAuto();
+
+// Le o stage/room atuais da memoria do jogo.
+bool ReadStageRoom(uint32_t& stage, uint32_t& room);
+
+// Retorna o ultimo stage conhecido.
+inline uint32_t QuickSaveLastStage() { return quicksave_last_stage.load(); }
+// Retorna o ultimo room conhecido.
+inline uint32_t QuickSaveLastRoom() { return quicksave_last_room.load(); }
 }

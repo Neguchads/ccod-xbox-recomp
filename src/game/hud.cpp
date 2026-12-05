@@ -47,14 +47,18 @@ template<class Original> void DrawSprite(X86Context& ctx,uint8_t* base,Original 
     const auto xy=Read<uint32_t>(base,data),offset=Read<uint32_t>(base,data+0x40);
     const auto sx=Read<float>(base,data+8),sy=Read<float>(base,data+12);
     const float scale=hud ? dev::hud_scale.load() : dev::game_menu_scale.load();
+    const float aspect_corr=hud ? (1.0f/dev::PresentationProjectionScaleX()) : 1.0f;
     const auto x=Read<int16_t>(base,data)+Read<int16_t>(base,data+0x40);
     const auto y=Read<int16_t>(base,data+2)+Read<int16_t>(base,data+0x42);
     Write(base,data,int16_t(std::round(hud ? (enemy ? cod_view::EnemyPanelCoordinate(float(x),scale) : cod_view::HudCoordinate(float(x),scale,true)) : x*scale)));
     Write(base,data+2,int16_t(std::round(hud ? cod_view::HudCoordinate(float(y),scale,false) : y*scale)));
-    Write(base,data+0x40,uint32_t(0));Write(base,data+8,sx*scale);Write(base,data+12,sy*scale);
+    Write(base,data+0x40,uint32_t(0));Write(base,data+8,sx*scale*aspect_corr);Write(base,data+12,sy*scale);
     // Mesmo bit usado por357B30/357BE0: invalidar os vertices em cache.
     Write(base,data+0x59,uint8_t(Read<uint8_t>(base,data+0x59)|4));
-    ++drawing;original(ctx,base);--drawing;
+    {
+        cod_hud::NativeDrawScope hud_draw;
+        ++drawing;original(ctx,base);--drawing;
+    }
     Write(base,data,xy);Write(base,data+0x40,offset);Write(base,data+8,sx);Write(base,data+12,sy);
     Write(base,data+0x59,uint8_t(Read<uint8_t>(base,data+0x59)|4));
 }
@@ -63,6 +67,7 @@ X86_FUNC(sub_003575B0) {DrawSprite(ctx,base,__imp__sub_003575B0);}
 X86_FUNC(sub_00357610) {DrawSprite(ctx,base,__imp__sub_00357610);}
 X86_FUNC(sub_00308E70) {
     if(!dev::hud_enabled){ctx.esp+=4;return;}
+    cod_hud::NativeDrawScope hud_draw;
     __imp__sub_00308E70(ctx,base);
 }
 X86_FUNC(sub_003094E0) {
@@ -99,8 +104,13 @@ X86_FUNC(sub_00367140) {
     if(!hud&&!menu){__imp__sub_00367140(ctx,base);return;}
     const auto stack=ctx.esp;const float x=Read<float>(base,stack+16),y=Read<float>(base,stack+20);
     const float scale=hud ? dev::hud_scale.load() : dev::game_menu_scale.load();
-    Write(base,stack+16,x*scale);Write(base,stack+20,y*scale);
-    __imp__sub_00367140(ctx,base);Write(base,stack+16,x);Write(base,stack+20,y);
+    const float aspect_corr=hud ? (1.0f/dev::PresentationProjectionScaleX()) : 1.0f;
+    Write(base,stack+16,x*scale*aspect_corr);Write(base,stack+20,y*scale);
+    {
+        cod_hud::NativeDrawScope hud_draw;
+        __imp__sub_00367140(ctx,base);
+    }
+    Write(base,stack+16,x);Write(base,stack+20,y);
 }
 X86_FUNC(sub_003677F0) {
     if(!dev::ReadableGuestRange(base,ctx.esp,20)) {__imp__sub_003677F0(ctx,base);return;}
@@ -110,9 +120,14 @@ X86_FUNC(sub_003677F0) {
     if(!hud&&!menu){__imp__sub_003677F0(ctx,base);return;}
     const auto stack=ctx.esp;const auto x=Read<int32_t>(base,stack+12),y=Read<int32_t>(base,stack+16);
     const float scale=hud ? dev::hud_scale.load() : dev::game_menu_scale.load();
-    Write(base,stack+12,int32_t(std::round(hud ? (enemy ? cod_view::EnemyPanelCoordinate(float(x),scale) : cod_view::HudCoordinate(float(x),scale,true)) : x*scale)));
+    const float aspect_corr=hud ? (1.0f/dev::PresentationProjectionScaleX()) : 1.0f;
+    Write(base,stack+12,int32_t(std::round(hud ? (enemy ? cod_view::EnemyPanelCoordinate(float(x),scale) : cod_view::HudCoordinate(float(x),scale,true)) : x*scale*aspect_corr)));
     Write(base,stack+16,int32_t(std::round(hud ? cod_view::HudCoordinate(float(y),scale,false) : y*scale)));
-    __imp__sub_003677F0(ctx,base);Write(base,stack+12,x);Write(base,stack+16,y);
+    {
+        cod_hud::NativeDrawScope hud_draw;
+        __imp__sub_003677F0(ctx,base);
+    }
+    Write(base,stack+12,x);Write(base,stack+16,y);
 }
 namespace dev {
 bool NativeMenuActive(uint8_t* base) {
