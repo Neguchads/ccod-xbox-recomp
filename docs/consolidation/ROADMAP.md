@@ -112,3 +112,12 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Owner-operated native Windows build, F1, normal saves, aspect ratio, mouse, native warp and rendering regression acceptance.
 - [ ] Merge via merge commit into development only when applicable gates pass; preserve old PRs until verified incorporated.
 - [ ] Complete campaign, performance and package QA, then beta/RC and explicitly approved stable release. Optional temporal graphics, advanced materials, save states and Linux are not mandatory for Windows v1.0 unless included in the approved scope.
+
+## Integrated audit remediation
+
+- [x] Verify five exact-snapshot workflows and job logs; audit all 20 branch refs and divergent path records.
+- [ ] A-03: prevent repeated cursor display-counter drift; add regression and native focus/menu tests.
+- [ ] A-04: reconcile wheel zoom mode contract and persisted bounds; validate every supported camera mode.
+- [ ] A-01/A-07/A-08: security findings, provenance, independent review and owner-side protection policy.
+- [ ] A-02/A-05/A-11/A-12: exact-head native build, full local suite, gameplay, saves, graphics and performance.
+- [ ] A-06/A-10: authorized package and clean launcher install, visual/artwork review. Verify all checks on the final head before a reviewed development merge.
