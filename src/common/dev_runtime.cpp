@@ -769,7 +769,9 @@ ReportPreview CurrentReportPreview() {
 }
 void UpdateCursorVisibility() {
     if (!window) return;
-    bool should_show = !UiCapturing() && focus.load() && keyboard && GetForegroundWindow() == window;
+    // Cursor VISÍVEL quando: menu aberto (UiCapturing) OU jogo sem foco
+    // Cursor ESCONDIDO quando: menu fechado E jogo com foco E teclado habilitado
+    bool should_show = UiCapturing() || !focus.load() || !keyboard || GetForegroundWindow() != window;
     cursor_should_be_visible.store(should_show);
     // ShowCursor retorna o contador anterior; chamamos ate o estado desejado ser atingido
     int counter = 0;
