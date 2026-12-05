@@ -233,7 +233,7 @@ void Load(const void* raw) {
     brightness.store(setting("brightness",0,-.3f,.3f));
     contrast.store(setting("contrast",1,.5f,1.5f));
     saturation.store(setting("saturation",1,0,2));
-    presentation_antialias.store(std::clamp(table["presentation_antialias"].value_or(0),0,3));
+    presentation_antialias.store(std::clamp(table["presentation_antialias"].value_or(0),0,4));
     presentation_aspect.store(std::clamp(table["presentation_aspect"].value_or(0),0,3));
     sharpening.store(setting("presentation_sharpening",kDefaultSharpening,0,100));
     show_fps.store(table["show_fps"].value_or(false));

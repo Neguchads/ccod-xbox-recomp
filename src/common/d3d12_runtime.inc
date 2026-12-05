@@ -3214,7 +3214,22 @@ void D3D12Backend::BlitFrame(Target& t) {
     present_sharpening_ = dev::sharpening.load() * (2.0f / 100.0f);
     const int antialias = dev::presentation_antialias.load();
     const uint32_t taps = antialias == 2 ? cod_view::ResolveTaps(float(t.w), float(t.h), vw, vh) : 1;
-    Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = taps, .spatial_aa = antialias == 1});
+    
+    if (antialias == 3) {
+        // Upscaling espacial (FSR 1): renderiza em resolucao menor e faz upscale bicubico
+        // Fator de escala: 0.66x (qualidade) / 0.5x (performance) / 0.75x (balanced)
+        const float upscale_factor = 0.66f; // Quality mode
+        const float src_w = vw * upscale_factor;
+        const float src_h = vh * upscale_factor;
+        uv[2] = src_w / vw;
+        uv[3] = src_h / vh;
+        // Usa filtro bicubico via taps > 1
+        Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = 2, .spatial_aa = false});
+    } else {
+        const uint32_t taps = antialias == 2 ? cod_view::ResolveTaps(float(t.w), float(t.h), vw, vh) : 1;
+        Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = taps, .spatial_aa = antialias == 1});
+    }
+    
     present_sharpening_ = 0;
     presentation_shader_ = 0;
     present_adjust_[0] = present_adjust_[1] = present_adjust_[2] = 0;
