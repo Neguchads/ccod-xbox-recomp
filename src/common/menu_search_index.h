@@ -18,6 +18,7 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {2, "Limite de FPS"},
     {2, "Sincronizacao vertical"},
     {2, "Shader de apresentacao"},
+    {2, "Intensidade da nitidez"},
     {2, "Brilho"},
     {2, "Contraste"},
     {2, "Saturacao"},

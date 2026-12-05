@@ -82,6 +82,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Buscar opcao (Ctrl+F ou Y): vida, camera, minimapa...", "Search options (Ctrl+F or Y): hp, camera, minimap..."},
     {"Buscar opcao (Y no controle)", "Search options (Y on the controller)"},
     {"Nitidez", "Sharpen"},
+    {"Intensidade da nitidez", "Sharpening strength"},
     {"CRT leve (linhas de varredura)", "Light CRT (scanlines)"},
     {"Cada inimigo sorteia tamanho e vida ao aparecer e mantem o sorteio ate sumir.", "Each enemy rolls its size and HP when it spawns and keeps the roll until it despawns."},
     {"Camera", "Camera"},

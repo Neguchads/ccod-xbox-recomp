@@ -119,7 +119,7 @@ struct PerfScope {
 };
 
 const char* kBlitHlsl = R"(
-cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; };
+cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; float sharpen; };
 Texture2D img : register(t0);
 Texture2D lut : register(t1);
 SamplerState ls : register(s0);
@@ -139,7 +139,7 @@ float4 psmain(O i) : SV_Target {
     for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++) c += img.SampleGrad(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), px, px);
     c /= n * n;
-    if (post.x == 3) {
+    if (post.x == 3 && sharpen > 0) {
         uint width, height;
         img.GetDimensions(width, height);
         float2 texel = 1.0 / float2(width, height);
@@ -147,7 +147,7 @@ float4 psmain(O i) : SV_Target {
                          + img.SampleLevel(ls, i.uv - float2(texel.x, 0), 0).rgb
                          + img.SampleLevel(ls, i.uv + float2(0, texel.y), 0).rgb
                          + img.SampleLevel(ls, i.uv - float2(0, texel.y), 0).rgb;
-        c.rgb = saturate(c.rgb + clamp((c.rgb - neighbors * 0.25) * 0.6, -0.08, 0.08));
+        c.rgb = saturate(c.rgb + clamp((c.rgb - neighbors * 0.25) * sharpen, -0.08, 0.08));
     }
     c.rgb *= opts.w;
     if (any(post.yzw != 0)) {  // so o quadro final usa: as outras copias passam intactas
@@ -719,6 +719,7 @@ private:
     int presentation_shader_ = 0;
     // brilho (soma), contraste - 1 e saturacao - 1 so no quadro final: zero nao muda a imagem
     float present_adjust_[3] = {};
+    float present_sharpening_ = 0;
     Target* bound_rt_ = nullptr;
     Target* bound_ds_ = nullptr;
     Target* draw_rt_ = nullptr;  // the draw's targets, the bound ones go when a texture's copy is drawn
@@ -1364,9 +1365,10 @@ void D3D12Backend::Blit(ID3D12Resource* src, DXGI_FORMAT fmt, const float uvrect
     dev_->CreateShaderResourceView(lut_.Get(), &sv, Cpu(srv_heap_.Get(), slot + 1, srv_inc_));
     uint32_t si = EnsureBlitSamplers();
     Alloc cb = Upload(256, 256);
-    float c[12] = {uvrect[0], uvrect[1], uvrect[2], uvrect[3],
+    float c[16] = {uvrect[0], uvrect[1], uvrect[2], uvrect[3],
                   o.gamma ? 1.0f : 0.0f, o.alpha ? 1.0f : 0.0f, float(o.taps), o.mul,
-                  float(presentation_shader_), present_adjust_[0], present_adjust_[1], present_adjust_[2]};
+                  float(presentation_shader_), present_adjust_[0], present_adjust_[1], present_adjust_[2],
+                  present_sharpening_};
     std::memcpy(cb.cpu, c, sizeof(c));
     DrawFullScreen(EnsureBlitPipeline(o.rtv, o.over), cb.gpu, slot, si);
 }
@@ -3107,7 +3109,9 @@ void D3D12Backend::BlitFrame(Target& t) {
     present_adjust_[0] = dev::brightness.load();
     present_adjust_[1] = dev::contrast.load() - 1;
     present_adjust_[2] = dev::saturation.load() - 1;
+    present_sharpening_ = dev::sharpening.load() * (2.0f / 100.0f);
     Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_});
+    present_sharpening_ = 0;
     presentation_shader_ = 0;
     present_adjust_[0] = present_adjust_[1] = present_adjust_[2] = 0;
 }

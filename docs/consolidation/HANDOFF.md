@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Base de QA em 04/12. `b0233d4` no [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) reuniu o zoom do minimapa, diálogos e cabeçalhos PC e o filtro de nitidez de apresentação. A primeira fatia seguinte torna a intensidade persistente no F1. A sequência completa e os critérios estão no [roadmap](ROADMAP.md). A próxima dependência para TAA/FSR/DLSS é separar a cena do HUD nativo na entrada D3D12.
+
 - Save/load e apresentação (04/12). Os textos de armazenamento usam termos de PC. O atlas nativo conhecido troca os dois cabeçalhos por PC na GPU. Em F1 > Vídeo e áudio > Gráficos > Shader de apresentação, Nitidez filtra o quadro do jogo antes do F1. Para QA, conferir os cabeçalhos de save e load, espaço vazio, salvamento bem-sucedido e comparar Original/Nitidez na mesma cena.
 
 - Paridade de menu (04/12). O [inventário](../MENU-PARITY.md) cruza as duas referências. A primeira fatia adiciona mouse central e laterais, limpeza de atalhos, zona morta, inversão vertical e pausa sem foco. Conferir em jogo a persistência dos mapeamentos e o retorno do foco.

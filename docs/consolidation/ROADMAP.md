@@ -14,6 +14,19 @@ O [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) entrega a base
 
 ## Entregas e critérios
 
+### Sequência de paridade gráfica com jmafort
+
+| Fase | Entrega e condição de aceite |
+| --- | --- |
+| 1. Apresentação | Nitidez regulável, escala interna 50–200%, filtro anisotrópico até 16× e pack HD. Conferir persistência, restauração e captura com opções ligadas e desligadas. Acrescentar 4:3, 16:9 e 16:10 junto da projeção correta e dos testes do HUD e do menu de pausa. |
+| 2. Cena e interface | Identificar a cena, o HUD nativo e o blit final. Manter cor e profundidade da cena separadas e compor HUD, minimapa e F1 na resolução de saída. Provar transições, resize, pausa e captura. |
+| 3. Reconstrução temporal | TAA próprio e modalidades AMD FSR/NVIDIA DLSS. Native, Quality, Balanced e Performance, com jitter, vetores de movimento, reset de histórico e ajuste de nitidez do FSR/TAA. Provar fallback em cada backend. |
+| 4. Alcance, materiais e vídeos | FOV 100–200% com cutscenes preservadas; alcance e neblina independentes e Far View 4× já disponíveis, com QA em aberto. Portar o comportamento de relevo desligado/baixo/alto, preservar materiais e HUD. Integrar vídeos HD locais com Fit, Fill e Original, comparando áudio e timing. |
+| 5. HDR e geração de quadros | HDR com pico e brilho da cena, fallback SDR, FSR 3 FG e DLSS FG com detecção de suporte. Conferir latência, FPS interno/saída, troca de monitor, pausa e VSync. |
+| 6. AO e ray tracing | AO desligada/baixa/alta e DXR opcional para AO ou iluminação indireta. Intensidade de 0 a 200%, fallback sem DXR e sombra original de Hector preservada. |
+
+O checkout jmafort é GPL-2.0. A referência de menu serve de especificação de comportamento. Só incorporar trechos de dependências com licença compatível e proveniência confirmadas. Os módulos e exemplos restantes entram por implementação própria ou dependência compatível, conforme o [plano gráfico](../GRAPHICS-UPSTREAM.md).
+
 A [matriz de paridade do menu](../MENU-PARITY.md) registra opções do jmafort e do CDOS por área, o equivalente no Xbox e a próxima lacuna.
 
 | Etapa | Escopo | Estado e aceite |
