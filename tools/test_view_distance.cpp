@@ -11,6 +11,12 @@ static_assert(DrawFar(19600, 150) == 29400);
 static_assert(DrawFar(19600, 400) == 78400);
 static_assert(DrawFar(1073741824, 400) == 1073741823);
 static_assert(DrawFar(-1, 400) == -1);
+static_assert(ProjectionDistance(640, 100) == 640);
+static_assert(ProjectionDistance(640, 150) == 427);
+static_assert(ProjectionDistance(640, 200) == 320);
+static_assert(ProjectionDistance(640, 500) == 320);
+static_assert(ProjectionDistance(1, 200) == 1);
+static_assert(ProjectionDistance(-1, 200) == -1);
 
 constexpr FogCoefficients original{-128.0f, 2560000.0f};
 static_assert(FogAtDistance(original, 100).a == original.a);

@@ -236,6 +236,7 @@ void Load(const void* raw) {
     sharpening.store(setting("presentation_sharpening",kDefaultSharpening,0,100));
     show_fps.store(table["show_fps"].value_or(false));
     character_shadow.store(table["character_shadow"].value_or(false));
+    gameplay_fov_percent.store(std::clamp(table["gameplay_fov_percent"].value_or(100),100,200));
     draw_distance_percent.store(cod_view::DistancePreset(table["draw_distance_percent"].value_or(100), cod_view::kDrawDistances));
     fog_distance_percent.store(cod_view::DistancePreset(table["fog_distance_percent"].value_or(100), cod_view::kFogDistances));
     fps_corner.store(std::clamp(table["fps_corner"].value_or(1),0,3));
@@ -340,6 +341,7 @@ void Save(void* raw) {
     table.insert_or_assign("camera_roll",camera_roll.load());
     table.insert_or_assign("show_fps",show_fps.load());
     table.insert_or_assign("character_shadow",character_shadow.load());
+    table.insert_or_assign("gameplay_fov_percent",gameplay_fov_percent.load());
     table.insert_or_assign("draw_distance_percent",draw_distance_percent.load());
     table.insert_or_assign("fog_distance_percent",fog_distance_percent.load());
     table.insert_or_assign("fps_corner",fps_corner.load());
@@ -899,6 +901,7 @@ void RunIntegrationChecks() {
     toml::table saved;Save(&saved);
     toml::table altered=saved;
     altered.insert_or_assign("master_volume",.25f);
+    altered.insert_or_assign("gameplay_fov_percent",150);
     altered.insert_or_assign("post_shader",3);
     altered.insert_or_assign("presentation_sharpening",65.0f);
     altered.insert_or_assign("menu_x",123.0f);
@@ -935,7 +938,7 @@ void RunIntegrationChecks() {
     altered.insert_or_assign("camera_fly_speed",800.0f);
     altered.insert_or_assign("menu_language","en");
     Load(&altered);
-    bool settings_ok=volume.load()==.25f && shader.load()==3 && sharpening.load()==65.0f && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
+    bool settings_ok=volume.load()==.25f && shader.load()==3 && gameplay_fov_percent.load()==150 && sharpening.load()==65.0f && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
         !invert_mouse_x.load() && invert_mouse_y.load() && invert_stick_x.load() && Bindings()[10].key=='I' &&
         !minimap_enabled.load() && minimap_zoom.load()==2.5f && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
         minimap_x.load()==.25f && minimap_y.load()==.75f &&
@@ -948,7 +951,8 @@ void RunIntegrationChecks() {
         drop_rate.load()==3 && crystal_amount.load()==kMaxCrystalAmount && random_drops.load() && item_scale.load()==.5f &&
         menu_english.load();
     toml::table roundtrip;Save(&roundtrip);
-    settings_ok=settings_ok && roundtrip["presentation_sharpening"].value_or(0.0f)==65.0f;
+    settings_ok=settings_ok && roundtrip["presentation_sharpening"].value_or(0.0f)==65.0f &&
+        roundtrip["gameplay_fov_percent"].value_or(0)==150;
     settings_ok=settings_ok && roundtrip["menu_language"].value_or(std::string{})=="en";
     settings_ok=settings_ok && roundtrip["controller_map"].value_or(std::string{})=="1,0,2,3,4,5,6,7,8,9,10,11,12,13,14,15";
     settings_ok=settings_ok && roundtrip["gold_gain"].value_or(0.0f)==3 && roundtrip["free_shopping"].value_or(false) &&

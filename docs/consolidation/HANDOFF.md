@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Campo de visão nativo e captura (04/12). F1 > Vídeo e áudio > Gráficos oferece FOV de jogo 100–200% no executável Xbox USA identificado. A opção usa o setter de projeção e fica restrita à câmera de jogo, com guarda para cenas e menu nativo. Comparar 100% e 150% na mesma sala, depois abrir mapa e menu e testar uma cutscene. F3 registra sinais por draw para localizar a composição nativa do HUD, incluindo destino, modo dos vértices e leitura de render target. Comparar capturas de área aberta, HUD, menu e efeitos antes de inserir uma passagem temporal.
+
 - Base de QA em 04/12. `b0233d4` no [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) reuniu o zoom do minimapa, diálogos e cabeçalhos PC e o filtro de nitidez de apresentação. A primeira fatia seguinte torna a intensidade persistente no F1. A sequência completa e os critérios estão no [roadmap](ROADMAP.md). A próxima dependência para TAA/FSR/DLSS é separar a cena do HUD nativo na entrada D3D12.
 
 - Save/load e apresentação (04/12). Os textos de armazenamento usam termos de PC. O atlas nativo conhecido troca os dois cabeçalhos por PC na GPU. Em F1 > Vídeo e áudio > Gráficos > Shader de apresentação, Nitidez filtra o quadro do jogo antes do F1. Para QA, conferir os cabeçalhos de save e load, espaço vazio, salvamento bem-sucedido e comparar Original/Nitidez na mesma cena.

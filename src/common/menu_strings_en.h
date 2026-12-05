@@ -86,6 +86,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"CRT leve (linhas de varredura)", "Light CRT (scanlines)"},
     {"Cada inimigo sorteia tamanho e vida ao aparecer e mantem o sorteio ate sumir.", "Each enemy rolls its size and HP when it spawns and keeps the roll until it despawns."},
     {"Camera", "Camera"},
+    {"Campo de visao em jogo", "Gameplay field of view"},
     {"Campo de visao relativo", "Relative field of view"},
     {"Canto do FPS", "FPS corner"},
     {"Caotico", "Chaotic"},

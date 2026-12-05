@@ -23,6 +23,7 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {2, "Contraste"},
     {2, "Saturacao"},
     {2, "Restaurar brilho, contraste e saturacao"},
+    {2, "Campo de visao em jogo"},
     {2, "Visao distante (4x)"},
     {2, "Distancia de desenho"},
     {2, "Distancia da neblina"},

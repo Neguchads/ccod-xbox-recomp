@@ -10,6 +10,7 @@
 
 X86_EXTERN_FUNC(__imp__sub_00012A90);
 X86_EXTERN_FUNC(__imp__sub_00012B90);
+X86_EXTERN_FUNC(__imp__sub_00012B30);
 X86_EXTERN_FUNC(__imp__sub_00361410);
 
 namespace {
@@ -17,8 +18,14 @@ namespace {
 constexpr uint32_t kFogCoefficientsAddress = 0x12FC1F8;
 constexpr uint32_t kDrawFarAddress = 0x12FC22C;
 constexpr uint32_t kMatricesDirtyAddress = 0x12FC7B2;
+constexpr uint32_t kSceneFlags = 0xB23410;
+constexpr uint32_t kPauseMenu = 0xB25518;
+constexpr uint32_t kCameraDescriptor = 0xC36B70;
+constexpr uint32_t kCameraCallbackOffset = 0x1D0;
+constexpr uint32_t kGameplayCamera = 0x302840;
 
 std::atomic<uint8_t*> verified_image{nullptr};
+std::atomic<uint8_t*> verified_fov_image{nullptr};
 std::optional<int32_t> native_far;
 std::optional<cod_view::FogCoefficients> native_fog;
 int applied_draw = cod_view::kOriginalDistance;
@@ -64,6 +71,10 @@ void dev::ValidateViewDistanceImage(uint8_t* base) {
     native_far.reset();
     native_fog.reset();
     applied_draw = applied_fog = cod_view::kOriginalDistance;
+    verified_fov_image =
+        Matches(base, 0x12B30, Signature<16>{"7668cb139b05df8c529fe08a24fa9024fdbd31210bdcb1ca23fb1076e5f64f5a"}) &&
+        ReadableGuestRange(base, kSceneFlags, 4) && ReadableGuestRange(base, kPauseMenu, 4) &&
+        ReadableGuestRange(base, kCameraDescriptor, 4) ? base : nullptr;
     verified_image =
         Matches(base, 0x12A90, Signature<117>{"4fca4238e339b28cc5dc9e0b514015892176b1472ead05c7ecaf8f62f4e510a3"}) &&
         Matches(base, 0x12B90, Signature<18>{"45f62e4fff081a8190d81d26137db14b8d5ac422cac8f40723fef5d4d5ca0798"}) &&
@@ -74,6 +85,27 @@ void dev::ValidateViewDistanceImage(uint8_t* base) {
 }
 
 bool dev::ViewDistanceSupported() { return verified_image != nullptr; }
+bool dev::GameplayFovSupported() { return verified_fov_image != nullptr; }
+
+X86_FUNC(sub_00012B30) {
+    const int percent = dev::gameplay_fov_percent.load();
+    if (base && base == verified_fov_image && percent != 100 &&
+        !(Read<uint32_t>(base, kSceneFlags) & 0x20000) && !Read<uint32_t>(base, kPauseMenu) &&
+        dev::ReadableGuestRange(base, ctx.esp, 8)) {
+        const auto camera = Read<uint32_t>(base, kCameraDescriptor);
+        if (camera && dev::ReadableGuestRange(base, camera, kCameraCallbackOffset + 4) &&
+            Read<uint32_t>(base, camera + kCameraCallbackOffset) == kGameplayCamera) {
+            const uint32_t arg = ctx.esp + 4;
+            const auto original = Read<int32_t>(base, arg);
+            Write(base, arg, cod_view::ProjectionDistance(original, percent));
+            __imp__sub_00012B30(ctx, base);
+            Write(base, arg, original);
+            ctx.eax = uint32_t(original); // The native setter also leaves its argument in EAX.
+            return;
+        }
+    }
+    __imp__sub_00012B30(ctx, base);
+}
 
 X86_FUNC(sub_00012A90) {
     __imp__sub_00012A90(ctx, base);

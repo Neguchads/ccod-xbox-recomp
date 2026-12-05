@@ -43,6 +43,8 @@ inline std::atomic<bool> character_shadow{false};
 inline std::atomic<int> draw_distance_percent{100}, fog_distance_percent{100};
 void ValidateViewDistanceImage(uint8_t* base);
 bool ViewDistanceSupported();
+inline std::atomic<int> gameplay_fov_percent{100};
+bool GameplayFovSupported();
 // Diagnostico > Registrar desempenho: as linhas "perf:" do XBE_PERF, so nesta sessao (nao salvo)
 inline std::atomic<bool> perf_log{false};
 // Pesquisa: registra no log os inteiros do inimigo alvo que caem entre quadros (so nesta sessao)

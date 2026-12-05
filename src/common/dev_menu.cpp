@@ -629,6 +629,11 @@ void Graphics() {
     Slider("Contraste",contrast,.5f,1.5f,"%.2fx");
     Slider("Saturacao",saturation,0,2,"%.2fx");
     if(ImGui::Button(Tr("Restaurar brilho, contraste e saturacao"))) { brightness=0;contrast=1;saturation=1; }
+    ImGui::BeginDisabled(!GameplayFovSupported());
+    int gameplay_fov=gameplay_fov_percent.load();
+    if (ImGui::SliderInt(Tr("Campo de visao em jogo"), &gameplay_fov, 100, 200, "%d%%"))
+        gameplay_fov_percent.store(gameplay_fov);
+    ImGui::EndDisabled();
     const char* distances[]{Tr("Original"), "1.5x", "2x", "4x", Tr("Neblina desligada")};
     const auto& draw_presets = cod_view::kDrawDistances;
     const auto& fog_presets = cod_view::kFogDistances;

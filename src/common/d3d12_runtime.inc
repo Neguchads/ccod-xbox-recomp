@@ -2743,6 +2743,12 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
 
     if (cap_) {
         CaptureDraw(s, prim, count, k, c, stages);
+        // Boundary evidence for a later scene-only pass. Depth and vertex mode
+        // are recorded independently because some world effects use 2D draws.
+        fprintf(cap_, " passEvidence back=%u logical=%ux%u vertex=%s targetInput=%u",
+            unsigned(on_back_buffer), size.w, size.h,
+            sh.prog ? "programmable" : sh.fixed_transform ? "transformed" : "screen",
+            unsigned(stages.rt[0] || stages.rt[1] || stages.rt[2] || stages.rt[3]));
         if (cod_graphics::ShadowVolume(k.sten, k.wmask, k.zwrite, k.zen, triangles)) {
             fprintf(cap_, " shadowGrid=%ux%u mode=%u back=%u linear=%u shadowDraw=%u",
                 size.w, size.h, mode, unsigned(on_back_buffer), unsigned(linear), unsigned(keep_draw));
