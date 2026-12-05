@@ -4,6 +4,7 @@
 
 - **Branch canônica** `integration/complete-ccod`. Checkout `COD-Consolidado`. A pasta que recebe o próximo build de trabalho é `COD-Consolidado/out/build/release`.
 - **Build de referência** EXE/DLL de 02/12/2026, compilados na revisão `1449e9c` e com SDK limpo `e0de3e4`. Os commits de documentação posteriores não exigem recompilação. O F1 completo foi confirmado pelo dono na build de QA anterior do #29. Nessa build consolidada, F1, fada, materiais e demais funções devem ser confirmados no binário atual conforme o [Roadmap](ROADMAP.md).
+- **Build de teste** `COD-Para-Testar` promovida para `8095895` em 05/12, com a suavização da cena experimental e o antisserrilhado de apresentação. Backup anterior em `Backup/COD-Para-Testar-before-8095895`. Validação visual em jogo pendente.
 - **Build habitual** `Castlevania COD Recomp/out/build/release` continua como referência de recuperação. A branch local `main` em `ce712a6` guarda a experiência gráfica de dezembro. `COD-PR29-F1-QA` guarda a prova isolada da restauração do F1. `COD-Jmafort-Reference` permanece referência somente de comparação.
 
 ## PRs e dependências

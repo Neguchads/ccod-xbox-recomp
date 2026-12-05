@@ -31,7 +31,7 @@ The branch listing returned 14 original names; the continuation returned no addi
 
 ## Complete changed-path blob inventory — 2026-12-01
 
-Compared each legacy branch's changed paths relative to the archived main merge base against integration snapshot `5704e4551d10c8c258dafe7c97e3f4ba22c92ee6`, using untruncated recursive Git trees and exact blob SHA/mode equality. Counts are per branch/path, not unique files. The 14 original branches plus three recovery/integration refs account for all 17 currently listed refs.
+Compared each legacy branch's changed paths relative to the archived main merge base against integration snapshot `5704e4551d10c8c258dafe7c97e3f4ba22c92ee6`, using untruncated recursive Git trees and exact blob SHA/mode equality. Counts are per branch/path, not unique files. The 14 original branches plus four recovery/integration refs account for all 18 currently listed refs.
 
 | Legacy branch | Paths | Identical | Different | Absent in candidate |
 | --- | ---: | ---: | ---: | ---: |
