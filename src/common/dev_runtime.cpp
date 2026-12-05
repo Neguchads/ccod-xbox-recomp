@@ -771,6 +771,7 @@ void Window(void* hwnd) {
     window = static_cast<HWND>(hwnd);
     RAWINPUTDEVICE device{1, 2, 0, window};
     if (!RegisterRawInputDevices(&device, 1, sizeof(device))) LOGE("input: mouse raw registration failed");
+    if (keyboard && GetForegroundWindow() == window && !UiCapturing()) ShowCursor(FALSE);
 }
 void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1); std::lock_guard guard(input_lock); native_menu_key.Clear(); if (window && focus.load() && !UiCapturing()) ShowCursor(FALSE); else ShowCursor(TRUE); }
 void RequestTitleRestart() { menu_open.store(false); if(window) PostMessageW(window,WM_APP+3,0,0); }
@@ -784,6 +785,10 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         } else if (keyboard && !UiCapturing()) {
             ShowCursor(FALSE);
         }
+    }
+    if (msg == WM_SETFOCUS) {
+        focus.store(true);
+        if (keyboard && !UiCapturing()) ShowCursor(FALSE);
     }
     if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); ShowCursor(TRUE); }
     if (msg == WM_MOUSEWHEEL && !UiCapturing() && keyboard && GameFocused()) {
