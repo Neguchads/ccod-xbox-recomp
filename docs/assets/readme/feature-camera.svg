@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
-<title id="title">Camera &amp; HUD — NATIVE QA PENDING</title><desc id="desc">Free and orbital camera profiles. HUD controls and native minimap. See documented limitations. View camera guide.</desc>
-<rect x="1" y="1" width="418" height="190" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 234" role="img" aria-labelledby="title desc">
+<title id="title">Camera &amp; HUD — NATIVE QA PENDING</title><desc id="desc">Free and orbital camera profiles. HUD controls and native minimap. See documented limitations. View camera guide. Scoped audit: not measured; N/A. Not release readiness.</desc>
+<rect x="1" y="1" width="418" height="232" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
 <path d="M14 16v44" stroke="#94653a" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="22" y="16" width="44" height="44" rx="10" fill="#6b21a8" fill-opacity=".13"/>
 <g transform="translate(31 25) scale(1.08)" fill="none" stroke="#6b21a8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a4 4 0 0 1 4 3l1 6a3 3 0 0 1-5 2l-3-3h-4l-3 3a3 3 0 0 1-5-2l1-6a4 4 0 0 1 4-3zM7 10v5m-2-2.5h4m7-.5h.1m3 2h.1"/></g>
@@ -9,4 +9,4 @@
 <circle cx="24" cy="92" r="2.4" fill="#94653a"/><text x="36" y="97" font-size="14" fill="#524958">Free and orbital camera profiles</text>
 <circle cx="24" cy="113" r="2.4" fill="#94653a"/><text x="36" y="118" font-size="14" fill="#524958">HUD controls and native minimap</text>
 <circle cx="24" cy="134" r="2.4" fill="#94653a"/><text x="36" y="139" font-size="14" fill="#524958">See documented limitations</text>
-<path d="M22 151h376" stroke="#e1d8d8"/><text x="24" y="174" font-size="13" font-weight="700" fill="#6b21a8">View camera guide</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#6b21a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<text x="24" y="161" font-size="12" fill="#80552e">Scoped audit: not measured</text><text x="396" y="161" text-anchor="end" font-size="14" font-weight="700" fill="#80552e">N/A</text><rect x="24" y="170" width="372" height="8" rx="4" fill="#e1d8d8"/><path d="M22 193h376" stroke="#e1d8d8"/><text x="24" y="216" font-size="13" font-weight="700" fill="#6b21a8">View camera guide</text><path d="M374 212h20m-7-7 7 7-7 7" fill="none" stroke="#6b21a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

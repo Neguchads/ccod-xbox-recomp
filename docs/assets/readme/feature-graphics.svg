@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
-<title id="title">Graphics — NATIVE QA PENDING</title><desc id="desc">Direct3D 8 to Direct3D 12. Resolution scaling and shadows. Moving-surface defect under review. Rendering investigation.</desc>
-<rect x="1" y="1" width="418" height="190" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 234" role="img" aria-labelledby="title desc">
+<title id="title">Graphics — NATIVE QA PENDING</title><desc id="desc">Direct3D 8 to Direct3D 12. Resolution scaling and shadows. Moving-surface defect under review. Rendering investigation. Scoped audit: 0/4 evidence steps; 0%. Not release readiness.</desc>
+<rect x="1" y="1" width="418" height="232" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
 <path d="M14 16v44" stroke="#94653a" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="22" y="16" width="44" height="44" rx="10" fill="#1d4ed8" fill-opacity=".13"/>
 <g transform="translate(31 25) scale(1.08)" fill="none" stroke="#1d4ed8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
@@ -9,4 +9,4 @@
 <circle cx="24" cy="92" r="2.4" fill="#94653a"/><text x="36" y="97" font-size="14" fill="#524958">Direct3D 8 to Direct3D 12</text>
 <circle cx="24" cy="113" r="2.4" fill="#94653a"/><text x="36" y="118" font-size="14" fill="#524958">Resolution scaling and shadows</text>
 <circle cx="24" cy="134" r="2.4" fill="#94653a"/><text x="36" y="139" font-size="14" fill="#524958">Moving-surface defect under review</text>
-<path d="M22 151h376" stroke="#e1d8d8"/><text x="24" y="174" font-size="13" font-weight="700" fill="#1d4ed8">Rendering investigation</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<text x="24" y="161" font-size="12" fill="#80552e">Scoped audit: 0/4 evidence steps</text><text x="396" y="161" text-anchor="end" font-size="14" font-weight="700" fill="#80552e">0%</text><rect x="24" y="170" width="372" height="8" rx="4" fill="#e1d8d8"/><path d="M22 193h376" stroke="#e1d8d8"/><text x="24" y="216" font-size="13" font-weight="700" fill="#1d4ed8">Rendering investigation</text><path d="M374 212h20m-7-7 7 7-7 7" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

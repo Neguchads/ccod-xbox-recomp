@@ -29,3 +29,9 @@ Do not expand this documentation work into runtime changes.
 - [ ] Verify GitHub rendering on desktop and mobile, CI on exact head, and publication rights for the supplied artwork.
 - [ ] Reconcile README changes from #29 and #32; promote via normal reviewed development/main process.
 - [ ] Evaluate reuse in the remaining recomp repositories after CCOD review; no changes to them in this PR.
+
+## Progress indicators
+
+- [x] Define a reproducible, scoped historical evidence metric from the existing eight audit entries.
+- [x] Add aligned light/dark progress indicators, accessible text and methodology without invented game-completion figures.
+- [ ] Refresh both theme assets and README text whenever reviewed audit entries change; validate GitHub rendering and exact-head CI.

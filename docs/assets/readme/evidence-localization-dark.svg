@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
-<title id="title">Localization &amp; HD4K — HISTORICAL GAMEPLAY</title><desc id="desc">2 entries documented in Windows tests. LOC-001 / TEX-001. Exact test revision not recorded. View scoped evidence.</desc>
-<rect x="1" y="1" width="418" height="190" rx="13" fill="#171723" stroke="#493749" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 234" role="img" aria-labelledby="title desc">
+<title id="title">Localization &amp; HD4K — HISTORICAL GAMEPLAY</title><desc id="desc">2 entries documented in Windows tests. LOC-001 / TEX-001. Exact test revision not recorded. View scoped evidence. Scoped audit: 4/4 evidence steps; 100%. Not release readiness.</desc>
+<rect x="1" y="1" width="418" height="232" rx="13" fill="#171723" stroke="#493749" stroke-width="1.8"/>
 <path d="M14 16v44" stroke="#d5ab7e" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="22" y="16" width="44" height="44" rx="10" fill="#d8b4fe" fill-opacity=".13"/>
 <g transform="translate(31 25) scale(1.08)" fill="none" stroke="#d8b4fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a4 4 0 0 1 4 3l1 6a3 3 0 0 1-5 2l-3-3h-4l-3 3a3 3 0 0 1-5-2l1-6a4 4 0 0 1 4-3zM7 10v5m-2-2.5h4m7-.5h.1m3 2h.1"/></g>
@@ -9,4 +9,4 @@
 <circle cx="24" cy="92" r="2.4" fill="#d5ab7e"/><text x="36" y="97" font-size="14" fill="#cbc1cf">2 entries documented in Windows tests</text>
 <circle cx="24" cy="113" r="2.4" fill="#d5ab7e"/><text x="36" y="118" font-size="14" fill="#cbc1cf">LOC-001 / TEX-001</text>
 <circle cx="24" cy="134" r="2.4" fill="#d5ab7e"/><text x="36" y="139" font-size="14" fill="#cbc1cf">Exact test revision not recorded</text>
-<path d="M22 151h376" stroke="#493749"/><text x="24" y="174" font-size="13" font-weight="700" fill="#d8b4fe">View scoped evidence</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#d8b4fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<text x="24" y="161" font-size="12" fill="#d5ab7e">Scoped audit: 4/4 evidence steps</text><text x="396" y="161" text-anchor="end" font-size="14" font-weight="700" fill="#d5ab7e">100%</text><rect x="24" y="170" width="372" height="8" rx="4" fill="#493749"/><rect x="24" y="170" width="372" height="8" rx="4" fill="#d5ab7e"/><path d="M22 193h376" stroke="#493749"/><text x="24" y="216" font-size="13" font-weight="700" fill="#d8b4fe">View scoped evidence</text><path d="M374 212h20m-7-7 7 7-7 7" fill="none" stroke="#d8b4fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
