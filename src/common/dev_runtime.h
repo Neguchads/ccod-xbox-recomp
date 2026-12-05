@@ -17,7 +17,7 @@ inline std::atomic<bool> controller_shortcut{true};
 inline std::atomic<bool> minimap_enabled{true};
 inline std::atomic<bool> minimap_rotating{true};
 inline std::atomic<float> camera_heading{0};
-inline std::atomic<float> minimap_scale{1.0f},minimap_opacity{.8f},minimap_zoom{1.0f};
+inline std::atomic<float> minimap_scale{1.0f},minimap_opacity{.8f};
 // Posicao do minimapa na tela, 0..1 em cada eixo (1,0 = canto superior direito)
 inline std::atomic<float> minimap_x{1.0f},minimap_y{0.0f};
 inline std::atomic<bool> hud_enabled{true},hud_quick_hide{false},hud_always_visible{false};
@@ -40,11 +40,6 @@ inline std::atomic<bool> show_fps{false};
 inline std::atomic<int> fps_corner{1};
 // sombra stencil do personagem; desligada por padrao porque aparecia longe dele (relatos de 25/10 e 26/10)
 inline std::atomic<bool> character_shadow{false};
-inline std::atomic<int> draw_distance_percent{100}, fog_distance_percent{100};
-void ValidateViewDistanceImage(uint8_t* base);
-bool ViewDistanceSupported();
-inline std::atomic<int> gameplay_fov_percent{100};
-bool GameplayFovSupported();
 // Diagnostico > Registrar desempenho: as linhas "perf:" do XBE_PERF, so nesta sessao (nao salvo)
 inline std::atomic<bool> perf_log{false};
 // Pesquisa: registra no log os inteiros do inimigo alvo que caem entre quadros (so nesta sessao)
@@ -57,13 +52,8 @@ bool VerifyIndicatorHooks();
 bool VerifyCameraHooks();
 bool VerifyEnemyEditorHooks();
 inline std::atomic<bool> invert_mouse_x{true}, invert_mouse_y{false};
-inline std::atomic<bool> invert_mouse_wheel{false};
 // A opcao "inverter camera" do jogo so troca o eixo vertical (sub_002FDF90); o horizontal fica com o port.
-inline std::atomic<bool> invert_stick_x{false}, invert_stick_y{false};
-// Controle de cursor: true = visivel, false = escondido. Usa ShowCursor balanceado.
-inline std::atomic<bool> cursor_should_be_visible{true};
-void UpdateCursorVisibility();
-inline std::atomic<int> stick_deadzone_percent{0};
+inline std::atomic<bool> invert_stick_x{false};
 inline std::atomic<bool> godmode{false}, godmode_ready{false};
 inline std::atomic<unsigned> prevented_damage{0};
 enum class NewGamePhase { Idle, Choosing, Starting };
@@ -74,7 +64,7 @@ inline std::atomic<bool> character_preview_active{false};
 inline bool CharacterChoosing() { return new_game_phase.load() == NewGamePhase::Choosing; }
 inline bool UiCapturing() { return menu_open.load() || CharacterChoosing(); }
 // padrao: o jogo segue rodando com o menu aberto (analogicos continuam no jogo)
-inline std::atomic<bool> pause_with_menu{false}, pause_unfocused{false};
+inline std::atomic<bool> pause_with_menu{false};
 // idioma das ferramentas: falso = portugues (padrao), verdadeiro = ingles; o idioma do jogo e outra opcao
 inline std::atomic<bool> menu_english{false};
 // barra do menu sendo ajustada: o analogico esquerdo arrasta a barra e nao anda
@@ -107,33 +97,18 @@ inline std::atomic<bool> infinite_mp{false};
 inline std::atomic<bool> lament_save{false};
 // Apresentacao: brilho (soma), contraste e saturacao (1 = original)
 inline std::atomic<float> brightness{0.0f},contrast{1.0f},saturation{1.0f};
-inline constexpr float kDefaultSharpening = 30.0f;
-inline std::atomic<int> presentation_antialias{0};
-// Proporcao da tela: 0 automatica, 1 4:3, 2 16:9, 3 16:10 (cod_view::kAspect*).
-inline std::atomic<int> presentation_aspect{0};
-// Proporcao com que o jogo criou o dispositivo (4:3 ou 16:9); corrige a projecao se a pedida diferir.
-inline std::atomic<float> presentation_boot_aspect{0};
-bool PresentationWidescreen();
-float PresentationAspect();
-float PresentationProjectionScaleX();
-inline std::atomic<float> sharpening{kDefaultSharpening};
 inline std::atomic<bool> mute_unfocused{false};
 // Menu dev aberto pausa jogo, relogio, vblank e audio (fora da escolha de personagem, que precisa do jogo).
-bool GameFocused();
-inline bool GamePaused() {
-    return ((menu_open.load() && pause_with_menu.load()) || (pause_unfocused.load() && !GameFocused())) &&
-        !CharacterChoosing();
-}
+inline bool GamePaused() { return menu_open.load() && pause_with_menu.load() && !CharacterChoosing(); }
 void PauseClock(bool paused);
 bool ValidateCharacterSelection();
 bool VerifyCharacterSelection();
-inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, camera_zoom_speed{.1f}, speed{1};
+inline std::atomic<float> volume{.8f}, balance{0}, sensitivity{.012f}, speed{1};
 inline std::atomic<int> shader{0};
 inline std::atomic<bool> texture_dump{false};
 inline std::atomic<bool> texture_packs{false},translation_textures{false};
 // Toggle opt-in: impede que a fada empurre o Hector (default off, comportamento vanilla)
 inline std::atomic<bool> fairy_no_push_hector{false};
-void ValidateFairyPushImage(uint8_t* base);
 bool HdTexturesActive();
 inline std::atomic<unsigned> texture_generation{0}, texture_replacements{0}, texture_exports{0};
 struct Binding { const char* action; int key; int button; };
@@ -148,7 +123,6 @@ struct Cheat {
 std::vector<Binding> Bindings();
 void BeginBinding(int index);
 void SetBinding(int index, int key);
-void ClearBindings();
 void ResetBindings();
 // Mapeamento do controle (jogador 1): botao do jogo -> botao fisico. Menu dev e atalhos usam o fisico.
 ControllerMap ControllerMapping();
@@ -172,6 +146,7 @@ void Draw(double fps);
 void DrawMinimap();
 void ConfigureMenuFonts();
 void UpdateUiInput();
+bool GameFocused();
 void ProcessControllerShortcut(input::Pad& pad);
 // log=false para a barra do menu, que chama a cada quadro do arraste (registra ao soltar).
 void SetSpeed(float factor, bool log = true);

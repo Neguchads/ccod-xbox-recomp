@@ -55,7 +55,7 @@ static int menu_set_shader(void *ctx, const RecompMenuItem *item, int value) {
     app::Save();
     return 1;
 }
-static const char *const shader_choices[] = { "Original", "Grayscale", "Light CRT", "Sharpen" };
+static const char *const shader_choices[] = { "Off", "Scanlines", "CRT", "Soft" };
 static const int shader_values[] = { 0, 1, 2, 3 };
 
 // ---------- Audio ----------

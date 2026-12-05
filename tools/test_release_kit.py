@@ -1,4 +1,3 @@
-import json
 import struct
 import tempfile
 import unittest
@@ -151,11 +150,6 @@ class ReleaseKitTests(unittest.TestCase):
                 self.assertTrue(set(DOCS) <= names)
                 self.assertTrue({"README.txt", "LICENSE", "LICENSE_SCOPE.md",
                                  "LICENSES/XboxXBERecomp-MIT.txt", "THIRD_PARTY.txt"} <= names)
-                manifest = json.loads(zipped.read(TOP + "/recomplauncher.json"))
-                game, = manifest["inputs"]
-                self.assertEqual((game["id"], game["into"], game["name"]), ("game", "assets", "game.iso"))
-                self.assertEqual(manifest["start"]["program"], [EXE])
-                self.assertNotIn("assets/game.iso", names)
                 self.assertNotIn("README.md", names)
                 self.assertNotIn("CastlevaniaCOD.dll", names)
                 self.assertTrue(all(forbidden_entry(name) is None for name in names))

@@ -1,51 +1,3 @@
-# Handoff da versão consolidada
-
-## Ponto de partida
-
-- **Branch canônica** `integration/complete-ccod`. Checkout `COD-Consolidado`. A pasta que recebe o próximo build de trabalho é `COD-Consolidado/out/build/release`.
-- **Build de referência** EXE/DLL de 02/12/2026, compilados na revisão `1449e9c` e com SDK limpo `e0de3e4`. Os commits de documentação posteriores não exigem recompilação. O F1 completo foi confirmado pelo dono na build de QA anterior do #29. Nessa build consolidada, F1, fada, materiais e demais funções devem ser confirmados no binário atual conforme o [Roadmap](ROADMAP.md).
-- **Build de teste** `COD-Para-Testar` promovida para `8095895` em 05/12, com a suavização da cena experimental e o antisserrilhado de apresentação. Backup anterior em `Backup/COD-Para-Testar-before-8095895`. Validação visual em jogo pendente.
-- **Build habitual** `Castlevania COD Recomp/out/build/release` continua como referência de recuperação. A branch local `main` em `ce712a6` guarda a experiência gráfica de dezembro. `COD-PR29-F1-QA` guarda a prova isolada da restauração do F1. `COD-Jmafort-Reference` permanece referência somente de comparação.
-
-## PRs e dependências
-
-- [#29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) consolida os históricos legados, restaura o F1 e protege o caminho nativo de saves. Seu destino é `development`. O PR da versão completa fica empilhado sobre `integration/consolidate-20261201`, para revisar as mudanças desta candidata sem duplicar a consolidação.
-- [#17](https://github.com/Neguchads/ccod-xbox-recomp/pull/17) está mesclado na linha pública antiga. Os arquivos gráficos foram reaplicados na candidata em `6b118f8`. [#27](https://github.com/Neguchads/ccod-xbox-recomp/pull/27) é antecedente histórico do protótipo gráfico. O runtime novo deve chegar pelo D3D12 local. [#26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26) e [#18](https://github.com/Neguchads/ccod-xbox-recomp/pull/18) já estão na ancestralidade da candidata, com validações em jogo ainda a registrar.
-- Commits locais da candidata: `2243fc7` catálogo F1, `6b118f8` cache/PNG/mipmaps, `589e429` manifesto RecompLauncher e `1449e9c` contato da fada. A branch preserva as bases. Conferir o SHA do PR #29 antes de redirecionar o PR empilhado para `development`.
-
-## Evidência e continuidade
-- Aspect ratio (2026-12-05, supersedes earlier contradictory entries): F1 exposes automatic, 4:3, 16:9 and 16:10. Scene projection correction is implemented; `src/game/hud.cpp` applies horizontal correction to selected HUD paths, but this does not establish full native menu or HUD alignment. Validate all aspect ratios, native menu, text, minimap, sprites, transitions and restart behavior before acceptance.
-- Cena antes do HUD (05/12). O D3D12 usa as chamadas já identificadas de sprites e textos do HUD nativo para copiar a cor da cena para outra textura. Exige desenho anterior de geometria com escrita em profundidade no mesmo alvo e quadro. F3 grava `scene_before_hud.bmp` quando encontra o limite e aponta draws com profundidade posteriores ao HUD. O filtro opt-in Suavização da cena (experimental) atua nesse limite. Compare F3 jogando e no menu antes de reutilizar a textura para histórico temporal.
-
-
-- Camera e mouse (05/12). F1 > Controles > Teclado e mouse: qualquer botao do mouse (esquerdo, direito, central, laterais) mapeavel; roda do mouse aproxima/afasta a camera em TODOS os modos (incluindo original) com velocidade configuravel ("Velocidade do zoom"); sensibilidade do mouse melhorada na camera padrao (modo 0); cursor escondido automaticamente quando o jogo tem foco e o menu esta fechado (ShowCursor FALSE/TRUE). Camera orbital removida (era modo 5); modos agora 0-4. Falta QA visual.
-- Inversao roda do mouse (05/12). F1 > Camera e F1 > Controles > Teclado e mouse: opcao "Inverter roda do mouse (zoom)" para inverter a direcao do zoom da roda do mouse. Sensibilidade do mouse aumentada para ate 0.2 (era 0.05).
-- Auto-hide cursor corrigido (05/12): cursor APARECE ao abrir F1 (menu) e ESCONDE ao fechar menu/voltar ao gameplay. Corrigido contador ShowCursor balanceado (loop ate contador >=0 ou <0). Falta QA visual.
-- Upscaling espacial (FSR 1) removido: implementacao causava zoom indesejado na tela. Opcoes de antisserrilhado agora: Desligado, Suavizacao espacial, Supersampling, Suavizacao da cena (experimental).
-- Antisserrilhado de apresentação (04/12). O F1 oferece Desligado, Suavização espacial, Supersampling e Suavização da cena (experimental). A suavização usa o quadro nativo composto. Supersampling resolve a imagem com múltiplas amostras quando a resolução interna supera a saída. O F1 e o minimapa são desenhados depois do filtro. As duas capturas locais de QA mostram que o marcador de back buffer não identifica o destino dos draws desse caminho. F3 agora registra o destino efetivamente apresentado para cruzar com o log dos draws.
-
-- Campo de visão nativo e captura (04/12). F1 > Vídeo e áudio > Gráficos oferece FOV de jogo 100–200% no executável Xbox USA identificado. A opção usa o setter de projeção e fica restrita à câmera de jogo, com guarda para cenas e menu nativo. Comparar 100% e 150% na mesma sala, depois abrir mapa e menu e testar uma cutscene. F3 registra sinais por draw para localizar a composição nativa do HUD, incluindo destino, modo dos vértices e leitura de render target. Comparar capturas de área aberta, HUD, menu e efeitos antes de inserir uma passagem temporal.
-
-- Base de QA em 04/12. `b0233d4` no [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) reuniu o zoom do minimapa, diálogos e cabeçalhos PC e o filtro de nitidez de apresentação. A primeira fatia seguinte torna a intensidade persistente no F1. A sequência completa e os critérios estão no [roadmap](ROADMAP.md). A próxima dependência para TAA/FSR/DLSS é separar a cena do HUD nativo na entrada D3D12.
-
-- Save/load e apresentação (04/12). Os textos de armazenamento usam termos de PC. O atlas nativo conhecido troca os dois cabeçalhos por PC na GPU. Em F1 > Vídeo e áudio > Gráficos > Shader de apresentação, Nitidez filtra o quadro do jogo antes do F1. Para QA, conferir os cabeçalhos de save e load, espaço vazio, salvamento bem-sucedido e comparar Original/Nitidez na mesma cena.
-
-- Paridade de menu (04/12). O [inventário](../MENU-PARITY.md) cruza as duas referências. A primeira fatia adiciona mouse central e laterais, limpeza de atalhos, zona morta, inversão vertical e pausa sem foco. Conferir em jogo a persistência dos mapeamentos e o retorno do foco.
-
-- Alcance e neblina (04/12). F1 > Vídeo e áudio > Gráficos tem presets independentes 1×/1,5×/2×/4× e opção de neblina desligada, com 1× padrão. A implementação local usa as rotinas nativas verificadas do Xbox USA. Testar área aberta, sala interna, cutscene e reset. A compensação de céu/backdrop do jmafort continua pendente de comparação visual.
-
-- Sombra (04/12). O F3 224048 registrou os dois draws stencil de Hector. A grade do patch MIT do jmafort foi adaptada ao backend ativo, com modos exatos e descrição do alvo linear. Os testes de grade e stencil WARP passaram e o build Release linkou. A nova captura registra grade, modo e execução do volume. Falta comparar a posição da sombra na mesma cena.
-
-- Build Release e ligação EXE/DLL passaram. CTest Windows 9/9 e suíte local com 101 testes Python (3 pulados) mais C++ passaram. Dez assinaturas da fada conferidas no XBE local. O fixture sintético de Mortvia no fork passou. O manifesto passou contra o esquema oficial fixado e o teste sintético de ZIP. Nenhum resultado de GPU ou save de campanha é inferido desses testes.
-- Para reproduzir, preparar um SDK limpo em `e0de3e4`, o XBE USA fornecido localmente e o `config/game.toml` validado para o mesmo XBE. O gerador automático não encontrou a paleta nesse caso. Confirmar que o header gerado contém `HAS_D3DDevice_SetPalette 1`. Compilar Release, rodar `tools/test-local.cmd` e CTest em `tools/ci`. Usar o fluxo build em CI para suprimir a abertura automática.
-- Próxima fatia gráfica: capturar as cenas da issue #4 e comparar a sombra de Hector, sem ativar efeitos avançados. Em paralelo ao diagnóstico, delimitar a passagem de composição para separar cena e HUD. O ponto de entrada compilado é `src/common/d3d12_diagnostics.cpp`, que inclui `d3d12_runtime.inc`. O `Present` externo do SDK não é a passagem executada por esta build.
-- Próxima fatia do menu: inventário de mapeamentos/atalhos e perfis do Xbox contra o CDOS antes de alterar a hierarquia. O layout atual, em `src/common/menu_layout.h`, tem 22 páginas. A busca e o catálogo PT-BR/EN devem acompanhar as opções adicionadas.
-- Não inserir ROM/XBE, saves, configurações pessoais, binários ou logs locais nos commits. Usar saves descartáveis em QA e manter hashes da instalação habitual. Somente o dono abre o jogo. Cada avanço atualiza o estado e a evidência por etapa no [Roadmap](ROADMAP.md).
-
----
-
-## Histórico da consolidação inicial
-
 # Consolidation handoff
 
 Date: 2026-12-01. No feature expansion. Review candidate only.
@@ -103,11 +55,3 @@ Stable release planning is now tracked independently in [PR #30](https://github.
 All five workflows passed on `8366a2062ca339da5bd0b55c6e195d6ee1008a75`; the Dependabot cooldown review thread is resolved in GitHub. Full repository alert inventory remains inaccessible through this connection. PR #30 documentation-only checks also passed (four executed workflows), but independent review remains pending. No merge or release.
 
 Issue #22: the existing release kit carried the GitHub homepage without its linked artwork, language guides and other repository documents, and did not explicitly include LICENSE or LICENSE_SCOPE.md. Keep the generated bilingual offline README.txt and existing player/mod/localization guides, include both root legal notices, and link source-build instructions to the online repository. Do not package the GitHub-only homepage or relax proprietary-file exclusions. Add a synthetic complete-kit regression (mocked VC runtime and SDK notices, no actual game data), checking notices, allowed contents, CRC and digest. The old local documentation test required every Markdown file to use the same bilingual layout and prohibited separate PT-BR files; reconcile it with the agreed homepage/language split while retaining link validation and bilingual checks for existing guides. Correct both relative launcher-manifest links in the feature audit and include doc-link tests in source-only CI. New commit results pending; no actual Windows release archive generated. Final launcher metadata remains blocked on verified release bytes.
-
-## Integrated review checkpoint — 2026-12-05
-
-Final preview combines PR #29 (`35594c6`), PR #32 (`665b631`) and PR #33 (`da3da79`), including the current development design contract and original main ancestry. The pre-review merge `8f055180` was checked against all three heads; the current follow-up corrects obsolete orbital camera and FSR 1 descriptions, duplicate/conflicting HUD notes, and the malformed roadmap table. The previous Portuguese historical entries are retained where not superseded. Native validation instructions now target the actual combined review branch. All changes in this follow-up are documentation, evidence-generator input validation and a CI check; runtime code is untouched. The previous runtime and portfolio heads each passed four executed workflows; PR #29 passed five. These are not evidence for the combined head. Verify all applicable checks, including CodeQL, generated SVG consistency and source regressions on the final PR; review actual findings, artwork and third-party provenance, mandatory reviews, owner-operated Windows build/gameplay and save isolation. No automatic merge, branch deletion, main promotion or release.
-
-## Integrated audit — 2026-12-05
-
-[Full audit](AUDIT-20261205.md) covers snapshot 28763949: five workflows passed, 9 Linux and 11 Windows CTest cases, 18 Python regression tests and 46 SVGs. All 20 branches inventoried; 88 divergent changed-path records compared (44 identical, 43 different, one absent old external pipeline). Promotion HOLD. Static cursor display-counter drift and wheel zoom contract/persistence mismatch require review and tests. Security alert inventory, independent review, exact native build/gameplay, package and provenance remain blockers. This audit follow-up changes documentation only; rerun checks on its new head.

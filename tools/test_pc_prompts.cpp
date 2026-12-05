@@ -44,7 +44,7 @@ int main() {
     Check(KeyLabel(0)=="Unbound" && KeyLabel(1)=="Mouse Left");
     Check(KeyLabel(13)=="Enter" && KeyLabel('Z')=="Z" && KeyLabel(0x7b)=="F12");
     Check(KeyLabel(-1).empty() && KeyLabel(256).empty());
-    Check(KeyLabel(4)=="Mouse Middle" && KeyLabel(5)=="Mouse X1" && KeyLabel(6)=="Mouse X2");
+    Check(KeyLabel(4).empty() && KeyLabel(5).empty() && KeyLabel(6).empty());
     struct Binding { int key; int button; };
     // Exact key/button pairs from dev_runtime.cpp's bindings initializer.
     const std::array<Binding,19> defaults{{
