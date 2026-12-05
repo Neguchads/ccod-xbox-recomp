@@ -16,6 +16,7 @@
 #include "kernel/kernel.h"
 #include "dev_runtime.h"
 #include "dev_rules.h"
+#include "view_distance_rules.h"
 #include "menu_input.h"
 #include "guest_memory_guard.h"
 #include "translation_pack_rules.h"
@@ -223,6 +224,8 @@ void Load(const void* raw) {
     saturation.store(setting("saturation",1,0,2));
     show_fps.store(table["show_fps"].value_or(false));
     character_shadow.store(table["character_shadow"].value_or(false));
+    draw_distance_percent.store(cod_view::DistancePreset(table["draw_distance_percent"].value_or(100), cod_view::kDrawDistances));
+    fog_distance_percent.store(cod_view::DistancePreset(table["fog_distance_percent"].value_or(100), cod_view::kFogDistances));
     fps_corner.store(std::clamp(table["fps_corner"].value_or(1),0,3));
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
     shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
@@ -320,6 +323,8 @@ void Save(void* raw) {
     table.insert_or_assign("camera_roll",camera_roll.load());
     table.insert_or_assign("show_fps",show_fps.load());
     table.insert_or_assign("character_shadow",character_shadow.load());
+    table.insert_or_assign("draw_distance_percent",draw_distance_percent.load());
+    table.insert_or_assign("fog_distance_percent",fog_distance_percent.load());
     table.insert_or_assign("fps_corner",fps_corner.load());
     table.insert_or_assign("mouse_sensitivity", sensitivity.load());
     table.insert_or_assign("post_shader", shader.load());

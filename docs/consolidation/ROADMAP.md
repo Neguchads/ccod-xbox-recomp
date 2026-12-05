@@ -32,6 +32,8 @@ O [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) entrega a base
 
 ## Critério para promover a versão
 
+A etapa 2 tem opções no F1 e o ajuste nativo de alcance e fog. Falta confirmar visualmente a distância, mudança de sala, restauração dos valores originais e o céu quando a neblina está desligada.
+
 A etapa 1 já tem a adaptação da grade 2×/4× do jmafort e diagnóstico F3 de sombra. Build e testes focados passaram. A posição da sombra ainda precisa de confirmação em jogo.
 
 Executar build Release limpa, regressão Windows e testes de código-fonte aplicáveis na revisão exata. Registrar GPU/driver e combinações realmente testadas. Cada motor precisa produzir efeito observável no D3D12 ativo e ter fallback testado nas GPUs sem suporte. Para release, comprovar campanha e isolamento de save, gerar a embalagem com a ferramenta pública, conferir integridade e testar instalação limpa do ZIP. Separar resultados de build, testes automatizados, gameplay e distribuição. O dono abre o jogo nos testes manuais.

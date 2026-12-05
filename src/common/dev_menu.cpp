@@ -15,6 +15,7 @@
 #include "area_names.h"
 #include "stage_select.h"
 #include "dev_runtime.h"
+#include "view_distance_rules.h"
 #include "menu_input.h"
 #include "menu_language.h"
 #include "menu_language_ui.h"
@@ -624,6 +625,17 @@ void Graphics() {
     Slider("Contraste",contrast,.5f,1.5f,"%.2fx");
     Slider("Saturacao",saturation,0,2,"%.2fx");
     if(ImGui::Button(Tr("Restaurar brilho, contraste e saturacao"))) { brightness=0;contrast=1;saturation=1; }
+    const char* distances[]{Tr("Original"), "1.5x", "2x", "4x", Tr("Neblina desligada")};
+    const auto& draw_presets = cod_view::kDrawDistances;
+    const auto& fog_presets = cod_view::kFogDistances;
+    int draw = int(std::ranges::find(draw_presets, draw_distance_percent.load()) - draw_presets.begin());
+    int fog = int(std::ranges::find(fog_presets, fog_distance_percent.load()) - fog_presets.begin());
+    ImGui::BeginDisabled(!ViewDistanceSupported());
+    if (ImGui::Combo(Tr("Distancia de desenho"), &draw, distances, int(draw_presets.size())))
+        draw_distance_percent.store(draw_presets[size_t(draw)]);
+    if (ImGui::Combo(Tr("Distancia da neblina"), &fog, distances, int(fog_presets.size())))
+        fog_distance_percent.store(fog_presets[size_t(fog)]);
+    ImGui::EndDisabled();
     Toggle("Sombra do personagem",character_shadow);
     ImGui::TextDisabled("%s",Tr("Sombra em volume do Xbox. Desligada por padrao: pode aparecer longe do personagem, em paredes e pedras."));
     ImGui::Spacing();

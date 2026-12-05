@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Alcance e neblina (04/12). F1 > Vídeo e áudio > Gráficos tem presets independentes 1×/1,5×/2×/4× e opção de neblina desligada, com 1× padrão. A implementação local usa as rotinas nativas verificadas do Xbox USA. Testar área aberta, sala interna, cutscene e reset. A compensação de céu/backdrop do jmafort continua pendente de comparação visual.
+
 - Sombra (04/12). O F3 224048 registrou os dois draws stencil de Hector. A grade do patch MIT do jmafort foi adaptada ao backend ativo, com modos exatos e descrição do alvo linear. Os testes de grade e stencil WARP passaram e o build Release linkou. A nova captura registra grade, modo e execução do volume. Falta comparar a posição da sombra na mesma cena.
 
 - Build Release e ligação EXE/DLL passaram. CTest Windows 9/9 e suíte local com 101 testes Python (3 pulados) mais C++ passaram. Dez assinaturas da fada conferidas no XBE local. O fixture sintético de Mortvia no fork passou. O manifesto passou contra o esquema oficial fixado e o teste sintético de ZIP. Nenhum resultado de GPU ou save de campanha é inferido desses testes.

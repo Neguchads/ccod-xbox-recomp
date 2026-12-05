@@ -40,6 +40,9 @@ inline std::atomic<bool> show_fps{false};
 inline std::atomic<int> fps_corner{1};
 // sombra stencil do personagem; desligada por padrao porque aparecia longe dele (relatos de 25/10 e 26/10)
 inline std::atomic<bool> character_shadow{false};
+inline std::atomic<int> draw_distance_percent{100}, fog_distance_percent{100};
+void ValidateViewDistanceImage(uint8_t* base);
+bool ViewDistanceSupported();
 // Diagnostico > Registrar desempenho: as linhas "perf:" do XBE_PERF, so nesta sessao (nao salvo)
 inline std::atomic<bool> perf_log{false};
 // Pesquisa: registra no log os inteiros do inimigo alvo que caem entre quadros (so nesta sessao)
