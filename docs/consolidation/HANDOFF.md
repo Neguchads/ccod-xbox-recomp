@@ -14,7 +14,9 @@
 
 ## Evidência e continuidade
 
-- Antisserrilhado de apresentação (04/12). O F1 oferece Desligado, Suavização espacial e Supersampling. A suavização usa o quadro nativo composto. Supersampling resolve a imagem com múltiplas amostras quando a resolução interna supera a saída. O F1 e o minimapa são desenhados depois do filtro. As duas capturas locais de QA mostram que o marcador de back buffer não identifica o destino dos draws desse caminho. F3 agora registra o destino efetivamente apresentado para cruzar com o log dos draws.
+- Cena antes do HUD (05/12). O D3D12 usa as chamadas já identificadas de sprites e textos do HUD nativo para copiar a cor da cena para outra textura. Exige desenho anterior de geometria com escrita em profundidade no mesmo alvo e quadro. F3 grava `scene_before_hud.bmp` quando encontra o limite e aponta draws com profundidade posteriores ao HUD. O filtro opt-in Suavização da cena (experimental) atua nesse limite. Compare F3 jogando e no menu antes de reutilizar a textura para histórico temporal.
+
+- Antisserrilhado de apresentação (04/12). O F1 oferece Desligado, Suavização espacial, Supersampling e Suavização da cena (experimental). A suavização usa o quadro nativo composto. Supersampling resolve a imagem com múltiplas amostras quando a resolução interna supera a saída. O F1 e o minimapa são desenhados depois do filtro. As duas capturas locais de QA mostram que o marcador de back buffer não identifica o destino dos draws desse caminho. F3 agora registra o destino efetivamente apresentado para cruzar com o log dos draws.
 
 - Campo de visão nativo e captura (04/12). F1 > Vídeo e áudio > Gráficos oferece FOV de jogo 100–200% no executável Xbox USA identificado. A opção usa o setter de projeção e fica restrita à câmera de jogo, com guarda para cenas e menu nativo. Comparar 100% e 150% na mesma sala, depois abrir mapa e menu e testar uma cutscene. F3 registra sinais por draw para localizar a composição nativa do HUD, incluindo destino, modo dos vértices e leitura de render target. Comparar capturas de área aberta, HUD, menu e efeitos antes de inserir uma passagem temporal.
 

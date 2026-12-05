@@ -83,6 +83,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Buscar opcao (Y no controle)", "Search options (Y on the controller)"},
     {"Antisserrilhado da apresentacao", "Presentation anti-aliasing"},
     {"Desligado", "Off"},
+    {"Suavizacao da cena (experimental)", "Scene smoothing (experimental)"},
     {"Suavizacao espacial", "Spatial smoothing"},
     {"Supersampling", "Supersampling"},
     {"Nitidez", "Sharpen"},

@@ -19,7 +19,7 @@ O [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) entrega a base
 | Fase | Entrega e condição de aceite |
 | --- | --- |
 | 1. Apresentação | Nitidez regulável, escala interna 50–200%, filtro anisotrópico até 16× e pack HD. Conferir persistência, restauração e captura com opções ligadas e desligadas. Acrescentar 4:3, 16:9 e 16:10 junto da projeção correta e dos testes do HUD e do menu de pausa. |
-| 2. Cena e interface | Identificar a cena, o HUD nativo e o blit final. Manter cor e profundidade da cena separadas e compor HUD, minimapa e F1 na resolução de saída. Provar transições, resize, pausa e captura. |
+| 2. Cena e interface | Cópia de cor antes do HUD nativo e filtro espacial experimental já implementados para o caminho identificado. Validar a ordem dos draws, separar profundidade e compor o HUD nativo na resolução de saída. Provar transições, resize, pausa e captura. |
 | 3. Reconstrução temporal | Suavização espacial e resolve de supersampling disponíveis na apresentação. A etapa 2 prepara TAA próprio e modalidades AMD FSR/NVIDIA DLSS. Native, Quality, Balanced e Performance, com jitter, vetores de movimento, reset de histórico e ajuste de nitidez do FSR/TAA. Provar fallback em cada backend. |
 | 4. Alcance, materiais e vídeos | FOV de jogo 100–200%, alcance e neblina independentes e Far View 4× disponíveis, com QA em aberto. Confirmar o enquadramento de cutscenes. Portar o comportamento de relevo desligado/baixo/alto, preservar materiais e HUD. Integrar vídeos HD locais com Fit, Fill e Original, comparando áudio e timing. |
 | 5. HDR e geração de quadros | HDR com pico e brilho da cena, fallback SDR, FSR 3 FG e DLSS FG com detecção de suporte. Conferir latência, FPS interno/saída, troca de monitor, pausa e VSync. |

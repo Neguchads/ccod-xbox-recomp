@@ -606,6 +606,7 @@ private:
     void UploadGammaRamp();
     void DrawFrame(Target* t, uint32_t bi);
     void BlitFrame(Target& t);
+    bool SnapshotBeforeHud(Target& t, bool filter);
     void RenderUi();
     void LoadReportPreview(const std::filesystem::path& bmp);
     void ReleaseOldTextures();
@@ -740,6 +741,9 @@ private:
     // brilho (soma), contraste - 1 e saturacao - 1 so no quadro final: zero nao muda a imagem
     float present_adjust_[3] = {};
     float present_sharpening_ = 0;
+    cod_hud::SceneBoundary scene_boundary_;
+    ComPtr<ID3D12Resource> scene_before_hud_;
+    D3D12_RESOURCE_STATES scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
     Target* bound_rt_ = nullptr;
     Target* bound_ds_ = nullptr;
     Target* draw_rt_ = nullptr;  // the draw's targets, the bound ones go when a texture's copy is drawn
@@ -2702,6 +2706,39 @@ void D3D12Backend::DeliverReports() {
     }
 }
 
+bool D3D12Backend::SnapshotBeforeHud(Target& t, bool filter) {
+    auto desc = t.res->GetDesc();
+    if (t.range != 1 || desc.SampleDesc.Count != 1 || t.gw != 640 || t.gh != 480) return false;
+    const auto old = scene_before_hud_ ? scene_before_hud_->GetDesc() : D3D12_RESOURCE_DESC{};
+    if (!scene_before_hud_ || old.Width != desc.Width || old.Height != desc.Height || old.Format != desc.Format) {
+        if (scene_before_hud_) Release(std::move(scene_before_hud_));
+        desc.Flags = D3D12_RESOURCE_FLAG_NONE;
+        D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_DEFAULT};
+        scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
+        if (FAILED(dev_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+            scene_before_hud_state_, nullptr, IID_PPV_ARGS(&scene_before_hud_)))) return false;
+    }
+    Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_COPY_DEST);
+    Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    cl_->CopyResource(scene_before_hud_.Get(), t.res.Get());
+    Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    scene_boundary_.snapshot_frame = presents_ + 1;
+    if (cap_) fprintf(cap_, "before_native_hud draw=%u target=%08X rendered=%ux%u\n", cap_i_, t.data, t.w, t.h);
+    if (!filter) return false;
+
+    Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    D3D12_CPU_DESCRIPTOR_HANDLE view = Cpu(rtv_heap_.Get(), t.view, rtv_inc_);
+    cl_->OMSetRenderTargets(1, &view, FALSE, nullptr);
+    D3D12_VIEWPORT vp{0, 0, float(t.w), float(t.h), 0, 1};
+    D3D12_RECT scissor{0, 0, LONG(t.w), LONG(t.h)};
+    cl_->RSSetViewports(1, &vp);
+    cl_->RSSetScissorRects(1, &scissor);
+    const float uv[]{0, 0, 1, 1};
+    Blit(scene_before_hud_.Get(), t.fmt, uv, {.alpha = true, .rtv = t.fmt, .spatial_aa = true});
+    bound_rt_ = bound_ds_ = nullptr;
+    return true;
+}
+
 void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t count, const uint8_t* indices) {
     PerfScope perf_draw{g_perf.draw};
     g_perf.draws++;
@@ -2738,6 +2775,13 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     BuildPipelineKey(s, a, sh.vh, sh.ph, k);
     ID3D12PipelineState* pso = EnsurePipeline(k, sh.vs_code, sh.ps_code);
     if (!pso) { LOG_FIRST(8, "d3d12: draw rejected: pipeline"); return; }
+    const bool filter_scene = dev::presentation_antialias.load() == 3;
+    const bool track_scene = cap_ || filter_scene;
+    const bool native_hud = track_scene && cod_hud::NativeDrawActive();
+    const uint64_t scene_frame = presents_ + 1;
+    if (native_hud && bound_rt_ && !k.zwrite && k.wmask && !dev::NativeMenuActive(kernel::g_base) &&
+        scene_boundary_.BeforeHud(scene_frame, bound_rt_->data) &&
+        SnapshotBeforeHud(*bound_rt_, filter_scene) && !BindTargets(s)) return;
     cl_->SetPipelineState(pso);
 
     // constants
@@ -2793,6 +2837,13 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
         a.elements[2].buffer<a.buffer_count;
     DrawGeometry(a,repair_final_copy);
     EndCountedDraw(query);
+    if (track_scene && !native_hud && bound_rt_ && bound_rt_->gw == 640 &&
+        bound_rt_->gh == 480 && bound_ds_ && k.zen && k.zwrite && k.wmask && triangles) {
+        if (cap_ && scene_boundary_.snapshot_frame == scene_frame &&
+            scene_boundary_.world_target == bound_rt_->data)
+            fprintf(cap_, "depth_draw_after_native_hud target=%08X\n", bound_rt_->data);
+        scene_boundary_.WorldDraw(scene_frame, bound_rt_->data);
+    }
 }
 
 // a guest rect scaled to the target and clamped to it
@@ -2843,6 +2894,7 @@ void D3D12Backend::Clear(const State& s, uint32_t count, const uint8_t* rects, u
     }
     if (cod_graphics::SkipDraw(skip_frame_, s.rt.header, multisample_rules::back_buffer.load())) return;
     Target* rt = (flags & kClearTarget) ? EnsureTarget(s.rt, false) : nullptr;
+    if (rt && scene_boundary_.world_target == rt->data) scene_boundary_.world_target = 0;
     Target* ds = (flags & (kClearZ | kClearStencil)) ? EnsureTarget(s.zs, true) : nullptr;
     uint32_t gw;
     uint32_t gh;
@@ -3059,6 +3111,11 @@ void D3D12Backend::ResizeSwap() {
 
 void D3D12Backend::FinishCapture(const Surface& front) {
     CapStep(Surface{});
+    if (scene_before_hud_ && scene_boundary_.snapshot_frame == presents_ + 1) {
+        const auto desc = scene_before_hud_->GetDesc();
+        CapSave({.res = scene_before_hud_.Get(), .state = &scene_before_hud_state_,
+            .fmt = desc.Format, .w = 640, .h = 480}, "scene_before_hud");
+    }
     if (Target* f = FindTarget(front, false)) {
         fprintf(cap_, "present guest=%08X target=%08X logical=%ux%u rendered=%ux%u\n",
             front.data, f->data, f->gw, f->gh, f->w, f->h);
