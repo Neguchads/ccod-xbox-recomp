@@ -20,3 +20,12 @@ Do not expand this documentation work into runtime changes.
 - [ ] Review GitHub rendering at desktop/mobile sizes and both themes; verify CI for this PR.
 - [ ] Reconcile README edits from PR #29 and stacked PR #32, preserving verified runtime descriptions and link compatibility. Do not merge runtime work simply to publish documentation.
 - [ ] Add authorized real gameplay and F1 captures when available; regenerate cards when the scoped feature audit changes.
+
+## Expanded visual layout
+
+- [x] Add the exact maintainer-provided banner to both language pages; retain the previous vector fallback.
+- [x] Four primary cards, eight feature cards, six clickable evidence cards and four ecosystem cards, each with separate light/dark variants.
+- [x] Keep text equivalents, player/developer navigation, historical audit counts and v1.0 milestone gates.
+- [ ] Verify GitHub rendering on desktop and mobile, CI on exact head, and publication rights for the supplied artwork.
+- [ ] Reconcile README changes from #29 and #32; promote via normal reviewed development/main process.
+- [ ] Evaluate reuse in the remaining recomp repositories after CCOD review; no changes to them in this PR.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
+<title id="title">Diagnostics &amp; QA — SOURCE-LEVEL TESTS</title><desc id="desc">Bug reports and performance logs. C++ and Python regression checks. Full campaign QA pending. View quality policy.</desc>
+<rect x="1" y="1" width="418" height="190" rx="13" fill="#171723" stroke="#493749" stroke-width="1.8"/>
+<path d="M14 16v44" stroke="#d5ab7e" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="22" y="16" width="44" height="44" rx="10" fill="#67e8f9" fill-opacity=".13"/>
+<g transform="translate(31 25) scale(1.08)" fill="none" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 15h8"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="80" y="36" font-size="21" font-weight="700" fill="#f5e9dc">Diagnostics &amp; QA</text>
+<rect x="80" y="44" width="127.8" height="19" rx="5" fill="#292333"/><text x="89" y="57.5" font-size="10.5" font-weight="700" letter-spacing=".35" fill="#67e8f9">SOURCE-LEVEL TESTS</text>
+<circle cx="24" cy="92" r="2.4" fill="#d5ab7e"/><text x="36" y="97" font-size="14" fill="#cbc1cf">Bug reports and performance logs</text>
+<circle cx="24" cy="113" r="2.4" fill="#d5ab7e"/><text x="36" y="118" font-size="14" fill="#cbc1cf">C++ and Python regression checks</text>
+<circle cx="24" cy="134" r="2.4" fill="#d5ab7e"/><text x="36" y="139" font-size="14" fill="#cbc1cf">Full campaign QA pending</text>
+<path d="M22 151h376" stroke="#493749"/><text x="24" y="174" font-size="13" font-weight="700" fill="#67e8f9">View quality policy</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

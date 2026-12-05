@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
+<title id="title">Mods &amp; localization — HISTORICAL EVIDENCE</title><desc id="desc">Local file and texture replacement. HD4K, PT-BR and PS2 prompts. Authorized optional content only. Explore modding.</desc>
+<rect x="1" y="1" width="418" height="190" rx="13" fill="#171723" stroke="#493749" stroke-width="1.8"/>
+<path d="M14 16v44" stroke="#d5ab7e" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="22" y="16" width="44" height="44" rx="10" fill="#a5b4fc" fill-opacity=".13"/>
+<g transform="translate(31 25) scale(1.08)" fill="none" stroke="#a5b4fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l2 3h9v11H3z"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="80" y="36" font-size="21" font-weight="700" fill="#f5e9dc">Mods &amp; localization</text>
+<rect x="80" y="44" width="133.89999999999998" height="19" rx="5" fill="#292333"/><text x="89" y="57.5" font-size="10.5" font-weight="700" letter-spacing=".35" fill="#a5b4fc">HISTORICAL EVIDENCE</text>
+<circle cx="24" cy="92" r="2.4" fill="#d5ab7e"/><text x="36" y="97" font-size="14" fill="#cbc1cf">Local file and texture replacement</text>
+<circle cx="24" cy="113" r="2.4" fill="#d5ab7e"/><text x="36" y="118" font-size="14" fill="#cbc1cf">HD4K, PT-BR and PS2 prompts</text>
+<circle cx="24" cy="134" r="2.4" fill="#d5ab7e"/><text x="36" y="139" font-size="14" fill="#cbc1cf">Authorized optional content only</text>
+<path d="M22 151h376" stroke="#493749"/><text x="24" y="174" font-size="13" font-weight="700" fill="#a5b4fc">Explore modding</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

@@ -1,7 +1,7 @@
 # Castlevania: Curse of Darkness — Recompiled
 
 <p align="center">
-  <img src="docs/assets/readme/hero.svg" alt="Castlevania: Curse of Darkness — Recompiled, original Xbox native Windows project" width="100%">
+  <img src="docs/assets/readme/hero.webp" alt="Castlevania: Curse of Darkness — Recompiled, original Xbox native Windows project" width="100%">
 </p>
 
 <p align="center">
@@ -28,17 +28,37 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 > **Active development:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). The default branch and the integration candidates are not interchangeable. The full campaign has not been validated; stable v1.0.0 is the target, not a published certification. Use a legal Xbox USA copy and back up your saves.
 
 <p align="center">
-  <a href="#how-to-play"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-play-dark.svg"><img src="docs/assets/readme/nav-play.svg" alt="Play on Windows" width="49%"></picture></a>
-  <a href="#development-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-status-dark.svg"><img src="docs/assets/readme/nav-status.svg" alt="Development status" width="49%"></picture></a>
+  <a href="#how-to-play"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-play-dark.svg"><img src="docs/assets/readme/nav-play.svg" alt="Play on Windows — PLAYER GUIDE — Installation and downloads — Original Xbox USA game required — Open installation" width="49%"></picture></a>
+  <a href="#development-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-status-dark.svg"><img src="docs/assets/readme/nav-status.svg" alt="Development status — ROAD TO 1.0 — Evidence, blockers and milestones — Current integration candidates — View progress" width="49%"></picture></a>
 </p>
 <p align="center">
-  <a href="#documentation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-docs-dark.svg"><img src="docs/assets/readme/nav-docs.svg" alt="Guides and modding" width="49%"></picture></a>
-  <a href="#community-contributions-welcome"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-community-dark.svg"><img src="docs/assets/readme/nav-community.svg" alt="Join the community" width="49%"></picture></a>
+  <a href="#documentation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-docs-dark.svg"><img src="docs/assets/readme/nav-docs.svg" alt="Guides &amp; documentation — REFERENCE — Controls, mods and build tools — Player and developer documentation — Explore guides" width="49%"></picture></a>
+  <a href="#community-contributions-welcome"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-community-dark.svg"><img src="docs/assets/readme/nav-community.svg" alt="Community &amp; contributions — OPEN COLLABORATION — Discord, issues and pull requests — Testing, review and research — Get involved" width="49%"></picture></a>
 </p>
 
 <a id="the-problem-it-solves"></a>
 
 ## Features
+
+<p align="center">
+  <a href="README.en.md#technologies-and-why"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-native-dark.svg"><img src="docs/assets/readme/feature-native.svg" alt="Native execution — DOCUMENTED SCOPE — Static x86 AOT recompilation — Xbox services reconstructed on PC — Direct Windows runtime — View architecture" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-graphics-dark.svg"><img src="docs/assets/readme/feature-graphics.svg" alt="Graphics — NATIVE QA PENDING — Direct3D 8 to Direct3D 12 — Resolution scaling and shadows — Moving-surface defect under review — Rendering investigation" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="docs/GUIDE.md#hotkeys"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-controls-dark.svg"><img src="docs/assets/readme/feature-controls.svg" alt="Controls &amp; audio — DOCUMENTED SCOPE — Keyboard, mouse and SDL3 gamepads — F1 / L3 + R3 tools menu — XAudio2 runtime — View controls" width="49%"></picture></a>
+  <a href="docs/HUD-CAMERA.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-camera-dark.svg"><img src="docs/assets/readme/feature-camera.svg" alt="Camera &amp; HUD — NATIVE QA PENDING — Free and orbital camera profiles — HUD controls and native minimap — See documented limitations — View camera guide" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="MODDING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-mods-dark.svg"><img src="docs/assets/readme/feature-mods.svg" alt="Mods &amp; localization — HISTORICAL EVIDENCE — Local file and texture replacement — HD4K, PT-BR and PS2 prompts — Authorized optional content only — Explore modding" width="49%"></picture></a>
+  <a href="docs/FEATURE_ASSURANCE.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-diagnostics-dark.svg"><img src="docs/assets/readme/feature-diagnostics.svg" alt="Diagnostics &amp; QA — SOURCE-LEVEL TESTS — Bug reports and performance logs — C++ and Python regression checks — Full campaign QA pending — View quality policy" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="docs/CI_AUTOMATION.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-distribution-dark.svg"><img src="docs/assets/readme/feature-distribution.svg" alt="Distribution — PACKAGE QA PENDING — Standalone Windows release workflow — RecompLauncher manifest present — Verify actual package hash and size — View release process" width="49%"></picture></a>
+  <a href="README.en.md#build-from-source"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-build-dark.svg"><img src="docs/assets/readme/feature-build.svg" alt="Build &amp; development — DOCUMENTED TOOLCHAIN — C++20, Clang and CMake / Ninja — Pinned XboxXBERecomp SDK — Local generation from legal media — Build from source" width="49%"></picture></a>
+</p>
+
+<details>
+<summary>Full feature reference (text)</summary>
 
 | Area | Highlights |
 | --- | --- |
@@ -51,6 +71,8 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 | Mods & localization | Local file/texture replacement, HD4K, PT-BR and PS2 button prompts; obtain authorized material separately |
 | Diagnostics | Bug report captures, performance logging, crash reports and source-level regression tests |
 | Distribution | Windows standalone release workflow; RecompLauncher manifest present, release metadata still requires verification |
+
+</details>
 
 [Player guide](docs/GUIDE.md) · [Tools and mods](MODDING.md) · [Camera and HUD](docs/HUD-CAMERA.md) · [Native minimap](docs/MINIMAP.md)
 
@@ -84,13 +106,23 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 </picture>
 </a>
 
-<details>
-<summary>View subsystem evidence cards</summary>
+### Subsystem evidence
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/subsystems-dark.svg">
-  <img src="docs/assets/readme/subsystems.svg" alt="Six subsystem evidence cards: localization and HD4K, menu, rendering, gameplay, Linux/Proton and launcher" width="880">
-</picture>
+<p align="center">
+  <a href="docs/FEATURE_STATUS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-localization-dark.svg"><img src="docs/assets/readme/evidence-localization.svg" alt="Localization &amp; HD4K — HISTORICAL GAMEPLAY — 2 entries documented in Windows tests — LOC-001 / TEX-001 — Exact test revision not recorded — View scoped evidence" width="49%"></picture></a>
+  <a href="docs/GUIDE.md#implemented-and-tested-waiting-for-in-game-confirmation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-menu-dark.svg"><img src="docs/assets/readme/evidence-menu.svg" alt="Developer menu — AUTOMATED EVIDENCE — 1 entry: English language toggle — UI-001 — In-game label fit still pending — View documented test" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-rendering-dark.svg"><img src="docs/assets/readme/evidence-rendering.svg" alt="Rendering — OPEN / 2 ITEMS — GPU-001 / MAP-001 — Moving surfaces and Mortvia survey — Independent reproduction pending — Open rendering issue" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/issues/20"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-gameplay-dark.svg"><img src="docs/assets/readme/evidence-gameplay.svg" alt="Gameplay — OPEN / 1 ITEM — GAME-001: fairy contact option — Scoped proposal, not campaign coverage — Full campaign QA remains pending — Open gameplay issue" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="docs/GUIDE.md#pc-requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-linux-dark.svg"><img src="docs/assets/readme/evidence-linux.svg" alt="Linux / Proton — OPEN / 1 ITEM — PLAT-001: reproducible launch — Gameplay and driver evidence pending — No compatibility certification — View platform limits" width="49%"></picture></a>
+  <a href="recomplauncher.json"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/evidence-launcher-dark.svg"><img src="docs/assets/readme/evidence-launcher.svg" alt="RecompLauncher — READY IN AUDIT / 1 ITEM — PLAT-002: manifest present — Release asset digest and size pending — Installer acceptance not certified — View manifest" width="49%"></picture></a>
+</p>
+
+<details>
+<summary>Evidence reference and limitations (text)</summary>
 
 | Area | Evidence and remaining work |
 | --- | --- |
@@ -103,7 +135,7 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 
 </details>
 
-[Feature audit](docs/FEATURE_STATUS.md) · [Quality methodology](docs/FEATURE_ASSURANCE.md) · [CI and release automation](docs/CI_AUTOMATION.md)
+[Feature audit](docs/FEATURE_STATUS.md) · [Mortvia water survey](https://github.com/Neguchads/ccod-xbox-recomp/issues/19) · [Quality methodology](docs/FEATURE_ASSURANCE.md) · [CI and release automation](docs/CI_AUTOMATION.md)
 
 The dashboard reports the eight entries in the scoped audit at baseline `3578409`. It is a documentary snapshot, not a full feature inventory, new test result or release-readiness score.
 
@@ -125,12 +157,16 @@ Native Stage Select ([PR #26](https://github.com/Neguchads/ccod-xbox-recomp/pull
 
 We want to develop independent preservation projects around reusable recompilation, runtime services, graphics, audio, input, modding and reproducible quality assurance.
 
-| Project | Platform |
-| --- | --- |
-| [Curse of Darkness](https://github.com/Neguchads/ccod-xbox-recomp) | Original Xbox |
-| [Dawn of Sorrow](https://github.com/Neguchads/cdos-nintendods-recomp) | Nintendo DS |
-| [Aria of Sorrow](https://github.com/Neguchads/caos-gba-recomp) | Game Boy Advance |
-| [Symphony of the Night](https://github.com/Neguchads/csotn-saturn-recomp) | Sega Saturn |
+<p align="center">
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-ccod-dark.svg"><img src="docs/assets/readme/ecosystem-ccod.svg" alt="Curse of Darkness — ORIGINAL XBOX — Static x86 recompilation — Experimental Windows port — Stable 1.0 target — Explore CCOD" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/cdos-nintendods-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-cdos-dark.svg"><img src="docs/assets/readme/ecosystem-cdos.svg" alt="Dawn of Sorrow — NINTENDO DS — Static ARM9 / ARM7 recompilation — Native PC project — See project-specific release evidence — Explore CDOS" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/Neguchads/caos-gba-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-caos-dark.svg"><img src="docs/assets/readme/ecosystem-caos.svg" alt="Aria of Sorrow — GAME BOY ADVANCE — Static ARM7TDMI recompilation — Native PC development — ROM-backed acceptance pending — Explore CAOS" width="49%"></picture></a>
+  <a href="https://github.com/Neguchads/csotn-saturn-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ecosystem-csotn-dark.svg"><img src="docs/assets/readme/ecosystem-csotn.svg" alt="Symphony of the Night — SEGA SATURN — SH-2 recompilation research — Windows developer preview — Full campaign not certified — Explore CSOTN" width="49%"></picture></a>
+</p>
+
+[Curse of Darkness](https://github.com/Neguchads/ccod-xbox-recomp) · [Dawn of Sorrow](https://github.com/Neguchads/cdos-nintendods-recomp) · [Aria of Sorrow](https://github.com/Neguchads/caos-gba-recomp) · [Symphony of the Night](https://github.com/Neguchads/csotn-saturn-recomp)
 
 Shared engineering: [Chad Standard Recomp](https://github.com/Neguchads/chad-recomp) · [RecompLauncher SDK reference](https://github.com/Neguchads/RecompLauncher-SDK).
 
@@ -171,7 +207,7 @@ Before reporting a problem, check the existing issues, feature audit and your re
 | [Localization](docs/TRANSLATION.md) | [Optional release verification](docs/AUTOVERIFY.md) |
 | [Release history](https://github.com/Neguchads/ccod-xbox-recomp/releases) | [Licensing and provenance](LICENSE_SCOPE.md) |
 
-Gameplay screenshots and videos will be added when publication rights and real captures are available. The banner is original vector artwork, not a gameplay screenshot.
+The banner is maintainer-supplied illustrative artwork, not a gameplay screenshot. The original vector banner is retained in the repository as a fallback. Artwork provenance and publication rights must be reviewed before default-branch promotion. Gameplay screenshots and videos will be added when authorized real captures are available.
 
 <a id="credits-and-status"></a>
 <a id="créditos-e-estado"></a>

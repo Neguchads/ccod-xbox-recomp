@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
+<title id="title">Rendering — OPEN / 2 ITEMS</title><desc id="desc">GPU-001 / MAP-001. Moving surfaces and Mortvia survey. Independent reproduction pending. Open rendering issue.</desc>
+<rect x="1" y="1" width="418" height="190" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
+<path d="M14 16v44" stroke="#94653a" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="22" y="16" width="44" height="44" rx="10" fill="#1d4ed8" fill-opacity=".13"/>
+<g transform="translate(31 25) scale(1.08)" fill="none" stroke="#1d4ed8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="80" y="36" font-size="21" font-weight="700" fill="#251f29">Rendering</text>
+<rect x="80" y="44" width="116" height="19" rx="5" fill="#f1e9e6"/><text x="89" y="57.5" font-size="10.5" font-weight="700" letter-spacing=".35" fill="#1d4ed8">OPEN / 2 ITEMS</text>
+<circle cx="24" cy="92" r="2.4" fill="#94653a"/><text x="36" y="97" font-size="14" fill="#524958">GPU-001 / MAP-001</text>
+<circle cx="24" cy="113" r="2.4" fill="#94653a"/><text x="36" y="118" font-size="14" fill="#524958">Moving surfaces and Mortvia survey</text>
+<circle cx="24" cy="134" r="2.4" fill="#94653a"/><text x="36" y="139" font-size="14" fill="#524958">Independent reproduction pending</text>
+<path d="M22 151h376" stroke="#e1d8d8"/><text x="24" y="174" font-size="13" font-weight="700" fill="#1d4ed8">Open rendering issue</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

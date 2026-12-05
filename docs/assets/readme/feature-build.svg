@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
+<title id="title">Build &amp; development — DOCUMENTED TOOLCHAIN</title><desc id="desc">C++20, Clang and CMake / Ninja. Pinned XboxXBERecomp SDK. Local generation from legal media. Build from source.</desc>
+<rect x="1" y="1" width="418" height="190" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
+<path d="M14 16v44" stroke="#94653a" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="22" y="16" width="44" height="44" rx="10" fill="#075985" fill-opacity=".13"/>
+<g transform="translate(31 25) scale(1.08)" fill="none" stroke="#075985" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="80" y="36" font-size="21" font-weight="700" fill="#251f29">Build &amp; development</text>
+<rect x="80" y="44" width="140" height="19" rx="5" fill="#f1e9e6"/><text x="89" y="57.5" font-size="10.5" font-weight="700" letter-spacing=".35" fill="#075985">DOCUMENTED TOOLCHAIN</text>
+<circle cx="24" cy="92" r="2.4" fill="#94653a"/><text x="36" y="97" font-size="14" fill="#524958">C++20, Clang and CMake / Ninja</text>
+<circle cx="24" cy="113" r="2.4" fill="#94653a"/><text x="36" y="118" font-size="14" fill="#524958">Pinned XboxXBERecomp SDK</text>
+<circle cx="24" cy="134" r="2.4" fill="#94653a"/><text x="36" y="139" font-size="14" fill="#524958">Local generation from legal media</text>
+<path d="M22 151h376" stroke="#e1d8d8"/><text x="24" y="174" font-size="13" font-weight="700" fill="#075985">Build from source</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#075985" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

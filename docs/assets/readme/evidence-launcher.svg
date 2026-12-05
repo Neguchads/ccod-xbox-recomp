@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 192" role="img" aria-labelledby="title desc">
+<title id="title">RecompLauncher — READY IN AUDIT / 1 ITEM</title><desc id="desc">PLAT-002: manifest present. Release asset digest and size pending. Installer acceptance not certified. View manifest.</desc>
+<rect x="1" y="1" width="418" height="190" rx="13" fill="#faf8f6" stroke="#e1d8d8" stroke-width="1.8"/>
+<path d="M14 16v44" stroke="#94653a" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="22" y="16" width="44" height="44" rx="10" fill="#166534" fill-opacity=".13"/>
+<g transform="translate(31 25) scale(1.08)" fill="none" stroke="#166534" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="80" y="36" font-size="21" font-weight="700" fill="#251f29">RecompLauncher</text>
+<rect x="80" y="44" width="158.29999999999998" height="19" rx="5" fill="#f1e9e6"/><text x="89" y="57.5" font-size="10.5" font-weight="700" letter-spacing=".35" fill="#166534">READY IN AUDIT / 1 ITEM</text>
+<circle cx="24" cy="92" r="2.4" fill="#94653a"/><text x="36" y="97" font-size="14" fill="#524958">PLAT-002: manifest present</text>
+<circle cx="24" cy="113" r="2.4" fill="#94653a"/><text x="36" y="118" font-size="14" fill="#524958">Release asset digest and size pending</text>
+<circle cx="24" cy="134" r="2.4" fill="#94653a"/><text x="36" y="139" font-size="14" fill="#524958">Installer acceptance not certified</text>
+<path d="M22 151h376" stroke="#e1d8d8"/><text x="24" y="174" font-size="13" font-weight="700" fill="#166534">View manifest</text><path d="M374 170h20m-7-7 7 7-7 7" fill="none" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

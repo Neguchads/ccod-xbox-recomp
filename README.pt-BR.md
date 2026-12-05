@@ -1,8 +1,10 @@
 # Castlevania: Curse of Darkness Recomp
 
-<p align="center"><img src="docs/assets/readme/hero.svg" alt="Ilustração do projeto Castlevania: Curse of Darkness Recomp" width="100%"></p>
+<p align="center"><img src="docs/assets/readme/hero.webp" alt="Ilustração do projeto Castlevania: Curse of Darkness Recomp" width="100%"></p>
 
-[English homepage](README.md) · [English technical guide](README.en.md) · Português (Brasil)
+[Página principal em inglês](README.md) · [Guia técnico em inglês](README.en.md) · Português (Brasil)
+
+*Banner ilustrativo fornecido pelo mantenedor; não é uma captura do jogo.*
 
 **Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. [Candidata de consolidação](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) · [Plano de lançamento](https://github.com/Neguchads/ccod-xbox-recomp/pull/30).
 
