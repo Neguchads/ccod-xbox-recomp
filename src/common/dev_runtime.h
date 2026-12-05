@@ -17,7 +17,7 @@ inline std::atomic<bool> controller_shortcut{true};
 inline std::atomic<bool> minimap_enabled{true};
 inline std::atomic<bool> minimap_rotating{true};
 inline std::atomic<float> camera_heading{0};
-inline std::atomic<float> minimap_scale{1.0f},minimap_opacity{.8f};
+inline std::atomic<float> minimap_scale{1.0f},minimap_opacity{.8f},minimap_zoom{1.0f};
 // Posicao do minimapa na tela, 0..1 em cada eixo (1,0 = canto superior direito)
 inline std::atomic<float> minimap_x{1.0f},minimap_y{0.0f};
 inline std::atomic<bool> hud_enabled{true},hud_quick_hide{false},hud_always_visible{false};

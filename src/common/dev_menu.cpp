@@ -199,6 +199,7 @@ void MinimapOptions() {
     Toggle("Mostrar minimapa",minimap_enabled);
     Toggle("Girar minimapa conforme a camera",minimap_rotating);
     Slider("Tamanho do minimapa",minimap_scale,.6f,1.6f,"%.2fx");
+    Slider("Zoom do minimapa",minimap_zoom,1.0f,4.0f,"%.2fx");
     Slider("Opacidade do minimapa",minimap_opacity,.2f,1.0f,"%.2f");
     Slider("Posicao horizontal do minimapa",minimap_x,0,1,"%.2f");
     Slider("Posicao vertical do minimapa",minimap_y,0,1,"%.2f");

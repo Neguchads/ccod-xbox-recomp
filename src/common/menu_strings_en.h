@@ -397,6 +397,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Suporte e menu", "Support and menu"},
     {"Tamanho", "Size"},
     {"Tamanho do minimapa", "Minimap size"},
+    {"Zoom do minimapa", "Minimap zoom"},
     {"Tamanho dos inimigos", "Enemy size"},
     {"Tamanho dos itens no chao", "Size of items on the ground"},
     {"Tamanho e so visual: a area de acerto continua a original. Vida vale para quem aparece depois: troque de sala.", "Size is visual only: the hit area stays the original one. HP applies to enemies that spawn later: change rooms."},

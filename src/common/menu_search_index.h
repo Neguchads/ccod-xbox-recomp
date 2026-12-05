@@ -88,6 +88,7 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {10, "Mostrar minimapa"},
     {10, "Girar minimapa conforme a camera"},
     {10, "Tamanho do minimapa"},
+    {10, "Zoom do minimapa"},
     {10, "Opacidade do minimapa"},
     {10, "Posicao horizontal do minimapa"},
     {10, "Posicao vertical do minimapa"},

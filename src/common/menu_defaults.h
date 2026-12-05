@@ -42,7 +42,7 @@ inline SettingDefaults PageDefaults(int page) {
         case 11: return {{{&camera_distance, 1}, {&camera_height, 0}, {&camera_field, 1}, {&camera_fly_speed, 600},
                           {&camera_yaw, 0}, {&camera_pitch, 0}, {&camera_roll, 0}, {&orbit_smoothing, 8}},
                          {}, {{&camera_mode, 0}}};
-        case 10: return {{{&minimap_scale, 1}, {&minimap_opacity, .8f}, {&minimap_x, 1}, {&minimap_y, 0},
+        case 10: return {{{&minimap_scale, 1}, {&minimap_zoom, 1}, {&minimap_opacity, .8f}, {&minimap_x, 1}, {&minimap_y, 0},
                           {&hud_scale, .5f}, {&hud_hide_delay, 1}},
                          {{&minimap_enabled, true}, {&minimap_rotating, true}, {&hud_enabled, true},
                           {&hud_always_visible, false}, {&hud_quick_hide, false}},

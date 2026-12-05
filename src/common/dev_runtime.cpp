@@ -163,6 +163,8 @@ void Load(const void* raw) {
     minimap_enabled.store(table["minimap_enabled"].value_or(true));
     minimap_rotating.store(table["minimap_rotating"].value_or(true));
     ptbr_enabled.store(table["ptbr_enabled"].value_or(false));
+    const float map_zoom=table["minimap_zoom"].value_or(1.0f);
+    minimap_zoom.store(std::isfinite(map_zoom) ? std::clamp(map_zoom,1.0f,4.0f) : 1.0f);
     const float map_scale=table["minimap_scale"].value_or(1.0f);
     const float map_opacity=table["minimap_opacity"].value_or(.8f);
     minimap_scale.store(std::isfinite(map_scale) ? std::clamp(map_scale,.6f,1.6f) : 1.0f);
@@ -316,6 +318,7 @@ void Save(void* raw) {
     table.insert_or_assign("contrast",contrast.load());
     table.insert_or_assign("saturation",saturation.load());
     table.insert_or_assign("mute_unfocused",mute_unfocused.load());
+    table.insert_or_assign("minimap_zoom",minimap_zoom.load());
     table.insert_or_assign("minimap_scale",minimap_scale.load());
     table.insert_or_assign("minimap_opacity",minimap_opacity.load());
     table.insert_or_assign("minimap_x",minimap_x.load());table.insert_or_assign("minimap_y",minimap_y.load());
@@ -426,6 +429,7 @@ void RestoreVanilla() {
     defaults.insert_or_assign("invert_mouse_y",false);defaults.insert_or_assign("controller_menu_shortcut",true);
     defaults.insert_or_assign("invert_stick_x",false);
     defaults.insert_or_assign("minimap_enabled",false);defaults.insert_or_assign("minimap_rotating",false);
+    defaults.insert_or_assign("minimap_zoom",1.0f);
     defaults.insert_or_assign("minimap_scale",1.0f);defaults.insert_or_assign("minimap_opacity",.8f);
     defaults.insert_or_assign("minimap_x",1.0f);defaults.insert_or_assign("minimap_y",0.0f);
     defaults.insert_or_assign("ptbr_enabled",false);defaults.insert_or_assign("hud_enabled",true);
@@ -441,7 +445,7 @@ void RestoreVanilla() {
     ReloadMods();SetSpeed(1.0f);SelectTextLanguage(1);selected_profile=0;
 }
 void ActivateDevProfile() {
-    minimap_enabled=true;minimap_rotating=true;minimap_scale=1.0f;minimap_opacity=.8f;
+    minimap_enabled=true;minimap_rotating=true;minimap_scale=1.0f;minimap_zoom=1.0f;minimap_opacity=.8f;
     hud_enabled=true;hud_always_visible=false;hud_scale=.5f;hud_quick_hide=true;hud_hide_delay=1.0f;
     // ptbr_enabled fica com SelectTextLanguage(2): ligar antes escondia a troca e as texturas PT-BR nao recarregavam.
     camera_mode=0;shader=0;
@@ -900,6 +904,7 @@ void RunIntegrationChecks() {
     altered.insert_or_assign("invert_mouse_y",true);altered.insert_or_assign("invert_stick_x",true);
     altered.insert_or_assign("bind_10",int('I'));
     altered.insert_or_assign("minimap_enabled",false);
+    altered.insert_or_assign("minimap_zoom",2.5f);
     altered.insert_or_assign("minimap_scale",1.25f);
     altered.insert_or_assign("minimap_opacity",.6f);altered.insert_or_assign("minimap_x",.25f);altered.insert_or_assign("minimap_y",.75f);
     altered.insert_or_assign("minimap_rotating",false);
@@ -929,7 +934,7 @@ void RunIntegrationChecks() {
     Load(&altered);
     bool settings_ok=volume.load()==.25f && shader.load()==1 && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
         !invert_mouse_x.load() && invert_mouse_y.load() && invert_stick_x.load() && Bindings()[10].key=='I' &&
-        !minimap_enabled.load() && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
+        !minimap_enabled.load() && minimap_zoom.load()==2.5f && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
         minimap_x.load()==.25f && minimap_y.load()==.75f &&
         !hud_enabled.load() && hud_always_visible.load() && hud_scale.load()==.75f && hud_quick_hide.load() && hud_hide_delay.load()==.5f &&
         camera_mode.load()==3 && camera_distance.load()==1.2f && camera_height.load()==60 && camera_field.load()==1.1f && camera_fly_speed.load()==800 &&
@@ -951,7 +956,7 @@ void RunIntegrationChecks() {
         roundtrip["character_shadow"].value_or(false);
     settings_ok=settings_ok && roundtrip["menu_x"].value_or(0.0f)==123 && roundtrip["menu_opacity"].value_or(0.0f)==.65f;
     settings_ok=settings_ok && !roundtrip["minimap_enabled"].value_or(true) &&
-        roundtrip["minimap_scale"].value_or(0.0f)==1.25f && roundtrip["minimap_opacity"].value_or(0.0f)==.6f &&
+        roundtrip["minimap_zoom"].value_or(0.0f)==2.5f && roundtrip["minimap_scale"].value_or(0.0f)==1.25f && roundtrip["minimap_opacity"].value_or(0.0f)==.6f &&
         roundtrip["minimap_x"].value_or(0.0f)==.25f && roundtrip["minimap_y"].value_or(0.0f)==.75f;
     settings_ok=settings_ok && !roundtrip["hud_enabled"].value_or(true) && roundtrip["hud_always_visible"].value_or(false) &&
         roundtrip["hud_scale"].value_or(0.0f)==.75f && roundtrip["hud_quick_hide"].value_or(false) &&

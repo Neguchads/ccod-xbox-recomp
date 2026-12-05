@@ -12,6 +12,7 @@
 #include <cstring>
 #include <cstdlib>
 #include "common/pc_prompt_rules.h"
+#include "common/pc_save_text.h"
 #include "common/pc_prompt_memory.h"
 
 X86_EXTERN_FUNC(__imp__sub_003681B0);
@@ -57,7 +58,7 @@ uint32_t Store(uint32_t id,const char* text) {
 }
 // Content-keyed storage keeps previously returned guest pointers valid while
 // binding changes produce fresh text. It shares the bounded translation arena.
-uint32_t StorePrompt(const std::string& text) {
+uint32_t StoreRuntimeText(const std::string& text) {
     static std::map<std::string,uint32_t> prompts;
     std::lock_guard guard(strings_lock);
     if(auto it=prompts.find(text);it!=prompts.end())return it->second;
@@ -76,7 +77,7 @@ void ApplyPcPrompt(uint32_t id,X86Context& ctx,uint8_t* base) {
     if(!original)return;
     const auto labels=pc_prompts::BindingLabels(dev::Bindings());
     if(auto text=pc_prompts::Format(id,*original,labels))
-        if(auto address=StorePrompt(*text))ctx.eax=address;
+        if(auto address=StoreRuntimeText(*text))ctx.eax=address;
 }
 thread_local uint32_t caption_input=0;
 int candidate=1;
@@ -118,8 +119,24 @@ bool VerifyLanguageHooks() {
         Write(base,0x210000+16+id*4,0x220000);
         call.esp=GuestTestMemory::stack;Write(base,call.esp,0x12345);Write(base,call.esp+4,id);
         sub_003681B0(call,base);
-        ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(translation.size()+1))&&
-            std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),translation.c_str())==0;
+        const char* replacement=PcSaveText(id,true);
+        const char* expected=replacement ? replacement : translation.c_str();
+        ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(std::strlen(expected)+1))&&
+            std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),expected)==0;
+    }
+    for(bool translated:{false,true}) {
+        ptbr_enabled=translated;
+        Write(base,0xB235E0,1);
+        for(uint32_t id=1542;id<=1640;++id) {
+            const char* expected=PcSaveText(id,translated);
+            if(!expected)continue;
+            Write(base,0x210000+16+id*4,0x220000);
+            call.esp=GuestTestMemory::stack;
+            Write(base,call.esp,0x12345);Write(base,call.esp+4,id);
+            sub_003681B0(call,base);
+            ok=ok&&ReadableGuestRange(kernel::g_base,call.eax,uint32_t(std::strlen(expected)+1))&&
+                std::strcmp(reinterpret_cast<char*>(kernel::g_base+call.eax),expected)==0;
+        }
     }
     ptbr_enabled=saved;
     LOGR("dev selftest: PTBR text hook=%d translations=%u preserves-original=%d",ok,unsigned(Translations().size()),english==0x220000);
@@ -133,6 +150,10 @@ X86_FUNC(sub_003681B0) {
     __imp__sub_003681B0(ctx,base);
     if(caller==0x30B750 && candidate==2) {
         if(auto address=Store(0xFFFFFFFE,"Português (Brasil)"))ctx.eax=address;
+    } else if(const bool translated=dev::ptbr_enabled.load(); ctx.eax &&
+              dev::PcSaveText(id,translated) &&
+              (translated || (dev::ReadableGuestRange(base,0xB235E0,4) && Read<uint32_t>(base,0xB235E0)==1))) {
+        if(auto address=StoreRuntimeText(dev::PcSaveText(id,translated)))ctx.eax=address;
     } else if(dev::ptbr_enabled) {
         const auto& catalog=Translations();
         if(auto it=catalog.find(id);it!=catalog.end())if(auto address=Store(id,it->second.c_str()))ctx.eax=address;
