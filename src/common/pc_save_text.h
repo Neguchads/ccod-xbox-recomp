@@ -8,7 +8,7 @@ inline constexpr const char* PcSaveText(uint32_t id, bool portuguese) {
     switch (id) {
     case 1542: return portuguese ? "Escolha um espaço para salvar o jogo concluído." : "Choose a slot to save game clear data.";
     case 1547: return portuguese ? "Escolha um espaço para salvar o modo Crazy." : "Choose a slot to save Crazy mode data.";
-    case 1553: return portuguese ? "Escolha um jogo salvo para carregar." : "Choose a save to load.";
+    case 1553: return portuguese ? "Escolha um save do PC." : "Choose a PC save.";
     case 1555: return portuguese ? "Espaço 1" : "Save slot 1";
     case 1557: return portuguese ? "Espaço 2" : "Save slot 2";
     case 1559: case 1627: return portuguese ? "Libere [size] KB no computador para salvar." : "Free up [size] KB on your PC to save.";
@@ -21,9 +21,9 @@ inline constexpr const char* PcSaveText(uint32_t id, bool portuguese) {
     case 1573: return portuguese ? "Verificando jogos salvos..." : "Checking save files...";
     case 1574: return portuguese ? "Criar um jogo salvo no espaço [port]?" : "Create a new save in slot [port]?";
     case 1576: return portuguese ? "O local dos jogos salvos precisa ser preparado. Preparar agora?" : "Save storage is uninitialized. Set it up?";
-    case 1577: return portuguese ? "Carregar este jogo salvo?" : "Load this save?";
+    case 1577: return portuguese ? "Carregar do PC?" : "Load from PC?";
     case 1578: return portuguese ? "Sobrescrever este jogo salvo?" : "Overwrite this save?";
-    case 1579: return portuguese ? "Salvar o jogo?" : "Save the game?";
+    case 1579: return portuguese ? "Salvar no PC?" : "Save to PC?";
     case 1580: return portuguese ? "O local dos jogos salvos mudou. Criar um jogo salvo mesmo assim?" : "Save storage changed. Create a new save anyway?";
     case 1581: return portuguese ? "O local dos jogos salvos mudou. Salvar mesmo assim?" : "Save storage changed. Save anyway?";
     case 1582: return portuguese ? "Verificação cancelada. Iniciar o jogo?" : "Check canceled. Start the game?";
@@ -57,7 +57,7 @@ inline constexpr const char* PcSaveText(uint32_t id, bool portuguese) {
     case 1626: return portuguese ? "O arquivo do espaço [port] está corrompido." : "Save in slot [port] is corrupted.";
     case 1629: return portuguese ? "O local dos jogos salvos precisa ser preparado." : "Save storage needs setup.";
     case 1630: case 1640: return portuguese ? "O espaço [port] precisa ser preparado." : "Slot [port] needs setup.";
-    case 1631: return portuguese ? "O espaço [port] está vazio." : "Slot [port] is empty.";
+    case 1631: return portuguese ? "Nenhum save no espaço [port]." : "No save in slot [port].";
     case 1632: return portuguese ? "Espaço insuficiente para gravar no espaço [port]." : "Not enough space for slot [port].";
     case 1635: return portuguese ? "Salvando no computador..." : "Saving to your PC...";
     default: return nullptr;

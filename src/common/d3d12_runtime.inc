@@ -139,6 +139,16 @@ float4 psmain(O i) : SV_Target {
     for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++) c += img.SampleGrad(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), px, px);
     c /= n * n;
+    if (post.x == 3) {
+        uint width, height;
+        img.GetDimensions(width, height);
+        float2 texel = 1.0 / float2(width, height);
+        float3 neighbors = img.SampleLevel(ls, i.uv + float2(texel.x, 0), 0).rgb
+                         + img.SampleLevel(ls, i.uv - float2(texel.x, 0), 0).rgb
+                         + img.SampleLevel(ls, i.uv + float2(0, texel.y), 0).rgb
+                         + img.SampleLevel(ls, i.uv - float2(0, texel.y), 0).rgb;
+        c.rgb = saturate(c.rgb + clamp((c.rgb - neighbors * 0.25) * 0.6, -0.08, 0.08));
+    }
     c.rgb *= opts.w;
     if (any(post.yzw != 0)) {  // so o quadro final usa: as outras copias passam intactas
         c.rgb = max((c.rgb - 0.5) * (1 + post.z) + 0.5 + post.y, 0);
@@ -1762,6 +1772,37 @@ void D3D12Backend::UploadTextureLevel(Tex& tx, uint32_t f, uint32_t l, const std
     cl_->CopyTextureRegion(&dl, 0, 0, 0, &sl, nullptr);
 }
 
+// mcdataue/mcdatauj texture 14480 in the Xbox USA data. The two labels
+// share an atlas with unrelated graphics, so replace just their pixels.
+static void RelabelSaveAtlas(const TextureDesc& d, const uint8_t* indices, const uint32_t* palette,
+                             std::vector<uint8_t>& pixels, uint32_t pitch) {
+    if (!palette || d.format != 0x0B || d.width != 256 || d.height != 256 ||
+        d.cube || d.depth != 1 || pitch != 1024 || pixels.size() != 256 * 1024)
+        return;
+    uint64_t hash = Hash(indices, 256 * 256);
+    hash = Hash(&d.format, sizeof(d.format), hash);
+    hash = Hash(&d.width, sizeof(d.width), hash);
+    hash = Hash(&d.height, sizeof(d.height), hash);
+    if ((hash ^ Hash(palette, 256 * sizeof(uint32_t))) != 0x7C6D4CB18706EF33ull)
+        return;
+    constexpr uint16_t pc[]{0b1111000111, 0b1000101000, 0b1000101000, 0b1111001000,
+                            0b1000001000, 0b1000001000, 0b1000000111};
+    for (int top : {173, 205}) {
+        for (int y = 0; y < 16; ++y) {
+            uint8_t* row = pixels.data() + (top + y) * pitch;
+            for (int x = 15; x <= 124; ++x)
+                std::memcpy(row + x * 4, row + 8 * 4, 4);
+        }
+        for (int y = 0; y < 14; ++y) {
+            uint8_t* row = pixels.data() + (top + y) * pitch;
+            for (int x = 0; x < 20; ++x) {
+                if (pc[y / 2] & (1u << (9 - x / 2)))
+                    std::memset(row + (19 + x) * 4, 255, 4);
+            }
+        }
+    }
+}
+
 void D3D12Backend::UploadTexture(Tex& tx, const TextureDesc& d, const FormatInfo& fi, const uint8_t* p,
                                  const uint32_t* colours, bool same) {
     D3D12_RESOURCE_STATES st = same ? D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE : D3D12_RESOURCE_STATE_COPY_DEST;
@@ -1772,6 +1813,7 @@ void D3D12Backend::UploadTexture(Tex& tx, const TextureDesc& d, const FormatInfo
         for (uint32_t l = 0; l < tx.levels; l++) {
             uint32_t pitch;
             DecodeLevel(d, l, f, p, colours, px, pitch);
+            if (l == 0) RelabelSaveAtlas(d, p, colours, px, pitch);
             if (ext_) ext_->Decoded(d, fi, f, l, px, pitch, tx.flags);
             UploadTextureLevel(tx, f, l, px, pitch);
         }

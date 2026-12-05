@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Save/load e apresentação (04/12). Os textos de armazenamento usam termos de PC. O atlas nativo conhecido troca os dois cabeçalhos por PC na GPU. Em F1 > Vídeo e áudio > Gráficos > Shader de apresentação, Nitidez filtra o quadro do jogo antes do F1. Para QA, conferir os cabeçalhos de save e load, espaço vazio, salvamento bem-sucedido e comparar Original/Nitidez na mesma cena.
+
 - Paridade de menu (04/12). O [inventário](../MENU-PARITY.md) cruza as duas referências. A primeira fatia adiciona mouse central e laterais, limpeza de atalhos, zona morta, inversão vertical e pausa sem foco. Conferir em jogo a persistência dos mapeamentos e o retorno do foco.
 
 - Alcance e neblina (04/12). F1 > Vídeo e áudio > Gráficos tem presets independentes 1×/1,5×/2×/4× e opção de neblina desligada, com 1× padrão. A implementação local usa as rotinas nativas verificadas do Xbox USA. Testar área aberta, sala interna, cutscene e reset. A compensação de céu/backdrop do jmafort continua pendente de comparação visual.

@@ -150,9 +150,7 @@ X86_FUNC(sub_003681B0) {
     __imp__sub_003681B0(ctx,base);
     if(caller==0x30B750 && candidate==2) {
         if(auto address=Store(0xFFFFFFFE,"Português (Brasil)"))ctx.eax=address;
-    } else if(const bool translated=dev::ptbr_enabled.load(); ctx.eax &&
-              dev::PcSaveText(id,translated) &&
-              (translated || (dev::ReadableGuestRange(base,0xB235E0,4) && Read<uint32_t>(base,0xB235E0)==1))) {
+    } else if(const bool translated=dev::ptbr_enabled.load(); ctx.eax && dev::PcSaveText(id,translated)) {
         if(auto address=StoreRuntimeText(dev::PcSaveText(id,translated)))ctx.eax=address;
     } else if(dev::ptbr_enabled) {
         const auto& catalog=Translations();

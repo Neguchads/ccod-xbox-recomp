@@ -239,7 +239,7 @@ void Load(const void* raw) {
     fog_distance_percent.store(cod_view::DistancePreset(table["fog_distance_percent"].value_or(100), cod_view::kFogDistances));
     fps_corner.store(std::clamp(table["fps_corner"].value_or(1),0,3));
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
-    shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
+    shader.store(std::clamp(table["post_shader"].value_or(0), 0, 3));
     godmode.store(table["godmode"].value_or(false));
     fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
     // Quick Save automato
@@ -897,7 +897,7 @@ void RunIntegrationChecks() {
     toml::table saved;Save(&saved);
     toml::table altered=saved;
     altered.insert_or_assign("master_volume",.25f);
-    altered.insert_or_assign("post_shader",1);
+    altered.insert_or_assign("post_shader",3);
     altered.insert_or_assign("menu_x",123.0f);
     altered.insert_or_assign("menu_opacity",.65f);
     altered.insert_or_assign("invert_mouse_x",false);
@@ -932,7 +932,7 @@ void RunIntegrationChecks() {
     altered.insert_or_assign("camera_fly_speed",800.0f);
     altered.insert_or_assign("menu_language","en");
     Load(&altered);
-    bool settings_ok=volume.load()==.25f && shader.load()==1 && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
+    bool settings_ok=volume.load()==.25f && shader.load()==3 && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
         !invert_mouse_x.load() && invert_mouse_y.load() && invert_stick_x.load() && Bindings()[10].key=='I' &&
         !minimap_enabled.load() && minimap_zoom.load()==2.5f && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
         minimap_x.load()==.25f && minimap_y.load()==.75f &&

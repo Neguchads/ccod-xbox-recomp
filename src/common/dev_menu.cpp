@@ -620,8 +620,8 @@ void Graphics() {
     if (ImGui::SliderInt(Tr("Limite de FPS"), &cap, 30, 240)) settings.fps_cap=uint32_t(cap);
     ImGui::Checkbox(Tr("Sincronizacao vertical"), &settings.vsync);
     int selected=shader.load();
-    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)")};
-    if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, 3)) shader.store(selected);
+    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez")};
+    if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, IM_ARRAYSIZE(shaders))) shader.store(selected);
     Slider("Brilho",brightness,-.3f,.3f,"%+.2f");
     Slider("Contraste",contrast,.5f,1.5f,"%.2fx");
     Slider("Saturacao",saturation,0,2,"%.2fx");
