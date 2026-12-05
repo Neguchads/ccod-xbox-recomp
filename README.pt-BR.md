@@ -14,7 +14,7 @@ Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows,
 
 ## Estado do projeto
 
-**Painel da candidata:** implementação 41/46 (89,1%), evidência automatizada 23/46 (50%) e observação nativa registrada 8/36 (22,2%). Sete gates finais de release continuam pendentes. Indicadores da candidata #32 `665b631`, com evidências históricas; não representam conclusão da campanha. [Inventário e metodologia em inglês](docs/readme-showcase/PROGRESS.md).
+**Painel de evidências da candidata:** 41/46 critérios com implementação (89,1%), 23/46 com evidência automatizada (50%) e 8/36 com observação nativa registrada (22,2%). Os sete critérios finais de release permanecem sem aprovação integral. Os dados são da candidata #32 (`665b631`), incluem evidências históricas e não representam a conclusão da campanha. [Metodologia e inventário em inglês](docs/readme-showcase/PROGRESS.md).
 
 [Jogar no Windows](#baixar-e-jogar-sem-compilar) · [Compilar](#como-compilar) · [Abrir uma issue](https://github.com/Neguchads/ccod-xbox-recomp/issues/new/choose)
 
@@ -45,10 +45,6 @@ O jogo só roda em Xbox original ou em emulador. Emulação de Xbox é pesada e 
 | SDL3 | Controles de Xbox, PlayStation e genéricos com um código só. |
 | Python (Pillow, NumPy) | Ferramentas offline: conversão de texturas e áudio do PS2, pareamento do pacote 4K com as texturas do Xbox. |
 | texconv (DirectXTex) | Comprime as texturas HD em BC7 com mipmaps, que a placa de vídeo lê direto. |
-
-## Estado experimental da integração
-
-O pipeline gráfico (TAA, FSR, HDR, DXR e DLSS) inclui código incompleto ou provisório; nenhuma capacidade em execução está certificada. A candidata de integração restaura o menu F1 completo anterior, restringe a seleção de fases aos teleportes nativos e desativa a ativação automática e por atalhos do Quick Save, pois o protótipo grava preferências, não a campanha. Consulte o [handoff de integração](docs/consolidation/HANDOFF.md).
 
 ## Destaques técnicos
 
@@ -113,7 +109,7 @@ Mantenha três pastas separadas, para as ferramentas de build nunca irem parar n
 
 ## Demonstração
 
-Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), modos de câmera original, personalizada e livre (modo orbital removido da candidata atual), idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
+Capturas e vídeo ainda vão entrar aqui. No jogo: menu dev (F1), câmera livre e orbital, idioma English/Português na pausa, pacote HD4K e PS2-Botoes na aba Mods.
 
 ## Não inclui
 

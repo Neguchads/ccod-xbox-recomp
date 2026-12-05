@@ -100,7 +100,3 @@ Reviewed runtime snapshot: [PR #32 commit 665b631](https://github.com/Neguchads/
 ## Maintenance
 
 Update [PROGRESS.json](PROGRESS.json) only from reviewed evidence, preserving exact revision and source. Run `node tools/render_readme_progress.mjs` then `node tools/render_readme_progress.mjs --check`; review both themes and accessible README text, update this ledger summary and HANDOFF/ROADMAP. The generator has no network or Git side effects. It updates static SVG assets, not audit data automatically. No new schedule or CI dependency introduced. Keep release gate approval independent of percentages.
-
-## Integrated CI verification
-
-The existing regression workflow now runs `node tools/render_readme_progress.mjs --check` before source-only compilation. The generator rejects duplicate criteria, invalid flags, unknown card groups and invalid card identifiers before output. This verifies asset consistency, not factual truth of the ledger; evidence changes still require review. No new dependency or automated scoring is introduced.
