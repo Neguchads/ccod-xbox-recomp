@@ -86,8 +86,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Suavizacao da cena (experimental)", "Scene smoothing (experimental)"},
     {"Suavizacao espacial", "Spatial smoothing"},
     {"Supersampling", "Supersampling"},
-    {"Upscaling espacial (FSR 1)", "Spatial upscaling (FSR 1)"},
-    {"Upscaling espacial: renderiza em resolucao menor e faz upscale bicubico. Funciona em qualquer GPU (inclui RTX 3060). Qualidade inferior a FSR 2/DLSS mas nao requer SDK externo.", "Spatial upscaling: renders at lower resolution and bicubic upscales. Works on any GPU (including RTX 3060). Lower quality than FSR 2/DLSS but requires no external SDK."},
+
     {"Nitidez", "Sharpening"},
     {"Intensidade da nitidez", "Sharpening strength"},
     {"CRT leve (linhas de varredura)", "Light CRT (scanlines)"},
@@ -218,6 +217,7 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Inverter camera horizontal (analogico direito)", "Invert horizontal camera (right stick)"},
     {"Inverter mouse horizontal", "Invert mouse horizontal"},
     {"Inverter mouse vertical", "Invert mouse vertical"},
+    {"Inverter roda do mouse (zoom)", "Invert mouse wheel (zoom)"},
     {"Itens aleatorios nos drops", "Random items in drops"},
     {"Itens pela metade", "Half-size items"},
     {"Janela", "Window"},

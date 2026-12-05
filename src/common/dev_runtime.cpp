@@ -156,6 +156,7 @@ void Load(const void* raw) {
     mouse_camera.store(table["mouse_camera"].value_or(true));
     invert_mouse_x.store(table["invert_mouse_x"].value_or(true));
     invert_mouse_y.store(table["invert_mouse_y"].value_or(false));
+    invert_mouse_wheel.store(table["invert_mouse_wheel"].value_or(false));
     invert_stick_x.store(table["invert_stick_x"].value_or(false));
     invert_stick_y.store(table["invert_stick_y"].value_or(false));
     stick_deadzone_percent.store(std::clamp(table["stick_deadzone_percent"].value_or(0), 0, 30));
@@ -233,7 +234,7 @@ void Load(const void* raw) {
     brightness.store(setting("brightness",0,-.3f,.3f));
     contrast.store(setting("contrast",1,.5f,1.5f));
     saturation.store(setting("saturation",1,0,2));
-    presentation_antialias.store(std::clamp(table["presentation_antialias"].value_or(0),0,4));
+    presentation_antialias.store(std::clamp(table["presentation_antialias"].value_or(0),0,3));
     presentation_aspect.store(std::clamp(table["presentation_aspect"].value_or(0),0,3));
     sharpening.store(setting("presentation_sharpening",kDefaultSharpening,0,100));
     show_fps.store(table["show_fps"].value_or(false));
@@ -285,6 +286,7 @@ void Save(void* raw) {
     table.insert_or_assign("mouse_camera", mouse_camera.load());
     table.insert_or_assign("invert_mouse_x",invert_mouse_x.load());
     table.insert_or_assign("invert_mouse_y",invert_mouse_y.load());
+    table.insert_or_assign("invert_mouse_wheel",invert_mouse_wheel.load());
     table.insert_or_assign("invert_stick_x",invert_stick_x.load());
     table.insert_or_assign("invert_stick_y",invert_stick_y.load());
     table.insert_or_assign("stick_deadzone_percent",stick_deadzone_percent.load());
@@ -436,7 +438,8 @@ void RestoreVanilla() {
     defaults.insert_or_assign("master_volume",.8f);defaults.insert_or_assign("audio_balance",0.0f);
     defaults.insert_or_assign("muted",false);defaults.insert_or_assign("keyboard_enabled",true);
     defaults.insert_or_assign("mouse_camera",true);defaults.insert_or_assign("invert_mouse_x",true);
-    defaults.insert_or_assign("invert_mouse_y",false);defaults.insert_or_assign("controller_menu_shortcut",true);
+    defaults.insert_or_assign("invert_mouse_y",false);defaults.insert_or_assign("invert_mouse_wheel",false);
+    defaults.insert_or_assign("controller_menu_shortcut",true);
     defaults.insert_or_assign("invert_stick_x",false);
     defaults.insert_or_assign("minimap_enabled",false);defaults.insert_or_assign("minimap_rotating",false);
     defaults.insert_or_assign("minimap_zoom",1.0f);
@@ -785,7 +788,7 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
     if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); ShowCursor(TRUE); }
     if (msg == WM_MOUSEWHEEL && !UiCapturing() && keyboard && GameFocused()) {
         const short delta = GET_WHEEL_DELTA_WPARAM(wp);
-        const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1);
+        const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1) * (dev::invert_mouse_wheel.load() ? -1 : 1);
         float dist = camera_distance.load();
         camera_distance.store(std::clamp(dist + step, 0.5f, 5.0f));
         if (result) *result = 0;

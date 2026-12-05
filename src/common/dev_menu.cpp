@@ -418,6 +418,8 @@ void CameraPage() {
         ImGui::Separator();
         ImGui::TextWrapped("%s",Tr("Roda do mouse: zoom da camera (aproxima/afasta). Funciona em todos os modos."));
     }
+    ImGui::Separator();
+    Toggle("Inverter roda do mouse (zoom)", invert_mouse_wheel);
     if(camera) ImGui::TextWrapped("%s",Tr("Experimental: perfis de enquadramento, sem copiar o sistema dos outros jogos. Pode afetar cenas com camera ativa e atravessar paredes. Original restaura o comportamento nativo."));
 }
 void Diagnostics(double fps) {
@@ -627,10 +629,9 @@ void Graphics() {
     if (ImGui::SliderInt(Tr("Limite de FPS"), &cap, 30, 240)) settings.fps_cap=uint32_t(cap);
     ImGui::Checkbox(Tr("Sincronizacao vertical"), &settings.vsync);
     int antialias=presentation_antialias.load();
-    const char* antialias_modes[]{Tr("Desligado"), Tr("Suavizacao espacial"), Tr("Supersampling"), Tr("Upscaling espacial (FSR 1)"), Tr("Suavizacao da cena (experimental)")};
+    const char* antialias_modes[]{Tr("Desligado"), Tr("Suavizacao espacial"), Tr("Supersampling"), Tr("Suavizacao da cena (experimental)")};
     if (ImGui::Combo(Tr("Antisserrilhado da apresentacao"), &antialias, antialias_modes, IM_ARRAYSIZE(antialias_modes)))
         presentation_antialias.store(antialias);
-    if (antialias == 3) ImGui::TextWrapped("%s",Tr("Upscaling espacial: renderiza em resolucao menor e faz upscale bicubico. Funciona em qualquer GPU (inclui RTX 3060). Qualidade inferior a FSR 2/DLSS mas nao requer SDK externo."));
     int selected=shader.load();
     const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez")};
     if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, IM_ARRAYSIZE(shaders))) shader.store(selected);
@@ -747,7 +748,8 @@ void Controls() {
     Toggle("Mouse controla o analogico da camera", mouse_camera);
     Toggle("Inverter mouse horizontal",invert_mouse_x);
     Toggle("Inverter mouse vertical",invert_mouse_y);
-    Slider("Sensibilidade da camera", sensitivity, .001f, .05f, "%.3f");
+    Toggle("Inverter roda do mouse (zoom)", invert_mouse_wheel);
+    Slider("Sensibilidade da camera", sensitivity, .001f, .2f, "%.3f");
     Slider("Velocidade do zoom (roda do mouse)", camera_zoom_speed, .01f, .5f, "%.2f");
     ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, roda do mouse aproxima/afasta a camera (modos orbital e livre), setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
     ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla ou botao do mouse (esquerdo, direito, central, laterais). F1, F8, F9 e Esc ficam reservadas."));
