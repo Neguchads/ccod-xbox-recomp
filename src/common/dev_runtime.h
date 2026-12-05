@@ -104,6 +104,7 @@ inline std::atomic<bool> lament_save{false};
 // Apresentacao: brilho (soma), contraste e saturacao (1 = original)
 inline std::atomic<float> brightness{0.0f},contrast{1.0f},saturation{1.0f};
 inline constexpr float kDefaultSharpening = 30.0f;
+inline std::atomic<int> presentation_antialias{0};
 inline std::atomic<float> sharpening{kDefaultSharpening};
 inline std::atomic<bool> mute_unfocused{false};
 // Menu dev aberto pausa jogo, relogio, vblank e audio (fora da escolha de personagem, que precisa do jogo).

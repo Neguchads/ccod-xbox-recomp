@@ -619,6 +619,10 @@ void Graphics() {
     int cap=int(settings.fps_cap);
     if (ImGui::SliderInt(Tr("Limite de FPS"), &cap, 30, 240)) settings.fps_cap=uint32_t(cap);
     ImGui::Checkbox(Tr("Sincronizacao vertical"), &settings.vsync);
+    int antialias=presentation_antialias.load();
+    const char* antialias_modes[]{Tr("Desligado"), Tr("Suavizacao espacial"), Tr("Supersampling")};
+    if (ImGui::Combo(Tr("Antisserrilhado da apresentacao"), &antialias, antialias_modes, IM_ARRAYSIZE(antialias_modes)))
+        presentation_antialias.store(antialias);
     int selected=shader.load();
     const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez")};
     if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, IM_ARRAYSIZE(shaders))) shader.store(selected);

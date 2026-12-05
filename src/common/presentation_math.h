@@ -3,6 +3,11 @@
 #include <cmath>
 #include <cstdint>
 namespace cod_view {
+inline uint32_t ResolveTaps(float source_w, float source_h, float output_w, float output_h) {
+    if (output_w <= 0 || output_h <= 0) return 1;
+    const float ratio = std::max(source_w / output_w, source_h / output_h);
+    return uint32_t(std::ceil(std::clamp(ratio - .01f, 1.0f, 4.0f)));
+}
 inline float HudCoordinate(float value,float scale,bool horizontal) {
     const float anchor=horizontal ? -256.0f : (value>0 ? 224.0f : -224.0f);
     return anchor+(value-anchor)*scale;

@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Antisserrilhado de apresentação (04/12). O F1 oferece Desligado, Suavização espacial e Supersampling. A suavização usa o quadro nativo composto. Supersampling resolve a imagem com múltiplas amostras quando a resolução interna supera a saída. O F1 e o minimapa são desenhados depois do filtro. As duas capturas locais de QA mostram que o marcador de back buffer não identifica o destino dos draws desse caminho. F3 agora registra o destino efetivamente apresentado para cruzar com o log dos draws.
+
 - Campo de visão nativo e captura (04/12). F1 > Vídeo e áudio > Gráficos oferece FOV de jogo 100–200% no executável Xbox USA identificado. A opção usa o setter de projeção e fica restrita à câmera de jogo, com guarda para cenas e menu nativo. Comparar 100% e 150% na mesma sala, depois abrir mapa e menu e testar uma cutscene. F3 registra sinais por draw para localizar a composição nativa do HUD, incluindo destino, modo dos vértices e leitura de render target. Comparar capturas de área aberta, HUD, menu e efeitos antes de inserir uma passagem temporal.
 
 - Base de QA em 04/12. `b0233d4` no [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) reuniu o zoom do minimapa, diálogos e cabeçalhos PC e o filtro de nitidez de apresentação. A primeira fatia seguinte torna a intensidade persistente no F1. A sequência completa e os critérios estão no [roadmap](ROADMAP.md). A próxima dependência para TAA/FSR/DLSS é separar a cena do HUD nativo na entrada D3D12.

@@ -33,6 +33,7 @@
 #include "capture_path.h"
 #include "hud_render_rules.h"
 #include "final_copy_rules.h"
+#include "presentation_math.h"
 #include "shadow_volume_rules.h"
 #include "shader_disk_cache.h"
 #include "multisample_rules.h"
@@ -119,7 +120,7 @@ struct PerfScope {
 };
 
 const char* kBlitHlsl = R"(
-cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; float sharpen; };
+cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; float sharpen; float spatialAA; };
 Texture2D img : register(t0);
 Texture2D lut : register(t1);
 SamplerState ls : register(s0);
@@ -132,6 +133,23 @@ O vs(uint id : SV_VertexID) {
     o.uv = uvrect.xy + t * uvrect.zw;
     return o;
 }
+float3 smoothEdges(float2 uv, float2 pixel, float3 center) {
+    const float3 luma = float3(.2126, .7152, .0722);
+    float nw = dot(img.SampleLevel(ls, uv + pixel * float2(-.5, -.5), 0).rgb, luma);
+    float ne = dot(img.SampleLevel(ls, uv + pixel * float2( .5, -.5), 0).rgb, luma);
+    float sw = dot(img.SampleLevel(ls, uv + pixel * float2(-.5,  .5), 0).rgb, luma);
+    float se = dot(img.SampleLevel(ls, uv + pixel * float2( .5,  .5), 0).rgb, luma);
+    float middle = dot(center, luma);
+    float low = min(middle, min(min(nw, ne), min(sw, se)));
+    float high = max(middle, max(max(nw, ne), max(sw, se)));
+    if (high - low < max(.035, high * .14)) return center;
+    float2 axis = float2(sw + se - nw - ne, nw + sw - ne - se);
+    float span = max(abs(axis.x), abs(axis.y));
+    if (span < .015) return center;
+    axis = axis * pixel / (span * 2);
+    float3 along = (img.SampleLevel(ls, uv - axis, 0).rgb + img.SampleLevel(ls, uv + axis, 0).rgb) * .5;
+    return lerp(center, along, .65);
+}
 float4 psmain(O i) : SV_Target {
     float4 c = 0;
     int n = max((int)opts.z, 1);
@@ -139,6 +157,7 @@ float4 psmain(O i) : SV_Target {
     for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++) c += img.SampleGrad(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), px, px);
     c /= n * n;
+    if (spatialAA > 0) c.rgb = smoothEdges(i.uv, px, c.rgb);
     if (post.x == 3 && sharpen > 0) {
         uint width, height;
         img.GetDimensions(width, height);
@@ -388,6 +407,7 @@ struct BlitOptions {
     float mul = 1;            // colour scale
     DXGI_FORMAT rtv = kBgra;  // the target's format
     bool over = false;        // premultiplied over the target, which keeps its alpha
+    bool spatial_aa = false;
 };
 
 // Shrink's settings past the source and the size
@@ -1368,7 +1388,7 @@ void D3D12Backend::Blit(ID3D12Resource* src, DXGI_FORMAT fmt, const float uvrect
     float c[16] = {uvrect[0], uvrect[1], uvrect[2], uvrect[3],
                   o.gamma ? 1.0f : 0.0f, o.alpha ? 1.0f : 0.0f, float(o.taps), o.mul,
                   float(presentation_shader_), present_adjust_[0], present_adjust_[1], present_adjust_[2],
-                  present_sharpening_};
+                  present_sharpening_, o.spatial_aa ? 1.0f : 0.0f};
     std::memcpy(cb.cpu, c, sizeof(c));
     DrawFullScreen(EnsureBlitPipeline(o.rtv, o.over), cb.gpu, slot, si);
 }
@@ -3039,7 +3059,11 @@ void D3D12Backend::ResizeSwap() {
 
 void D3D12Backend::FinishCapture(const Surface& front) {
     CapStep(Surface{});
-    if (Target* f = FindTarget(front, false)) CapSave(*f, "final");
+    if (Target* f = FindTarget(front, false)) {
+        fprintf(cap_, "present guest=%08X target=%08X logical=%ux%u rendered=%ux%u\n",
+            front.data, f->data, f->gw, f->gh, f->w, f->h);
+        CapSave(*f, "final");
+    }
     for (auto& t : cap_tex_) {
         char name[32];
         snprintf(name, sizeof(name), "tex_%08X", t.data);
@@ -3116,7 +3140,9 @@ void D3D12Backend::BlitFrame(Target& t) {
     present_adjust_[1] = dev::contrast.load() - 1;
     present_adjust_[2] = dev::saturation.load() - 1;
     present_sharpening_ = dev::sharpening.load() * (2.0f / 100.0f);
-    Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_});
+    const int antialias = dev::presentation_antialias.load();
+    const uint32_t taps = antialias == 2 ? cod_view::ResolveTaps(float(t.w), float(t.h), vw, vh) : 1;
+    Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = taps, .spatial_aa = antialias == 1});
     present_sharpening_ = 0;
     presentation_shader_ = 0;
     present_adjust_[0] = present_adjust_[1] = present_adjust_[2] = 0;

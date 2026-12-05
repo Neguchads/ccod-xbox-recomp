@@ -2,6 +2,11 @@
 #include <cstdio>
 #include <limits>
 int main() {
+    if (cod_view::ResolveTaps(1920, 1080, 1920, 1080) != 1 ||
+        cod_view::ResolveTaps(3840, 2160, 1920, 1080) != 2 ||
+        cod_view::ResolveTaps(1280, 720, 1920, 1080) != 1 ||
+        cod_view::ResolveTaps(8192, 4096, 640, 480) != 4 ||
+        cod_view::ResolveTaps(640, 480, 0, 480) != 1) return 16;
     // Painel do inimigo: x=216 no centro; barra (192) a esquerda e "Lv" (240) a direita.
     if(cod_view::EnemyPanelCoordinate(216,.5f)!=0 || cod_view::EnemyPanelCoordinate(216,1)!=0 ||
        cod_view::EnemyPanelCoordinate(192,.5f)!=-12 || cod_view::EnemyPanelCoordinate(240,.5f)!=12 ||
