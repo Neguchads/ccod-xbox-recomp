@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 144" role="img" aria-labelledby="title desc">
+<title id="title">Play on Windows</title><desc id="desc">Installation and releases. Bring your own Xbox copy</desc>
+<rect x="1" y="1" width="418" height="142" rx="13" fill="#172337" stroke="#34445e" stroke-width="2"/>
+<rect x="20" y="21" width="46" height="46" rx="11" fill="#86efac" fill-opacity=".12"/>
+<g transform="translate(30 31) scale(1.1)" fill="none" stroke="#86efac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="82" y="42" font-size="21" font-weight="700" fill="#f1f5f9">Play on Windows</text>
+<text x="82" y="64" font-size="13" fill="#cbd5e1">Installation and releases</text>
+<text x="23" y="105" font-size="15" fill="#cbd5e1">Bring your own Xbox copy</text><path d="M374 104h18m-7-7 7 7-7 7" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 124h376" stroke="#34445e"/></g></svg>

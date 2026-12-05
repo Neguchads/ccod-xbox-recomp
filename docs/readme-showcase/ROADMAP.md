@@ -11,3 +11,12 @@
 - [ ] Regenerate or update dashboard assets whenever the feature inventory changes.
 
 Do not expand this documentation work into runtime changes.
+
+## Portfolio alignment — 2026-12-05
+
+- [x] Inspect all seven repositories found by the owner/name recomp inventory and compare game landing pages and SDK/framework references.
+- [x] Preserve the original hero and PT-BR button; add four clickable navigation cards and six subsystem cards with matching light/dark assets.
+- [x] Link the four game projects and engineering references; document review gates without claiming stable release or verified launcher acceptance.
+- [ ] Review GitHub rendering at desktop/mobile sizes and both themes; verify CI for this PR.
+- [ ] Reconcile README edits from PR #29 and stacked PR #32, preserving verified runtime descriptions and link compatibility. Do not merge runtime work simply to publish documentation.
+- [ ] Add authorized real gameplay and F1 captures when available; regenerate cards when the scoped feature audit changes.

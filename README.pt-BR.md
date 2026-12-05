@@ -1,6 +1,10 @@
 # Castlevania: Curse of Darkness Recomp
 
-[Página principal](README.md) · [English](README.en.md) · Português (Brasil)
+<p align="center"><img src="docs/assets/readme/hero.svg" alt="Ilustração do projeto Castlevania: Curse of Darkness Recomp" width="100%"></p>
+
+[English homepage](README.md) · [English technical guide](README.en.md) · Português (Brasil)
+
+**Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. [Candidata de consolidação](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) · [Plano de lançamento](https://github.com/Neguchads/ccod-xbox-recomp/pull/30).
 
 **Download:** o port em [Releases](https://github.com/Neguchads/ccod-xbox-recomp/releases) (sem arquivos do jogo: use a sua cópia de Xbox) · pacotes opcionais (HD4K, PT-BR, botões do PS2) na [pasta do Google Drive](https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk). Passo a passo: [Baixar e jogar](#baixar-e-jogar-sem-compilar).
 
@@ -121,6 +125,6 @@ As verificações de navegador, as propostas de versão e os artefatos de
 integridade estão descritos em [docs/CI_AUTOMATION.md](docs/CI_AUTOMATION.md).
 A publicação de releases permanece sujeita a revisão humana.
 
-## Final release verification
+## Verificação da versão final
 
-[AutoVerify](docs/AUTOVERIFY.md) is an optional final stable release-only integrity and VirusTotal hash lookup. No development builds or PRs are queried.
+[AutoVerify](docs/AUTOVERIFY.md) é uma verificação opcional de integridade e consulta de hash ao VirusTotal, exclusiva para a versão estável final. Builds de desenvolvimento e PRs não são consultados.

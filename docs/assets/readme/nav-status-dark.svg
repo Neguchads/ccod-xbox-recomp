@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 144" role="img" aria-labelledby="title desc">
+<title id="title">Development status</title><desc id="desc">Evidence and v1.0 roadmap. Follow the current candidates</desc>
+<rect x="1" y="1" width="418" height="142" rx="13" fill="#172337" stroke="#34445e" stroke-width="2"/>
+<rect x="20" y="21" width="46" height="46" rx="11" fill="#7dd3fc" fill-opacity=".12"/>
+<g transform="translate(30 31) scale(1.1)" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="82" y="42" font-size="21" font-weight="700" fill="#f1f5f9">Development status</text>
+<text x="82" y="64" font-size="13" fill="#cbd5e1">Evidence and v1.0 roadmap</text>
+<text x="23" y="105" font-size="15" fill="#cbd5e1">Follow the current candidates</text><path d="M374 104h18m-7-7 7 7-7 7" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 124h376" stroke="#34445e"/></g></svg>

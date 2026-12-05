@@ -10,7 +10,8 @@
   <a href="README.pt-BR.md"><img src="docs/assets/readme/language-ptbr.svg" alt="Read in Brazilian Portuguese" height="28"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/ci.yml"><img src="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/ci.yml/badge.svg" alt="CI workflow"></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/ci.yml"><img src="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/ci.yml/badge.svg?branch=development" alt="Development Python CI"></a>
+  <a href="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/regression.yml"><img src="https://github.com/Neguchads/ccod-xbox-recomp/actions/workflows/regression.yml/badge.svg?branch=development" alt="Development regression checks"></a>
   <a href="LICENSE_SCOPE.md"><img src="https://img.shields.io/badge/License-See%20scope-94704b" alt="License scope"></a>
   <a href="https://recomplauncher.com/game/castlevania-cod-recomp"><img src="https://img.shields.io/badge/RecompLauncher-Integration%20listing-57436d" alt="RecompLauncher integration listing"></a>
   <a href="https://recompstore.com/dev/neguchads"><img src="https://img.shields.io/badge/RecompStore-Developer%20profile-34313d" alt="RecompStore developer profile"></a>
@@ -24,7 +25,16 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 
 **Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md)
 
-**Experimental status:** the full campaign has not been validated. Use a legal Xbox USA copy and back up your saves.
+> **Active development:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). The default branch and the integration candidates are not interchangeable. The full campaign has not been validated; stable v1.0.0 is the target, not a published certification. Use a legal Xbox USA copy and back up your saves.
+
+<p align="center">
+  <a href="#how-to-play"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-play-dark.svg"><img src="docs/assets/readme/nav-play.svg" alt="Play on Windows" width="49%"></picture></a>
+  <a href="#development-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-status-dark.svg"><img src="docs/assets/readme/nav-status.svg" alt="Development status" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="#documentation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-docs-dark.svg"><img src="docs/assets/readme/nav-docs.svg" alt="Guides and modding" width="49%"></picture></a>
+  <a href="#community-contributions-welcome"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-community-dark.svg"><img src="docs/assets/readme/nav-community.svg" alt="Join the community" width="49%"></picture></a>
+</p>
 
 <a id="the-problem-it-solves"></a>
 
@@ -75,7 +85,12 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 </a>
 
 <details>
-<summary>View evidence by subsystem</summary>
+<summary>View subsystem evidence cards</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/subsystems-dark.svg">
+  <img src="docs/assets/readme/subsystems.svg" alt="Six subsystem evidence cards: localization and HD4K, menu, rendering, gameplay, Linux/Proton and launcher" width="880">
+</picture>
 
 | Area | Evidence and remaining work |
 | --- | --- |
@@ -92,7 +107,19 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 
 The dashboard reports the eight entries in the scoped audit at baseline `3578409`. It is a documentary snapshot, not a full feature inventory, new test result or release-readiness score.
 
-**Development track:** [Native Stage Select — PR #26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26) is an experimental campaign QA feature. Windows build, native transition and save-isolation evidence are required; it is not a certified release feature.
+### Road to stable v1.0.0
+
+| Milestone | Review gate |
+| --- | --- |
+| Consolidation | [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) — native build, review and save isolation required |
+| Runtime integration | [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) — stacked experimental candidate; not a released feature set |
+| Campaign and rendering QA | Full campaign, native saves, graphics and regression evidence |
+| Distribution | Verified clean install, package integrity, provenance and launcher acceptance |
+| Beta → release candidate → stable | Human approval and verified release gates |
+
+[Release plan proposal](https://github.com/Neguchads/ccod-xbox-recomp/pull/30) · [Current pull requests](https://github.com/Neguchads/ccod-xbox-recomp/pulls)
+
+Native Stage Select ([PR #26](https://github.com/Neguchads/ccod-xbox-recomp/pull/26)) is experimental. The expanded F1/graphics work in PR #32 is under review; no support for TAA, FSR, HDR, DLSS or DXR is certified here.
 
 ## Castlevania recompilation ecosystem
 
@@ -102,6 +129,10 @@ We want to develop independent preservation projects around reusable recompilati
 | --- | --- |
 | [Curse of Darkness](https://github.com/Neguchads/ccod-xbox-recomp) | Original Xbox |
 | [Dawn of Sorrow](https://github.com/Neguchads/cdos-nintendods-recomp) | Nintendo DS |
+| [Aria of Sorrow](https://github.com/Neguchads/caos-gba-recomp) | Game Boy Advance |
+| [Symphony of the Night](https://github.com/Neguchads/csotn-saturn-recomp) | Sega Saturn |
+
+Shared engineering: [Chad Standard Recomp](https://github.com/Neguchads/chad-recomp) · [RecompLauncher SDK reference](https://github.com/Neguchads/RecompLauncher-SDK).
 
 These are independent fan projects, not official Konami products. Shared research does not imply identical runtime capabilities or release readiness.
 
@@ -168,7 +199,7 @@ No original ISO/XBE, generated game source, recompiled game DLL, commercial asse
 
 <a id="pt-br"></a>
 
-**Português (Brasil):** [Leia o guia completo em português](README.pt-BR.md).
+**Language:** [Read the full Brazilian Portuguese guide](README.pt-BR.md).
 
 ### Optional release verification
 
