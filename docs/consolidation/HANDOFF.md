@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Sombra (04/12). O F3 224048 registrou os dois draws stencil de Hector. A grade do patch MIT do jmafort foi adaptada ao backend ativo, com modos exatos e descrição do alvo linear. Os testes de grade e stencil WARP passaram e o build Release linkou. A nova captura registra grade, modo e execução do volume. Falta comparar a posição da sombra na mesma cena.
+
 - Build Release e ligação EXE/DLL passaram. CTest Windows 9/9 e suíte local com 101 testes Python (3 pulados) mais C++ passaram. Dez assinaturas da fada conferidas no XBE local. O fixture sintético de Mortvia no fork passou. O manifesto passou contra o esquema oficial fixado e o teste sintético de ZIP. Nenhum resultado de GPU ou save de campanha é inferido desses testes.
 - Para reproduzir, preparar um SDK limpo em `e0de3e4`, o XBE USA fornecido localmente e o `config/game.toml` validado para o mesmo XBE. O gerador automático não encontrou a paleta nesse caso. Confirmar que o header gerado contém `HAS_D3DDevice_SetPalette 1`. Compilar Release, rodar `tools/test-local.cmd` e CTest em `tools/ci`. Usar o fluxo build em CI para suprimir a abertura automática.
 - Próxima fatia gráfica: capturar as cenas da issue #4 e comparar a sombra de Hector, sem ativar efeitos avançados. Em paralelo ao diagnóstico, delimitar a passagem de composição para separar cena e HUD. O ponto de entrada compilado é `src/common/d3d12_diagnostics.cpp`, que inclui `d3d12_runtime.inc`. O `Present` externo do SDK não é a passagem executada por esta build.

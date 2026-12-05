@@ -2677,29 +2677,38 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     cl_->SetPipelineState(pso);
 
     // constants
-    GuestExtent size;
-    SurfaceSize(bound_rt_ ? s.rt : s.zs, size.w, size.h);
-    {
-        // modo multisample do XDK: posicoes chegam na grade logica menor e cobrem o alvo inteiro
-        const auto& target = bound_rt_ ? s.rt : s.zs;
-        const uint32_t mode = multisample_rules::EffectiveMode(target.header == multisample_rules::back_buffer.load(),
-            s.rs[kRsMultiSampleMode], s.rs[kRsMultiSampleRenderTargetMode]);
-        const auto factor = multisample_rules::ModeFactor(mode, gpu::Format((target.format >> 8) & 0xFF).swizzled);
-        size.w = multisample_rules::Logical(size.w, factor.x);
-        size.h = multisample_rules::Logical(size.h, factor.y);
-    }
+    const auto& target = bound_rt_ ? s.rt : s.zs;
+    TextureDesc target_desc;
+    const bool described = DescribeSurface(target, target_desc);
+    GuestExtent size{described ? target_desc.width : 640u, described ? target_desc.height : 480u};
+    const auto back_buffer = multisample_rules::back_buffer.load();
+    const bool on_back_buffer = back_buffer && target.header == back_buffer;
+    const uint32_t mode = multisample_rules::EffectiveMode(on_back_buffer,
+        s.rs[kRsMultiSampleMode], s.rs[kRsMultiSampleRenderTargetMode]);
+    // jmafort's MIT SDK patch (00408f1): only decoded linear 2X/4X targets use the reduced grid.
+    const bool linear = described && target_desc.linear;
+    const auto factor = multisample_rules::ModeFactor(mode, linear);
+    size.w = multisample_rules::Logical(size.w, factor.x);
+    size.h = multisample_rules::Logical(size.h, factor.y);
+
+    const bool triangles = k.topo == uint32_t(Topology::Triangles);
+    const bool keep_draw = cod_graphics::KeepDraw(dev::character_shadow.load(), k.sten, k.wmask,
+        k.zwrite, k.zen, triangles, k.sfunc, k.spass, k.szfail);
     DrawConstants c{};
     UploadConstants(s, sh, k, stages, size, c);
 
     if (cap_) {
         CaptureDraw(s, prim, count, k, c, stages);
+        if (cod_graphics::ShadowVolume(k.sten, k.wmask, k.zwrite, k.zen, triangles)) {
+            fprintf(cap_, " shadowGrid=%ux%u mode=%u back=%u linear=%u shadowDraw=%u",
+                size.w, size.h, mode, unsigned(on_back_buffer), unsigned(linear), unsigned(keep_draw));
+        }
         EndDrawCapture(s, a, count, c);
         CaptureShaders(s, a, sh, pk);
     }
 
     // Graficos > Sombra do personagem desligada: o volume stencil fica de fora (a captura F3 ainda o registra)
-    if (!cod_graphics::KeepDraw(dev::character_shadow.load(), k.sten, k.wmask, k.zwrite, k.zen,
-                                k.topo == uint32_t(Topology::Triangles), k.sfunc, k.spass, k.szfail)) return;
+    if (!keep_draw) return;
 
     // texture views and samplers, viewport and scissor, blend factor and stencil reference
     SetTextureViewsAndSamplers(s, a, stages);
