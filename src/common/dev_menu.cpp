@@ -628,9 +628,15 @@ void Graphics() {
     const char* distances[]{Tr("Original"), "1.5x", "2x", "4x", Tr("Neblina desligada")};
     const auto& draw_presets = cod_view::kDrawDistances;
     const auto& fog_presets = cod_view::kFogDistances;
+    ImGui::BeginDisabled(!ViewDistanceSupported());
+    bool far_view = draw_distance_percent.load() == 400 && fog_distance_percent.load() == 400;
+    if (ImGui::Checkbox(Tr("Visao distante (4x)"), &far_view)) {
+        const int preset = far_view ? 400 : cod_view::kOriginalDistance;
+        draw_distance_percent.store(preset);
+        fog_distance_percent.store(preset);
+    }
     int draw = int(std::ranges::find(draw_presets, draw_distance_percent.load()) - draw_presets.begin());
     int fog = int(std::ranges::find(fog_presets, fog_distance_percent.load()) - fog_presets.begin());
-    ImGui::BeginDisabled(!ViewDistanceSupported());
     if (ImGui::Combo(Tr("Distancia de desenho"), &draw, distances, int(draw_presets.size())))
         draw_distance_percent.store(draw_presets[size_t(draw)]);
     if (ImGui::Combo(Tr("Distancia da neblina"), &fog, distances, int(fog_presets.size())))
@@ -656,6 +662,10 @@ void Audio() {
 std::string KeyName(int key) {
     if (key==VK_LBUTTON) return Tr("Mouse esquerdo");
     if (key==VK_RBUTTON) return Tr("Mouse direito");
+    if (key==VK_MBUTTON) return Tr("Mouse central");
+    if (key==VK_XBUTTON1) return Tr("Mouse lateral 1");
+    if (key==VK_XBUTTON2) return Tr("Mouse lateral 2");
+    if (key==0) return Tr("Sem tecla");
     char text[96]{};
     LONG code=LONG(MapVirtualKeyA(UINT(key), MAPVK_VK_TO_VSC)<<16);
     if (GetKeyNameTextA(code,text,sizeof(text))) return text;
@@ -668,6 +678,10 @@ void ControllerPage() {
     Toggle("L3 + R3 abre e fecha o menu",controller_shortcut);
     Toggle("Inverter camera horizontal (analogico direito)",invert_stick_x);
     if(ImGui::IsItemHovered()) ImGui::SetTooltip("%s",Tr("A opcao de inverter camera do jogo so troca o eixo vertical. Esta troca o horizontal."));
+    Toggle("Inverter analogico direito no eixo vertical",invert_stick_y);
+    int deadzone = stick_deadzone_percent.load();
+    if (ImGui::SliderInt(Tr("Zona morta dos analogicos"), &deadzone, 0, 30, "%d%%"))
+        stick_deadzone_percent.store(deadzone);
     ImGui::TextWrapped("%s",Tr("Menu dev: direcional navega, A/cruz confirma, B/circulo volta, L1/R1 troca de aba. O menu dev, L3 + R3 e Start + Back + LT + RT usam sempre os botoes fisicos, para o controle nunca ficar travado."));
     auto map=ControllerMapping();
     const char* layouts[]{Tr("Xbox (padrao)"),"PS2",Tr("personalizado")};
@@ -716,8 +730,22 @@ void Controls() {
     ImGui::TextWrapped("%s",Tr("Menu fechado: WASD move, mouse controla a camera, setas sao o direcional (navegam nos menus do jogo), Enter confirma e Esc abre ou volta o menu do jogo. Menu aberto: teclado e mouse operam a interface; analogicos continuam no jogo."));
     ImGui::TextWrapped("%s",Tr("Clique no botao de uma acao e pressione a nova tecla. F1, F8, F9 e Esc ficam reservadas."));
     ImGui::Spacing();
-    if (ImGui::BeginTable("bindings", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
-        ImGui::TableSetupColumn(Tr("Botao Xbox"));ImGui::TableSetupColumn(Tr("Acao"));ImGui::TableSetupColumn(Tr("Teclado / mouse"));
+    if (ImGui::Button(Tr("Limpar todos os atalhos"))) ImGui::OpenPopup("###clear_key_bindings");
+    ImGui::SameLine();
+    if (ImGui::Button(Tr("Restaurar teclado e mouse"))) ResetBindings();
+    if (ImGui::BeginPopupModal((std::string(Tr("Limpar todos os atalhos"))+"###clear_key_bindings").c_str(),
+                               nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::TextUnformatted(Tr("Limpar os mapeamentos de teclado e mouse? O F1 continua disponivel."));
+        if (ImGui::Button(Tr("Limpar mapeamentos"))) {
+            ClearBindings();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(Tr("Cancelar"))) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+    if (ImGui::BeginTable("bindings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::TableSetupColumn(Tr("Botao Xbox"));ImGui::TableSetupColumn(Tr("Acao"));ImGui::TableSetupColumn(Tr("Teclado / mouse"));ImGui::TableSetupColumn("##clear", ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableHeadersRow();
         const char* xbox[]{"A","B","X","Y",Tr("Preto (RB)"),Tr("Branco (LB)"),"LT","RT","Start","Back",Tr("LS cima"),Tr("LS baixo"),Tr("LS esquerda"),Tr("LS direita"),Tr("D-pad cima"),Tr("D-pad baixo"),Tr("D-pad esquerda"),Tr("D-pad direita"),"A"};
         const auto bindings = Bindings();
@@ -730,6 +758,11 @@ void Controls() {
             ImGui::TableNextColumn();ImGui::TextUnformatted(Tr(binding.action));
             ImGui::TableNextColumn();
             if (ImGui::Button(KeyName(binding.key).c_str(), {-1,0})) BeginBinding(int(i));
+            ImGui::TableNextColumn();
+            ImGui::BeginDisabled(binding.key == 0);
+            if (ImGui::Button("X##unbind")) SetBinding(int(i), 0);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",Tr("Limpar este atalho"));
+            ImGui::EndDisabled();
             ImGui::PopID();
         }
         ImGui::EndTable();
@@ -742,6 +775,7 @@ void Appearance() {
     if(ImGui::Combo(Tr("Idioma do menu"),&menu_language,menu_languages,2)) SetMenuEnglish(menu_language==1);
     ImGui::TextColored(muted_text,"%s",Tr("Muda so o texto destas ferramentas. Os botoes PT-BR e EN no canto superior direito fazem o mesmo."));
     Toggle("Pausar o jogo com o menu aberto",pause_with_menu);
+    Toggle("Pausar quando a janela perde o foco",pause_unfocused);
     ImGui::TextColored(muted_text,"%s",Tr("Desligado (padrao): o jogo continua rodando; os analogicos andam e giram a camera e os botoes ficam com o menu."));
     ImGui::SliderFloat(Tr("Opacidade do painel"),&menu_preferences.opacity,.25f,1,"%.2f");
     ImGui::ColorEdit3(Tr("Fundo"),menu_preferences.background.data());

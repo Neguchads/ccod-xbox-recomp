@@ -17,6 +17,7 @@ inline std::string KeyLabel(int key) {
     switch (key) {
     case 0: return "Unbound";
     case 1: return "Mouse Left"; case 2: return "Mouse Right";
+    case 4: return "Mouse Middle"; case 5: return "Mouse X1"; case 6: return "Mouse X2";
     case 8: return "Backspace"; case 9: return "Tab"; case 13: return "Enter";
     case 16: return "Shift"; case 17: return "Ctrl"; case 18: return "Alt";
     case 27: return "Esc";

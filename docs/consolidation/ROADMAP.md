@@ -14,6 +14,8 @@ O [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) entrega a base
 
 ## Entregas e critérios
 
+A [matriz de paridade do menu](../MENU-PARITY.md) registra opções do jmafort e do CDOS por área, o equivalente no Xbox e a próxima lacuna.
+
 | Etapa | Escopo | Estado e aceite |
 | --- | --- | --- |
 | 0. Consolidação | F1, Stage Select nativo, prompts de teclado, cache, PNG/mipmaps, opção da fada, manifesto do launcher | Código integrado. Nove testes CTest e a suíte local passaram na candidata anterior ao roadmap. Confirmar na candidata atual F1, idioma, reports, saves normais, prompts, fada desligada/ligada/desligada e outro Devil. Confirmar o Stage Select com dois teleportes nativos e uma porta depois de cada chegada. |

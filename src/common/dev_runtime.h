@@ -56,7 +56,8 @@ bool VerifyCameraHooks();
 bool VerifyEnemyEditorHooks();
 inline std::atomic<bool> invert_mouse_x{true}, invert_mouse_y{false};
 // A opcao "inverter camera" do jogo so troca o eixo vertical (sub_002FDF90); o horizontal fica com o port.
-inline std::atomic<bool> invert_stick_x{false};
+inline std::atomic<bool> invert_stick_x{false}, invert_stick_y{false};
+inline std::atomic<int> stick_deadzone_percent{0};
 inline std::atomic<bool> godmode{false}, godmode_ready{false};
 inline std::atomic<unsigned> prevented_damage{0};
 enum class NewGamePhase { Idle, Choosing, Starting };
@@ -67,7 +68,7 @@ inline std::atomic<bool> character_preview_active{false};
 inline bool CharacterChoosing() { return new_game_phase.load() == NewGamePhase::Choosing; }
 inline bool UiCapturing() { return menu_open.load() || CharacterChoosing(); }
 // padrao: o jogo segue rodando com o menu aberto (analogicos continuam no jogo)
-inline std::atomic<bool> pause_with_menu{false};
+inline std::atomic<bool> pause_with_menu{false}, pause_unfocused{false};
 // idioma das ferramentas: falso = portugues (padrao), verdadeiro = ingles; o idioma do jogo e outra opcao
 inline std::atomic<bool> menu_english{false};
 // barra do menu sendo ajustada: o analogico esquerdo arrasta a barra e nao anda
@@ -102,7 +103,11 @@ inline std::atomic<bool> lament_save{false};
 inline std::atomic<float> brightness{0.0f},contrast{1.0f},saturation{1.0f};
 inline std::atomic<bool> mute_unfocused{false};
 // Menu dev aberto pausa jogo, relogio, vblank e audio (fora da escolha de personagem, que precisa do jogo).
-inline bool GamePaused() { return menu_open.load() && pause_with_menu.load() && !CharacterChoosing(); }
+bool GameFocused();
+inline bool GamePaused() {
+    return ((menu_open.load() && pause_with_menu.load()) || (pause_unfocused.load() && !GameFocused())) &&
+        !CharacterChoosing();
+}
 void PauseClock(bool paused);
 bool ValidateCharacterSelection();
 bool VerifyCharacterSelection();
@@ -127,6 +132,7 @@ struct Cheat {
 std::vector<Binding> Bindings();
 void BeginBinding(int index);
 void SetBinding(int index, int key);
+void ClearBindings();
 void ResetBindings();
 // Mapeamento do controle (jogador 1): botao do jogo -> botao fisico. Menu dev e atalhos usam o fisico.
 ControllerMap ControllerMapping();
@@ -150,7 +156,6 @@ void Draw(double fps);
 void DrawMinimap();
 void ConfigureMenuFonts();
 void UpdateUiInput();
-bool GameFocused();
 void ProcessControllerShortcut(input::Pad& pad);
 // log=false para a barra do menu, que chama a cada quadro do arraste (registra ao soltar).
 void SetSpeed(float factor, bool log = true);

@@ -106,10 +106,16 @@ std::vector<Binding> Bindings() { std::lock_guard lock(input_lock); return bindi
 void BeginBinding(int index) { binding_capture.store(index); }
 void SetBinding(int index, int key) {
     std::lock_guard lock(input_lock);
-    if (index >= 0 && size_t(index) < bindings.size() && key > 0 && key < 256 &&
+    if (index >= 0 && size_t(index) < bindings.size() && key >= 0 && key < 256 &&
         key != VK_F1 && key != VK_F8 && key != VK_F9 && key != VK_ESCAPE) bindings[size_t(index)].key = key;
 }
+void ClearBindings() {
+    binding_capture.store(-1);
+    std::lock_guard lock(input_lock);
+    for (auto& binding : bindings) binding.key = 0;
+}
 void ResetBindings() {
+    binding_capture.store(-1);
     constexpr int defaults[]{VK_SPACE,'E',VK_LBUTTON,VK_RBUTTON,'Q','R',VK_SHIFT,VK_CONTROL,'P',VK_TAB,
         'W','S','A','D',VK_UP,VK_DOWN,VK_LEFT,VK_RIGHT,VK_RETURN};
     for(size_t i=0;i<std::size(defaults);++i) SetBinding(int(i),defaults[i]);
@@ -151,6 +157,8 @@ void Load(const void* raw) {
     invert_mouse_x.store(table["invert_mouse_x"].value_or(true));
     invert_mouse_y.store(table["invert_mouse_y"].value_or(false));
     invert_stick_x.store(table["invert_stick_x"].value_or(false));
+    invert_stick_y.store(table["invert_stick_y"].value_or(false));
+    stick_deadzone_percent.store(std::clamp(table["stick_deadzone_percent"].value_or(0), 0, 30));
     controller_shortcut.store(table["controller_menu_shortcut"].value_or(true));
     minimap_enabled.store(table["minimap_enabled"].value_or(true));
     minimap_rotating.store(table["minimap_rotating"].value_or(true));
@@ -173,6 +181,7 @@ void Load(const void* raw) {
     game_menu_live.store(false);
     // chave nova: a antiga (pause_with_menu, padrao ligado) fica ignorada e o jogo passa a rodar com o menu
     pause_with_menu.store(table["menu_pauses_game"].value_or(false));
+    pause_unfocused.store(table["pause_unfocused"].value_or(false));
     // so troca quando a chave existe: perfil antigo ou vanilla nao muda o idioma das ferramentas
     if(const auto language=table["menu_language"].value<std::string>()) menu_english.store(MenuLanguageIsEnglish(*language));
     damage_taken.store(ClampDamageFactor(table["damage_taken"].value_or(1.0f)));
@@ -270,6 +279,8 @@ void Save(void* raw) {
     table.insert_or_assign("invert_mouse_x",invert_mouse_x.load());
     table.insert_or_assign("invert_mouse_y",invert_mouse_y.load());
     table.insert_or_assign("invert_stick_x",invert_stick_x.load());
+    table.insert_or_assign("invert_stick_y",invert_stick_y.load());
+    table.insert_or_assign("stick_deadzone_percent",stick_deadzone_percent.load());
     table.insert_or_assign("controller_menu_shortcut", controller_shortcut.load());
     table.insert_or_assign("minimap_enabled",minimap_enabled.load());
     table.insert_or_assign("minimap_rotating",minimap_rotating.load());
@@ -277,6 +288,7 @@ void Save(void* raw) {
     table.insert_or_assign("game_menu_scale",game_menu_scale.load());
     table.insert_or_assign("game_menu_live",game_menu_live.load());
     table.insert_or_assign("menu_pauses_game",pause_with_menu.load());
+    table.insert_or_assign("pause_unfocused",pause_unfocused.load());
     table.insert_or_assign("menu_language",std::string(MenuLanguageKey(menu_english.load())));
     table.insert_or_assign("damage_taken",damage_taken.load());
     table.insert_or_assign("devil_damage_taken",devil_damage_taken.load());
@@ -767,9 +779,20 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
     if (msg == WM_KEYDOWN || msg == WM_KEYUP || msg == WM_SYSKEYUP) { key = int(wp); down = msg == WM_KEYDOWN; }
     if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) { key = VK_LBUTTON; down = msg == WM_LBUTTONDOWN; }
     if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) { key = VK_RBUTTON; down = msg == WM_RBUTTONDOWN; }
+    if (msg == WM_MBUTTONDOWN || msg == WM_MBUTTONUP) { key = VK_MBUTTON; down = msg == WM_MBUTTONDOWN; }
+    const bool side_button = msg == WM_XBUTTONDOWN || msg == WM_XBUTTONUP;
+    if (side_button) {
+        key = HIWORD(wp) == XBUTTON1 ? VK_XBUTTON1 : VK_XBUTTON2;
+        down = msg == WM_XBUTTONDOWN;
+    }
     if (key > 0 && key < 256) {
         int capture = binding_capture.load();
-        if (down && capture >= 0) { SetBinding(capture, key); binding_capture.store(-1); return true; }
+        if (down && capture >= 0) {
+            SetBinding(capture, key);
+            binding_capture.store(-1);
+            if (side_button && result) *result = TRUE;
+            return true;
+        }
         keys[size_t(key)].store(down);
     }
     if (msg == WM_INPUT && !UiCapturing() && (mouse_camera || camera_mode==4 || camera_mode==5)) {
@@ -801,7 +824,11 @@ void Pad(int port, input::Pad& pad) {
     ProcessControllerShortcut(pad);
     // depois dos atalhos (L3+R3, volta ao titulo), que leem os botoes fisicos
     pad = RemapPad(pad, ControllerMapping());
-    pad.rx = dev_rules::InvertAxis(pad.rx, invert_stick_x.load());
+    const int deadzone = stick_deadzone_percent.load();
+    pad.lx = dev_rules::StickDeadzone(pad.lx, deadzone);
+    pad.ly = dev_rules::StickDeadzone(pad.ly, deadzone);
+    pad.rx = dev_rules::InvertAxis(dev_rules::StickDeadzone(pad.rx, deadzone), invert_stick_x.load());
+    pad.ry = dev_rules::InvertAxis(dev_rules::StickDeadzone(pad.ry, deadzone), invert_stick_y.load());
     if (UiCapturing()) {
         // Menu aberto: botoes ficam com o menu; analogicos seguem andando e girando a camera.
         const bool blocked=CharacterChoosing() || !GameFocused();

@@ -14,6 +14,8 @@
 
 ## Evidência e continuidade
 
+- Paridade de menu (04/12). O [inventário](../MENU-PARITY.md) cruza as duas referências. A primeira fatia adiciona mouse central e laterais, limpeza de atalhos, zona morta, inversão vertical e pausa sem foco. Conferir em jogo a persistência dos mapeamentos e o retorno do foco.
+
 - Alcance e neblina (04/12). F1 > Vídeo e áudio > Gráficos tem presets independentes 1×/1,5×/2×/4× e opção de neblina desligada, com 1× padrão. A implementação local usa as rotinas nativas verificadas do Xbox USA. Testar área aberta, sala interna, cutscene e reset. A compensação de céu/backdrop do jmafort continua pendente de comparação visual.
 
 - Sombra (04/12). O F3 224048 registrou os dois draws stencil de Hector. A grade do patch MIT do jmafort foi adaptada ao backend ativo, com modos exatos e descrição do alvo linear. Os testes de grade e stencil WARP passaram e o build Release linkou. A nova captura registra grade, modo e execução do volume. Falta comparar a posição da sombra na mesma cena.

@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 enable_testing()
 
-set(cod_tests damage_rules capture_path pc_prompts stage_select fairy_push view_distance texture_pack_mips texture_lookup)
+set(cod_tests damage_rules dev_rules capture_path pc_prompts stage_select fairy_push view_distance texture_pack_mips texture_lookup)
 if(WIN32)
   list(APPEND cod_tests shader_disk_cache texture_pack_png)
 endif()

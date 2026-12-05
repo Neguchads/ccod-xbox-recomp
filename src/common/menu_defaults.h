@@ -48,14 +48,15 @@ inline SettingDefaults PageDefaults(int page) {
                           {&hud_always_visible, false}, {&hud_quick_hide, false}},
                          {}};
         case 3: return {{{&volume, .8f}, {&balance, 0}}, {{&muted, false}, {&mute_unfocused, false}}, {}};
-        case 15: return {{}, {{&controller_shortcut, true}, {&invert_stick_x, false}}, {}};
+        case 15: return {{}, {{&controller_shortcut, true}, {&invert_stick_x, false}, {&invert_stick_y, false}},
+                         {{&stick_deadzone_percent, 0}}};
         case 4: return {{{&sensitivity, .012f}},
                         {{&keyboard, true}, {&mouse_camera, true}, {&invert_mouse_x, true}, {&invert_mouse_y, false}}, {}};
         case 6: return {{{&gold_gain, 1}, {&exp_gain, 1}},
                         {{&godmode, false}, {&free_shopping, false}, {&infinite_mp, false}, {&lament_save, false}}, {}};
         case 5: return {{}, {{&texture_dump, false}}, {}};
         case 12: return {{}, {{&perf_log, false}, {&enemy_probe, false}}, {}};
-        case 7: return {{}, {{&pause_with_menu, false}}, {}};
+        case 7: return {{}, {{&pause_with_menu, false}, {&pause_unfocused, false}}, {}};
         default: return {};
     }
 }
