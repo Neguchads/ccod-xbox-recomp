@@ -106,7 +106,6 @@ inline constexpr MenuSearchEntry kMenuSearchIndex[]{
     {11, "Inclinacao"},
     {11, "Rotacao do horizonte"},
     {11, "Zerar angulo, inclinacao e rotacao"},
-    {11, "Acompanhamento suave"},
     {11, "Velocidade da camera livre"},
     {12, "Diagnostico"},
     {12, "Registrar desempenho no log (1 vez por segundo)"},

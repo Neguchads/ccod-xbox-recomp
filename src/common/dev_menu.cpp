@@ -393,11 +393,11 @@ void HudPage() {
     ImGui::TextWrapped("%s",Tr("Usa o temporizador original do jogo; dano e outros eventos continuam exibindo a interface."));
 }
 void CameraPage() {
-    Heading("Camera", "Enquadramento, camera livre e orbital experimental.");
+    Heading("Camera", "Enquadramento e camera livre.");
     int camera=camera_mode.load();
-    const char* cameras[]{Tr("Original"),Tr("Cinematica (inspirada em Lords of Shadow 1)"),Tr("Proxima (inspirada em Lords of Shadow 2)"),Tr("Personalizada"),Tr("Livre"),Tr("Orbital em terceira pessoa")};
-    if(ImGui::Combo(Tr("Camera"),&camera,cameras,6)) camera_mode.store(camera);
-    if(camera==3 || camera==5) {
+    const char* cameras[]{Tr("Original"),Tr("Cinematica (inspirada em Lords of Shadow 1)"),Tr("Proxima (inspirada em Lords of Shadow 2)"),Tr("Personalizada"),Tr("Livre")};
+    if(ImGui::Combo(Tr("Camera"),&camera,cameras,5)) camera_mode.store(camera);
+    if(camera==3) {
         Slider("Distancia da camera",camera_distance,.5f,2.5f,"%.2fx");
         Slider("Altura da camera",camera_height,-200,300,"%.0f");
     }
@@ -408,15 +408,15 @@ void CameraPage() {
         Slider("Rotacao do horizonte",camera_roll,-cod_view::kMaxCameraRoll,cod_view::kMaxCameraRoll,Tr("%.0f graus"));
         if(ImGui::Button(Tr("Zerar angulo, inclinacao e rotacao"))) { camera_yaw=0;camera_pitch=0;camera_roll=0; }
         ImGui::TextWrapped("%s",Tr(camera==3 ? "Angulo e inclinacao giram a camera em volta do personagem; rotacao inclina o horizonte. O controle continua no referencial original, entao angulos grandes deixam o movimento torto."
-                                     : "Somados ao olhar da camera livre; rotacao inclina o horizonte."));
-    }
-    if(camera==5) {
-        Slider("Acompanhamento suave",orbit_smoothing,1,20,"%.1f");
-        ImGui::TextWrapped("%s",Tr("Mouse / analogico direito: olhar independente. Apos 1,5 s sem olhar manual, volta suavemente para tras do personagem. WASD / analogico esquerdo: movimento. Usa colisao nativa para encurtar a distancia junto a paredes."));
+                                         : "Somados ao olhar da camera livre; rotacao inclina o horizonte."));
     }
     if(camera==4) {
         Slider("Velocidade da camera livre",camera_fly_speed,100,2000,"%.0f");
         ImGui::TextWrapped("%s",Tr("Feche o painel: WASD move, Q/E desce/sobe, mouse olha. Controle: analogicos movem/olham, LT/RT descem/sobem. O personagem fica sem comandos; o mundo continua rodando."));
+    }
+    if(camera==0 || camera==1 || camera==2 || camera==3) {
+        ImGui::Separator();
+        ImGui::TextWrapped("%s",Tr("Roda do mouse: zoom da camera (aproxima/afasta). Funciona em todos os modos."));
     }
     if(camera) ImGui::TextWrapped("%s",Tr("Experimental: perfis de enquadramento, sem copiar o sistema dos outros jogos. Pode afetar cenas com camera ativa e atravessar paredes. Original restaura o comportamento nativo."));
 }

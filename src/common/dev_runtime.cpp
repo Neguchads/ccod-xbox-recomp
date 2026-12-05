@@ -217,7 +217,7 @@ void Load(const void* raw) {
     infinite_mp.store(table["infinite_mp"].value_or(false));
     mute_unfocused.store(table["mute_unfocused"].value_or(false));
     hud_hide_delay.store(std::isfinite(hide_delay) ? std::clamp(hide_delay,.2f,5.0f) : 1.0f);
-    camera_mode.store(std::clamp(table["camera_mode"].value_or(0),0,5));
+    camera_mode.store(std::clamp(table["camera_mode"].value_or(0),0,4));
     auto setting=[&](const char* key,float fallback,float minimum,float maximum) {
         const float value=table[key].value_or(fallback);
         return std::isfinite(value) ? std::clamp(value,minimum,maximum) : fallback;
@@ -783,7 +783,7 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         }
     }
     if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); ShowCursor(TRUE); }
-    if (msg == WM_MOUSEWHEEL && !UiCapturing() && (camera_mode==4 || camera_mode==5) && keyboard && GameFocused()) {
+    if (msg == WM_MOUSEWHEEL && !UiCapturing() && keyboard && GameFocused()) {
         const short delta = GET_WHEEL_DELTA_WPARAM(wp);
         const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1);
         float dist = camera_distance.load();
@@ -868,7 +868,6 @@ void Pad(int port, input::Pad& pad) {
         MenuGamePad(pad,blocked);
         if(menu_adjusting.load()) { pad.lx=0;pad.ly=0; }
         if(!blocked && camera_live && camera_mode==4) FreeCameraInput(pad,false,false,false,false,false,false,0,0);
-        else if(!blocked && camera_live && camera_mode==5) OrbitCameraInput(pad,0,0);
         return;
     }
     if(camera_mode==4 && camera_live) {
@@ -881,8 +880,6 @@ void Pad(int port, input::Pad& pad) {
         }
         return;
     }
-    const bool orbital=camera_mode==5 && camera_live;
-    if(orbital) OrbitCameraInput(pad,mouse_x.exchange(0),mouse_y.exchange(0));
     if (!keyboard || GetForegroundWindow() != window) return;
     std::lock_guard lock(input_lock);
     pad.connected = true;
@@ -906,7 +903,8 @@ void Pad(int port, input::Pad& pad) {
         ry = dev_rules::MouseAxis(mouse_y.exchange(0), sensitivity.load(), invert_mouse_y.load());
         last = now;
     }
-    if (!orbital && mouse_camera && (rx || ry)) { pad.rx = rx; pad.ry = ry; }
+    // Mouse camera control in all modes when enabled
+    if (mouse_camera && (rx || ry)) { pad.rx = rx; pad.ry = ry; }
 }
 bool PresentationWidescreen() {
     return cod_view::AspectWidescreen(presentation_aspect.load(), app::Widescreen());
