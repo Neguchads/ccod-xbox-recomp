@@ -767,13 +767,25 @@ ReportPreview CurrentReportPreview() {
     std::lock_guard lock(report_lock);
     return report_preview;
 }
+void UpdateCursorVisibility() {
+    if (!window) return;
+    bool should_show = !UiCapturing() && focus.load() && keyboard && GetForegroundWindow() == window;
+    cursor_should_be_visible.store(should_show);
+    // ShowCursor retorna o contador anterior; chamamos ate o estado desejado ser atingido
+    int counter = 0;
+    if (should_show) {
+        while ((counter = ::ShowCursor(TRUE)) < 0) {}
+    } else {
+        while ((counter = ::ShowCursor(FALSE)) >= 0) {}
+    }
+}
 void Window(void* hwnd) {
     window = static_cast<HWND>(hwnd);
     RAWINPUTDEVICE device{1, 2, 0, window};
     if (!RegisterRawInputDevices(&device, 1, sizeof(device))) LOGE("input: mouse raw registration failed");
-    if (keyboard && GetForegroundWindow() == window && !UiCapturing()) ShowCursor(FALSE);
+    UpdateCursorVisibility();
 }
-void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1); std::lock_guard guard(input_lock); native_menu_key.Clear(); if (window && focus.load() && !UiCapturing()) ShowCursor(FALSE); else ShowCursor(TRUE); }
+void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1); std::lock_guard guard(input_lock); native_menu_key.Clear(); UpdateCursorVisibility(); }
 void RequestTitleRestart() { menu_open.store(false); if(window) PostMessageW(window,WM_APP+3,0,0); }
 bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
     if (msg == WM_ACTIVATE) {
@@ -781,16 +793,13 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         focus.store(active);
         if (!active) {
             ShutdownInput();
-            ShowCursor(TRUE);
-        } else if (keyboard && !UiCapturing()) {
-            ShowCursor(FALSE);
         }
     }
     if (msg == WM_SETFOCUS) {
         focus.store(true);
-        if (keyboard && !UiCapturing()) ShowCursor(FALSE);
     }
-    if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); ShowCursor(TRUE); }
+    if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); }
+    UpdateCursorVisibility();
     if (msg == WM_MOUSEWHEEL && !UiCapturing() && keyboard && GameFocused()) {
         const short delta = GET_WHEEL_DELTA_WPARAM(wp);
         const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1) * (dev::invert_mouse_wheel.load() ? -1 : 1);
