@@ -99,6 +99,16 @@ inline int16_t MouseAxis(int delta, float sensitivity, bool invert) {
     float value = std::clamp(float(delta) * sensitivity, -1.0f, 1.0f);
     return int16_t(value * (invert ? -32767 : 32767));
 }
+// Remove drift on one axis while preserving its signed endpoint.
+inline constexpr int16_t StickDeadzone(int16_t value, int percent) {
+    if (!percent) return value;
+    const int limit = value < 0 ? 32768 : 32767;
+    const int threshold = limit * std::clamp(percent, 0, 30) / 100;
+    const int magnitude = value < 0 ? -int(value) : int(value);
+    if (magnitude <= threshold) return 0;
+    const int scaled = (magnitude - threshold) * limit / (limit - threshold);
+    return int16_t(value < 0 ? -scaled : scaled);
+}
 // -32768 nao tem positivo: vira 32767.
 inline constexpr int16_t InvertAxis(int16_t value, bool invert) {
     return !invert ? value : value == INT16_MIN ? INT16_MAX : int16_t(-value);

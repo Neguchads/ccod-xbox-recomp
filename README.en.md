@@ -105,7 +105,7 @@ Keep three folders apart, so the build tools never end up in the folder you play
 
 ## Demo
 
-Screenshots and video are still to come. In game: tools menu (F1), free and orbital cameras, English/Portuguese language in the pause menu, HD4K pack and PS2-Botoes in the Mods tab.
+Screenshots and video are still to come. In game: tools menu (F1), native, custom and free camera modes (orbital mode removed in the current candidate), English/Portuguese language in the pause menu, HD4K pack and PS2-Botoes in the Mods tab.
 
 ## Not included
 

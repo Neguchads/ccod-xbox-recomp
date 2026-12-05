@@ -1,6 +1,31 @@
 #pragma once
 #include <cstdint>
 namespace cod_hud {
+inline thread_local unsigned native_draw_depth = 0;
+
+class NativeDrawScope {
+public:
+    NativeDrawScope() { ++native_draw_depth; }
+    ~NativeDrawScope() { --native_draw_depth; }
+    NativeDrawScope(const NativeDrawScope&) = delete;
+    NativeDrawScope& operator=(const NativeDrawScope&) = delete;
+};
+
+inline bool NativeDrawActive() { return native_draw_depth != 0; }
+
+struct SceneBoundary {
+    uint64_t world_frame = 0, snapshot_frame = 0;
+    uint32_t world_target = 0;
+
+    void WorldDraw(uint64_t frame, uint32_t target) {
+        world_frame = frame;
+        world_target = target;
+    }
+    bool BeforeHud(uint64_t frame, uint32_t target) const {
+        return target && world_target == target && world_frame == frame && snapshot_frame != frame;
+    }
+};
+
 inline bool PetTextureSet(uint32_t noise_width,uint32_t noise_height,
                           uint32_t mask_width,uint32_t mask_height,uint32_t mask_data,
                           uint32_t colour_width,uint32_t colour_height,uint32_t colour_data) {

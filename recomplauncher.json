@@ -1,61 +1,29 @@
 {
   "format": 1,
-  "game": {
-    "id": "castlevania-cod-recomp",
-    "name": "Castlevania: Curse of Darkness — Recomp",
-    "short_name": "Castlevania COD Recomp",
-    "description": "Experimental Windows port of Castlevania: Curse of Darkness (Xbox, 2005) by static recompilation. Runs natively on Windows without an emulator. Bring your own Xbox copy.",
-    "developer": "Neguchads",
-    "author_url": "https://github.com/Neguchads",
-    "source_url": "https://github.com/Neguchads/ccod-xbox-recomp",
-    "license": "MIT",
-    "license_url": "https://github.com/Neguchads/ccod-xbox-recomp/blob/main/LICENSE"
-  },
-  "assets": [
+  "name": "Castlevania: Curse of Darkness Recomp",
+  "repo": "Neguchads/ccod-xbox-recomp",
+  "inputs": [
     {
-      "name": "CastlevaniaCOD-Recomp-Windows.zip",
-      "url": "https://github.com/Neguchads/ccod-xbox-recomp/releases/download/v0.2.0/CastlevaniaCOD-Recomp-Windows.zip",
-      "hash_type": "sha256",
-      "hash": "PLACEHOLDER_SHA256",
-      "size_bytes": "PLACEHOLDER_SIZE",
-      "platform": "windows",
-      "architecture": "x64",
-      "required": true
+      "id": "game",
+      "label": "Your Castlevania: Curse of Darkness Xbox (USA) ISO",
+      "role": "game",
+      "formats": [
+        {"type": "file", "extensions": ["iso"]}
+      ],
+      "into": "assets",
+      "name": "game.iso"
     }
   ],
-  "requirements": {
-    "os": "Windows 10 or later",
-    "directx": "DirectX 12 capable GPU",
-    "storage_mb": 200,
-    "notes": "Requires a legal Xbox copy of Castlevania: Curse of Darkness. Game assets (XBE, ROM, textures, audio) are NOT included."
+  "start": {
+    "program": ["CastlevaniaCOD.exe"]
   },
-  "launch": {
-    "executable": "CastlevaniaCOD-Recomp.exe",
-    "working_dir": ".",
-    "args": ""
+  "folders": {
+    "saves": [{"path": "{install}/hdd"}],
+    "logs": [{"path": "{install}/logs"}]
   },
-  "optional_packs": [
-    {
-      "name": "HD4K Texture Pack",
-      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
-      "description": "4K replacement textures for the Xbox version"
-    },
-    {
-      "name": "PT-BR Translation",
-      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
-      "description": "Brazilian Portuguese localization from CCODex"
-    },
-    {
-      "name": "PS2 Button Prompts",
-      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
-      "description": "PS2 controller button icons instead of Xbox"
+  "system": {
+    "windows": {
+      "graphics": {"d3d12": "12"}
     }
-  ],
-  "build": {
-    "source_branch": "main",
-    "ci_url": "https://github.com/Neguchads/ccod-xbox-recomp/actions",
-    "release_tag": "v0.2.0",
-    "compiler": "MSVC v143 / CMake 3.20+",
-    "target": "x64-windows"
   }
 }

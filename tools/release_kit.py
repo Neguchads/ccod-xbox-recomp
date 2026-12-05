@@ -295,6 +295,7 @@ def kit(args) -> Path:
     for path in sorted((ROOT / "LICENSES").glob("*")):
         entries[f"LICENSES/{path.name}"] = path
     entries["THIRD_PARTY.txt"] = sdk_dir(build) / "THIRD_PARTY.txt"
+    entries["recomplauncher.json"] = ROOT / "recomplauncher.json"
     texts = {"README.txt": KIT_README, "assets/README.txt": ASSETS_README, "mods/README.txt": MODS_README}
 
     refused = [(name, why) for name in [*entries, *texts] if (why := forbidden_entry(name))]
