@@ -41,3 +41,14 @@ Do not expand this documentation work into runtime changes.
 - [x] Replace historical eight-item index with 46 bounded candidate criteria, three independent evidence measures and seven separate final release gates.
 - [x] Generate 46 SVGs (22 cards and overview, light/dark), retain original WebP and PT-BR navigation, publish evidence ledger and deterministic generator.
 - [ ] Review exact combined candidate CI, rendering on GitHub, artwork provenance, current native build and gameplay; no automatic main promotion or release.
+
+
+## 2026-12-07 — Homepage and branch lifecycle refresh
+
+- [x] Verify the supplied 2048 x 682 WebP is identical to the public hero (Git blob `e3901aca178f829cb35e23c833e3c8509c7dd3f1`); no recompression.
+- [x] Preserve all 22 navigation/feature/evidence/ecosystem cards, both themes, 46 generated SVGs and English/PT-BR navigation.
+- [x] Separate historical candidate evidence from the public-source checkpoint; correct experimental graphics and launcher claims.
+- [x] Record branch lifecycle and recovery inventory in [BRANCHES.md](../BRANCHES.md).
+- [ ] Review exact candidate CI and desktop/mobile appearance in both themes; confirm artwork publication rights.
+- [ ] Recalculate progress only after criterion-level evidence is established for a new runtime revision.
+- [ ] Review and integrate the synchronization candidate into development; owner approves any public promotion.
