@@ -444,20 +444,16 @@ bool Compatible(const uint8_t* base) {
            Match(base,0x2F6AD0,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
            Match(base,0x2F6B00,std::array<uint8_t,5>{0xA1,0x28,0x35,0xB2,0x00}) &&
            Match(base,0x2F62E0,std::array<uint8_t,4>{0x8B,0x4C,0x24,0x04}) &&
-           dev::ReadableGuestRange(base,kTableAddress,kNativeEntryCount*kEntrySize);
+           dev::ReadableGuestRange(base,kTableAddress,kEntryCount*kEntrySize);
 }
 std::optional<Destination> Target(const uint8_t* base,unsigned index) {
     std::array<uint8_t,kEntrySize> bytes{};
-    if (index>=kNativeEntryCount || !Read(base,kTableAddress+index*kEntrySize,bytes)) return {};
+    if (index>=kEntryCount || !Read(base,kTableAddress+index*kEntrySize,bytes)) return {};
     return Decode(bytes);
 }
 std::optional<Request> CurrentRequest(const uint8_t* base,unsigned index) {
     uint8_t stage=0,room=0;
-    // Native table entries (0..kNativeEntryCount-1) read from XBE table.
-    // Extended entries (kNativeEntryCount..) come from the compiled list.
-    const auto target = index < kNativeEntryCount
-        ? Target(base, index)
-        : ExtendedTarget(index - kNativeEntryCount);
+    const auto target=Target(base,index);
     if (!target || !Compatible(base) || !PlayerReady(base) || !Read(base,0xB234F4,stage) ||
         !Read(base,0xB234F5,room) || (stage==target->stage && room==target->room)) return {};
     return Request{index,stage,room,NowMs()};
@@ -466,49 +462,24 @@ std::optional<Request> CurrentRequest(const uint8_t* base,unsigned index) {
 X86_FUNC(sub_002F6B00) {
     using namespace dev::stage_select;
     uint32_t caller=0;
-    // Log every call for debugging - low frequency (once per second)
-    static uint32_t last_log=0;
-    uint32_t now=GetTickCount64();
-    if(request.load() && now-last_log>1000) {
-        LOGR("stage select: hook called - request=%llu base_match=%d caller_match=%d menu_open=%d",
-             request.load(), base==kernel::g_base ? 1 : 0,
-             Read(base,ctx.esp,caller) && caller==kPollCaller ? 1 : 0,
-             dev::menu_open.load() ? 1 : 0);
-        last_log=now;
-    }
     // The same poll is used in other states; intercept only the active gameplay caller.
     if (request.load() && base==kernel::g_base && Read(base,ctx.esp,caller) && caller==kPollCaller && !dev::menu_open.load()) {
         const auto queued=Unpack(request.exchange(0));
         const auto reject=[](){status.store(Status::Rejected);LOGR("stage select: request rejected by runtime guard");};
         uint32_t busy=0,pending=0;uint8_t stage=0,room=0;
-        uint32_t compat = Compatible(base) ? 1u : 0u;
-        uint32_t playerReady = PlayerReady(base) ? 1u : 0u;
-        uint32_t menuActive = dev::NativeMenuActive(base) ? 1u : 0u;
-        uint32_t blocked = Blocked(base) ? 1u : 0u;
-        if (!queued) { reject(); LOGR("stage select: reject - no queued request"); }
-        else if (!compat) { reject(); LOGR("stage select: reject - incompatible image"); }
-        else if (!Read(base,0xB234F4,stage) || !Read(base,0xB234F5,room)) { reject(); LOGR("stage select: reject - cannot read stage/room"); }
-        else if (!Fresh(*queued,NowMs(),stage,room)) { reject(); LOGR("stage select: reject - not fresh (req stage=%u room=%u, cur stage=%u room=%u)", queued->stage, queued->room, stage, room); }
-        else if (!Read(base,0xB23528,busy) || !Read(base,0xB2352C,pending)) { reject(); LOGR("stage select: reject - cannot read busy/pending"); }
-        else if (!SafePoll(caller,busy,pending,playerReady!=0,menuActive!=0,blocked!=0)) {
-            reject();
-            LOGR("stage select: reject - unsafe poll (caller=%08X busy=%u pending=%u player=%u menu=%u blocked=%u)",
-                 caller,busy,pending,playerReady,menuActive,blocked);
-        }
-        else if (ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024)) { reject(); LOGR("stage select: reject - stack not writable"); }
-        else if (!Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) { reject(); LOGR("stage select: reject - memory not writable"); }
-        else if (const auto dest = queued->index < kNativeEntryCount
-            ? Target(base, queued->index)
-            : ExtendedTarget(queued->index - kNativeEntryCount);
-            dest && (dest->stage != stage || dest->room != room)) {
+        if (!queued || !Compatible(base) || !Read(base,0xB234F4,stage) || !Read(base,0xB234F5,room) ||
+            !Fresh(*queued,NowMs(),stage,room) || !Read(base,0xB23528,busy) || !Read(base,0xB2352C,pending) ||
+            !SafePoll(caller,busy,pending,PlayerReady(base),dev::NativeMenuActive(base),Blocked(base)) ||
+            ctx.esp<1024 || !Writable(base,ctx.esp-1024,1024) ||
+            !Writable(base,0xB234F8,4) || !Writable(base,0xB2352C,4)) reject();
+        else if (const auto dest=Target(base,queued->index); dest && (dest->stage!=stage || dest->room!=room)) {
             // Same request sequence as the native generic transition at 0x888D2.
             // Do not set the special teleporter/story flag 0x4000400D or replay its cinematic.
             Invoke(ctx,base,__imp__sub_002F6950,{dest->stage,dest->room,dest->entry});
             if (Invoke(ctx,base,__imp__sub_002F6AD0,{kTransition})) {
                 Invoke(ctx,base,__imp__sub_002F62E0,{kTransitionStyleFlag,1});
                 status.store(Status::Submitted);
-                LOGR("stage select: request submitted stage=%u room=%u entry=%u extended=%u",
-                     unsigned(dest->stage),unsigned(dest->room),unsigned(dest->entry), dest->extended ? 1u : 0u);
+                LOGR("stage select: native request submitted stage=%u room=%u entry=%u",unsigned(dest->stage),unsigned(dest->room),unsigned(dest->entry));
             } else reject();
         } else reject();
     }

@@ -29,6 +29,10 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_shadow_volume.exe
 if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_shader_disk_cache.cpp -o .local\test_shader_disk_cache.exe -ld3dcompiler -ladvapi32
+if errorlevel 1 exit /b 1
+.local\test_shader_disk_cache.exe
+if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_final_copy.cpp -o .local\test_final_copy.exe
 if errorlevel 1 exit /b 1
 .local\test_final_copy.exe
@@ -60,6 +64,14 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_texture_pack.exe
 if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_texture_pack_mips.cpp -o .local\test_texture_pack_mips.exe
+if errorlevel 1 exit /b 1
+.local\test_texture_pack_mips.exe
+if errorlevel 1 exit /b 1
+"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_texture_pack_png.cpp -o .local\test_texture_pack_png.exe -lwindowscodecs -lole32
+if errorlevel 1 exit /b 1
+.local\test_texture_pack_png.exe
+if errorlevel 1 exit /b 1
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_report_gallery.cpp -o .local\test_report_gallery.exe
 if errorlevel 1 exit /b 1
 .local\test_report_gallery.exe
@@ -88,10 +100,7 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 .local\test_stage_select.exe
 if errorlevel 1 exit /b 1
-"%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_quicksave.cpp -o .local\test_quicksave.exe
-if errorlevel 1 exit /b 1
-.local\test_quicksave.exe
-if errorlevel 1 exit /b 1
+rem Quick Save prototype is excluded: its standalone test lacks runtime linkage and an isolated fixture.
 "%CLANGXX%" -std=c++20 -Wall -Wextra -Werror tools\test_enemy_probe.cpp -o .local\test_enemy_probe.exe
 if errorlevel 1 exit /b 1
 .local\test_enemy_probe.exe

@@ -25,7 +25,7 @@ Reference: local generated partitions 10, 16 and 91. Generated code and game ass
 - Guard active player, HP, native menu, relevant gameplay flags, known caller, readable and writable mapped memory. These are partial guards, not a complete cutscene/boss/quest-state detector.
 - Only known area IDs from the original teleporter table. Boss Rush excluded because it needs its dedicated mode. Unmapped areas, towers, non-teleporter rooms, story progression and boss replay are not supported yet. Stage name alone is not proof of a valid gameplay destination.
 - The UI reports submission, not arrival; verify stage/room in the existing diagnostics and verify movement, camera, collisions, enemy spawn and normal doors. If loading fails, stop and restart using disposable test data.
-- No generated files, saves or proprietary binaries are distributed. No release or merge until local build and real gameplay pass.
+- No generated files, saves or proprietary binaries are distributed. No promotion to main or release until local build and real gameplay pass. The consolidation candidate restores the native-only catalog and previous F1 interface; extended room IDs are not verified.
 
 ## Handoff and roadmap
 

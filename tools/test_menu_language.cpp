@@ -27,7 +27,9 @@ int main() {
     Check(MenuText(nullptr,true)==nullptr,"7 nulo seguro");
     // 8: chaves unicas (uma chave repetida faria a segunda traducao sumir em silencio)
     std::set<std::string_view> keys;
-    for(const auto& [key,value]:kMenuStringsEn) {
+    for(size_t i=0; kMenuStringsEn[i].first; ++i) {
+        const char* key = kMenuStringsEn[i].first;
+        const char* value = kMenuStringsEn[i].second;
         Check(keys.insert(key).second,"8 chave repetida");
         Check(value && *value,"9 ingles vazio");
     }

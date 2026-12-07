@@ -10,3 +10,5 @@
 - [ ] Cover supported original teleporter destinations before enabling release. Leave unknown maps, towers, Boss Rush and story/boss replay disabled until validated.
 
 No new dependencies. No merge or release until required evidence is available. Existing graphics roadmap remains unchanged. See [technical notes](../STAGE-SELECT.md) and [handoff](HANDOFF.md).
+
+Consolidation: native-only scope retained. Extended destination work is preserved in the archived main history; it is not an active candidate until evidence exists. Stage Select is now in standalone CI with assertions enabled in Release builds.

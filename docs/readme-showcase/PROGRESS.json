@@ -1,0 +1,662 @@
+{
+  "schema": 2,
+  "date": "2026-12-05",
+  "runtime_sha": "665b631db8bd8b460ff6190a239d7dd0e4380069",
+  "groups": {
+    "native": [
+      [
+        "N1",
+        "Native Xbox-to-Windows execution",
+        1,
+        0,
+        1,
+        "Guide Windows gameplay; handoff Release EXE/DLL at 1449e9c"
+      ],
+      [
+        "N2",
+        "Native save and title restart",
+        1,
+        0,
+        1,
+        "Guide documents title restart in game; save integrity remains pending"
+      ]
+    ],
+    "graphics": [
+      [
+        "G1",
+        "D3D12 and internal resolution / filtering",
+        1,
+        0,
+        1,
+        "Guide historical 4K / scaling"
+      ],
+      [
+        "G2",
+        "Shader disk cache",
+        1,
+        1,
+        0,
+        "Active renderer and Windows CTest"
+      ],
+      [
+        "G3",
+        "PNG, mipmaps and texture lookup",
+        1,
+        1,
+        0,
+        "Windows CTest and active paths"
+      ],
+      [
+        "G4",
+        "Stencil shadow",
+        1,
+        1,
+        0,
+        "Handoff WARP/grid tests; placement pending"
+      ],
+      [
+        "G5",
+        "Sharpening and spatial AA",
+        1,
+        0,
+        0,
+        "Active presentation shader, visual QA pending"
+      ],
+      [
+        "G6",
+        "Supersampling resolve",
+        1,
+        0,
+        0,
+        "Active present; source math test exists, latest execution not established"
+      ],
+      [
+        "G7",
+        "Draw distance / fog",
+        1,
+        1,
+        0,
+        "view_distance CTest"
+      ],
+      [
+        "G8",
+        "Gameplay FOV",
+        1,
+        0,
+        0,
+        "Handoff guarded native projection"
+      ],
+      [
+        "G9",
+        "4:3/16:9/16:10 scene aspect",
+        1,
+        0,
+        0,
+        "Presentation math and active viewport"
+      ],
+      [
+        "G10",
+        "16:10 native HUD and menu alignment",
+        0,
+        0,
+        0,
+        "HUD code has aspect correction; conflicting handoff entries and pending QA; partial"
+      ],
+      [
+        "G11",
+        "Scene/HUD separation",
+        0,
+        0,
+        0,
+        "Experimental scene copy; full separation and depth not complete"
+      ],
+      [
+        "G12",
+        "Moving water and clouds",
+        0,
+        0,
+        0,
+        "Issue #4; fix not established"
+      ]
+    ],
+    "controls": [
+      [
+        "C1",
+        "Keyboard and mouse remapping / wheel zoom",
+        1,
+        0,
+        0,
+        "Guide and current handoff; wheel inversion, cursor changes pending QA"
+      ],
+      [
+        "C2",
+        "Digital controller and deadzone",
+        1,
+        1,
+        0,
+        "dev_rules CTest; full analog profiles not included"
+      ],
+      [
+        "C3",
+        "PC button prompts",
+        1,
+        1,
+        0,
+        "pc_prompts CTest; live UI pending"
+      ],
+      [
+        "C4",
+        "XAudio2 stereo playback",
+        1,
+        0,
+        1,
+        "Guide reports working audio and partial DSP"
+      ],
+      [
+        "C5",
+        "Volume, mute and focus settings",
+        1,
+        0,
+        0,
+        "Guide and menu parity"
+      ]
+    ],
+    "camera": [
+      [
+        "H1",
+        "Native/custom/free camera",
+        1,
+        0,
+        0,
+        "Current handoff: orbital mode removed; five modes remain"
+      ],
+      [
+        "H2",
+        "HUD scaling and visibility",
+        1,
+        0,
+        0,
+        "hud.cpp; scope limited"
+      ],
+      [
+        "H3",
+        "Native minimap / zoom",
+        1,
+        0,
+        0,
+        "Guide and handoff; live QA pending"
+      ]
+    ],
+    "mods": [
+      [
+        "M1",
+        "PT-BR localization and dubbing",
+        1,
+        1,
+        1,
+        "Guide historical gameplay; local translation tests reported"
+      ],
+      [
+        "M2",
+        "HD4K and title textures",
+        1,
+        1,
+        1,
+        "Guide historical gameplay; texture lookup tests"
+      ],
+      [
+        "M3",
+        "Local mods and PS2 prompts",
+        1,
+        0,
+        0,
+        "Guide documents loader and icon pack"
+      ]
+    ],
+    "diagnostics": [
+      [
+        "D1",
+        "F1 six tabs / 22 pages",
+        1,
+        0,
+        1,
+        "menu_layout.h; earlier owner F1 confirmation in handoff"
+      ],
+      [
+        "D2",
+        "Menu language and search",
+        1,
+        1,
+        0,
+        "Guide reports headless tests; labels pending"
+      ],
+      [
+        "D3",
+        "Capture path and reporting",
+        1,
+        1,
+        0,
+        "capture_path CTest, F3/F8 documented"
+      ],
+      [
+        "D4",
+        "Source-level QA pipeline",
+        1,
+        1,
+        null,
+        "Exact-head regression workflows"
+      ],
+      [
+        "D5",
+        "Workflow security",
+        1,
+        1,
+        null,
+        "Exact-head zizmor; actual alert review not certified"
+      ]
+    ],
+    "gameplay": [
+      [
+        "P1",
+        "Enemy HP modifier",
+        1,
+        0,
+        1,
+        "Guide historical 185 to 925 example"
+      ],
+      [
+        "P2",
+        "Godmode and damage presets",
+        1,
+        1,
+        0,
+        "Guide isolated arena; damage_rules CTest"
+      ],
+      [
+        "P3",
+        "Enemy size and random rolls",
+        1,
+        1,
+        0,
+        "Guide records tests, live pending"
+      ],
+      [
+        "P4",
+        "Drops and Innocent Devil crystals",
+        1,
+        1,
+        0,
+        "Guide reports automated/log evidence"
+      ],
+      [
+        "P5",
+        "Speedhack",
+        1,
+        1,
+        0,
+        "Guide measured clocks 0.5–2x; full range not certified"
+      ],
+      [
+        "P6",
+        "Fairy contact guard",
+        1,
+        1,
+        0,
+        "fairy_push.cpp, fairy_push CTest; fork gameplay not credited"
+      ],
+      [
+        "P7",
+        "Native Stage Select",
+        1,
+        1,
+        0,
+        "Native rules and stage_select CTest; live warp pending"
+      ],
+      [
+        "P8",
+        "Native PC save/load wording",
+        1,
+        0,
+        0,
+        "Handoff implementation; live wording pending"
+      ]
+    ],
+    "distribution": [
+      [
+        "R1",
+        "Public kit tool and license notices",
+        1,
+        1,
+        null,
+        "Source-only packaging/hygiene check; real package pending"
+      ],
+      [
+        "R2",
+        "RecompLauncher manifest",
+        1,
+        1,
+        null,
+        "Current format 1 JSON and historical schema test"
+      ],
+      [
+        "R3",
+        "Clean install / upgrade",
+        0,
+        0,
+        null,
+        "Issue #22; actual package verification pending"
+      ],
+      [
+        "R4",
+        "Authorized release asset / digest",
+        0,
+        0,
+        null,
+        "No final release bytes approved"
+      ]
+    ],
+    "build": [
+      [
+        "B1",
+        "Pinned SDK and Windows build tooling",
+        1,
+        0,
+        null,
+        "CMake and handoff e0de3e4 build"
+      ],
+      [
+        "B2",
+        "Windows and Linux source regressions",
+        1,
+        1,
+        null,
+        "Exact-head regression run 47544899483"
+      ],
+      [
+        "B3",
+        "Python helpers",
+        1,
+        1,
+        null,
+        "Exact-head run 47544899476"
+      ],
+      [
+        "B4",
+        "Advanced quality",
+        1,
+        1,
+        null,
+        "Exact-head run 47544899886; applicable executed jobs only"
+      ]
+    ]
+  },
+  "optional": [
+    [
+      "Temporal reconstruction / TAA / FSR / DLSS",
+      "Prototypes excluded"
+    ],
+    [
+      "HDR / frame generation / AO / DXR",
+      "Incomplete or pending"
+    ],
+    [
+      "Advanced materials and HD movies",
+      "Partial or pending"
+    ],
+    [
+      "Save states",
+      "Not implemented; preference-only Quick Save disabled"
+    ],
+    [
+      "Linux / Proton gameplay",
+      "Not homologated"
+    ],
+    [
+      "Full analog profiles / dynamic glyphs / Xbox DSP",
+      "Partial"
+    ],
+    [
+      "Mortvia independent in-game survey (#19)",
+      "Synthetic fork fixture only; research, not a campaign gate"
+    ]
+  ],
+  "gates": [
+    {
+      "criterion": "Integration into development with preserved ancestry and review",
+      "accepted": false
+    },
+    {
+      "criterion": "Exact final candidate CI and security findings reviewed",
+      "accepted": false
+    },
+    {
+      "criterion": "Native Windows build and linkage at final candidate",
+      "accepted": false
+    },
+    {
+      "criterion": "Complete campaign and save isolation",
+      "accepted": false
+    },
+    {
+      "criterion": "Rendering defects and performance acceptance",
+      "accepted": false
+    },
+    {
+      "criterion": "Authorized public package and clean install",
+      "accepted": false
+    },
+    {
+      "criterion": "Release owner approval and provenance",
+      "accepted": false
+    }
+  ],
+  "cards": [
+    [
+      "nav-play",
+      "Play on Windows",
+      "release",
+      null,
+      "Installation and downloads",
+      "Original Xbox USA copy required",
+      "Open installation"
+    ],
+    [
+      "nav-status",
+      "Development status",
+      "development",
+      "all",
+      "Implementation, tests and live evidence",
+      "Release approval is separate",
+      "View progress"
+    ],
+    [
+      "nav-docs",
+      "Guides & documentation",
+      "documentation",
+      null,
+      "Player and developer references",
+      "Controls, mods and build tools",
+      "Explore guides"
+    ],
+    [
+      "nav-community",
+      "Community & contributions",
+      "community",
+      null,
+      "Discord, issues and pull requests",
+      "Testing, review and research",
+      "Get involved"
+    ],
+    [
+      "feature-native",
+      "Native execution",
+      "technology",
+      "native",
+      "Static x86 AOT / Windows runtime",
+      "Campaign and save QA pending",
+      "View architecture"
+    ],
+    [
+      "feature-graphics",
+      "Graphics",
+      "technology",
+      "graphics",
+      "D3D12, cache, PNG, AA, FOV",
+      "Water / HUD acceptance pending",
+      "Rendering investigation"
+    ],
+    [
+      "feature-controls",
+      "Controls & audio",
+      "gaming",
+      "controls",
+      "Keyboard, mouse, SDL3, XAudio2",
+      "Input and audio QA pending",
+      "View controls"
+    ],
+    [
+      "feature-camera",
+      "Camera & HUD",
+      "gaming",
+      "camera",
+      "Native/custom/free camera, minimap",
+      "Orbital removed; visual QA pending",
+      "View camera guide"
+    ],
+    [
+      "feature-mods",
+      "Mods & localization",
+      "projects",
+      "mods",
+      "PT-BR, HD4K, local mods",
+      "Historical gameplay evidence",
+      "Explore modding"
+    ],
+    [
+      "feature-diagnostics",
+      "Diagnostics & QA",
+      "research",
+      "diagnostics",
+      "F1, diagnostics and source checks",
+      "Native acceptance remains open",
+      "View quality policy"
+    ],
+    [
+      "feature-distribution",
+      "Distribution",
+      "release",
+      "distribution",
+      "Manifest and public kit tools",
+      "Clean final install pending",
+      "View release process"
+    ],
+    [
+      "feature-build",
+      "Build & development",
+      "development",
+      "build",
+      "Pinned SDK and Windows tooling",
+      "Source tests on Linux and Windows",
+      "Build from source"
+    ],
+    [
+      "evidence-localization",
+      "Localization & HD4K",
+      "gaming",
+      [
+        "M1",
+        "M2"
+      ],
+      "Historical gameplay documented",
+      "Exact tested revision unavailable",
+      "View scoped evidence"
+    ],
+    [
+      "evidence-menu",
+      "Developer menu",
+      "development",
+      [
+        "D1",
+        "D2"
+      ],
+      "Six tabs, 22 pages, EN toggle",
+      "Prior F1 confirmation; label fit pending",
+      "View documented test"
+    ],
+    [
+      "evidence-rendering",
+      "Rendering",
+      "technology",
+      "graphics",
+      "Active D3D12 implementation",
+      "Visual defects and QA remain",
+      "Open rendering issue"
+    ],
+    [
+      "evidence-gameplay",
+      "Gameplay",
+      "gaming",
+      "gameplay",
+      "Fairy guard and native Stage Select",
+      "Campaign acceptance remains open",
+      "Open gameplay issue"
+    ],
+    [
+      "evidence-linux",
+      "Linux / Proton",
+      "research",
+      null,
+      "Source tests are not gameplay",
+      "Unverified; optional platform",
+      "View platform limits"
+    ],
+    [
+      "evidence-launcher",
+      "RecompLauncher",
+      "release",
+      [
+        "R2",
+        "R3"
+      ],
+      "Format 1 schema / correct EXE",
+      "Actual installation pending",
+      "View manifest"
+    ],
+    [
+      "ecosystem-ccod",
+      "Curse of Darkness",
+      "gaming",
+      "all",
+      "Original Xbox / native Windows",
+      "Candidate evidence, not release",
+      "Explore CCOD"
+    ],
+    [
+      "ecosystem-cdos",
+      "Dawn of Sorrow",
+      "gaming",
+      null,
+      "Nintendo DS",
+      "See its own progress dashboard",
+      "Explore CDOS"
+    ],
+    [
+      "ecosystem-caos",
+      "Aria of Sorrow",
+      "gaming",
+      null,
+      "Game Boy Advance",
+      "See its own progress dashboard",
+      "Explore CAOS"
+    ],
+    [
+      "ecosystem-csotn",
+      "Symphony of the Night",
+      "gaming",
+      null,
+      "Sega Saturn",
+      "See its own progress dashboard",
+      "Explore CSOTN"
+    ]
+  ]
+}

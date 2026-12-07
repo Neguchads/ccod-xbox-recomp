@@ -1,16 +1,7 @@
 {
   "format": 1,
-  "game": {
-    "id": "castlevania-cod-recomp",
-    "name": "Castlevania: Curse of Darkness — Recomp",
-    "short_name": "Castlevania COD Recomp",
-    "description": "Experimental Windows port of Castlevania: Curse of Darkness (Xbox, 2005) by static recompilation. Runs natively on Windows without an emulator. Bring your own Xbox copy.",
-    "developer": "Neguchads",
-    "author_url": "https://github.com/Neguchads",
-    "source_url": "https://github.com/Neguchads/ccod-xbox-recomp",
-    "license": "MIT",
-    "license_url": "https://github.com/Neguchads/ccod-xbox-recomp/blob/main/LICENSE"
-  },
+  "name": "Castlevania: Curse of Darkness Recomp",
+  "repo": "Neguchads/ccod-xbox-recomp",
   "assets": [
     {
       "name": "CastlevaniaCOD-Recomp-Windows.zip",
@@ -23,11 +14,17 @@
       "required": true
     }
   ],
-  "requirements": {
-    "os": "Windows 10 or later",
-    "directx": "DirectX 12 capable GPU",
-    "storage_mb": 200,
-    "notes": "Requires a legal Xbox copy of Castlevania: Curse of Darkness. Game assets (XBE, ROM, textures, audio) are NOT included."
+  "start": {
+    "program": ["CastlevaniaCOD.exe"]
+  },
+  "folders": {
+    "saves": [{"path": "{install}/hdd"}],
+    "logs": [{"path": "{install}/logs"}]
+  },
+  "system": {
+    "windows": {
+      "graphics": {"d3d12": "12"}
+    }
   },
   "launch": {
     "executable": "CastlevaniaCOD-Recomp.exe",

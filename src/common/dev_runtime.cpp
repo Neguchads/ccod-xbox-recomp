@@ -16,6 +16,7 @@
 #include "kernel/kernel.h"
 #include "dev_runtime.h"
 #include "dev_rules.h"
+#include "view_distance_rules.h"
 #include "menu_input.h"
 #include "guest_memory_guard.h"
 #include "translation_pack_rules.h"
@@ -110,10 +111,16 @@ std::vector<Binding> Bindings() { std::lock_guard lock(input_lock); return bindi
 void BeginBinding(int index) { binding_capture.store(index); }
 void SetBinding(int index, int key) {
     std::lock_guard lock(input_lock);
-    if (index >= 0 && size_t(index) < bindings.size() && key > 0 && key < 256 &&
+    if (index >= 0 && size_t(index) < bindings.size() && key >= 0 && key < 256 &&
         key != VK_F1 && key != VK_F8 && key != VK_F9 && key != VK_ESCAPE) bindings[size_t(index)].key = key;
 }
+void ClearBindings() {
+    binding_capture.store(-1);
+    std::lock_guard lock(input_lock);
+    for (auto& binding : bindings) binding.key = 0;
+}
 void ResetBindings() {
+    binding_capture.store(-1);
     constexpr int defaults[]{VK_SPACE,'E',VK_LBUTTON,VK_RBUTTON,'Q','R',VK_SHIFT,VK_CONTROL,'P',VK_TAB,
         'W','S','A','D',VK_UP,VK_DOWN,VK_LEFT,VK_RIGHT,VK_RETURN};
     for(size_t i=0;i<std::size(defaults);++i) SetBinding(int(i),defaults[i]);
@@ -154,11 +161,16 @@ void Load(const void* raw) {
     mouse_camera.store(table["mouse_camera"].value_or(true));
     invert_mouse_x.store(table["invert_mouse_x"].value_or(true));
     invert_mouse_y.store(table["invert_mouse_y"].value_or(false));
+    invert_mouse_wheel.store(table["invert_mouse_wheel"].value_or(false));
     invert_stick_x.store(table["invert_stick_x"].value_or(false));
+    invert_stick_y.store(table["invert_stick_y"].value_or(false));
+    stick_deadzone_percent.store(std::clamp(table["stick_deadzone_percent"].value_or(0), 0, 30));
     controller_shortcut.store(table["controller_menu_shortcut"].value_or(true));
     minimap_enabled.store(table["minimap_enabled"].value_or(true));
     minimap_rotating.store(table["minimap_rotating"].value_or(true));
     ptbr_enabled.store(table["ptbr_enabled"].value_or(false));
+    const float map_zoom=table["minimap_zoom"].value_or(1.0f);
+    minimap_zoom.store(std::isfinite(map_zoom) ? std::clamp(map_zoom,1.0f,4.0f) : 1.0f);
     const float map_scale=table["minimap_scale"].value_or(1.0f);
     const float map_opacity=table["minimap_opacity"].value_or(.8f);
     minimap_scale.store(std::isfinite(map_scale) ? std::clamp(map_scale,.6f,1.6f) : 1.0f);
@@ -177,6 +189,7 @@ void Load(const void* raw) {
     game_menu_live.store(false);
     // chave nova: a antiga (pause_with_menu, padrao ligado) fica ignorada e o jogo passa a rodar com o menu
     pause_with_menu.store(table["menu_pauses_game"].value_or(false));
+    pause_unfocused.store(table["pause_unfocused"].value_or(false));
     // so troca quando a chave existe: perfil antigo ou vanilla nao muda o idioma das ferramentas
     if(const auto language=table["menu_language"].value<std::string>()) menu_english.store(MenuLanguageIsEnglish(*language));
     damage_taken.store(ClampDamageFactor(table["damage_taken"].value_or(1.0f)));
@@ -210,7 +223,7 @@ void Load(const void* raw) {
     infinite_mp.store(table["infinite_mp"].value_or(false));
     mute_unfocused.store(table["mute_unfocused"].value_or(false));
     hud_hide_delay.store(std::isfinite(hide_delay) ? std::clamp(hide_delay,.2f,5.0f) : 1.0f);
-    camera_mode.store(std::clamp(table["camera_mode"].value_or(0),0,5));
+    camera_mode.store(std::clamp(table["camera_mode"].value_or(0),0,4));
     auto setting=[&](const char* key,float fallback,float minimum,float maximum) {
         const float value=table[key].value_or(fallback);
         return std::isfinite(value) ? std::clamp(value,minimum,maximum) : fallback;
@@ -226,15 +239,26 @@ void Load(const void* raw) {
     brightness.store(setting("brightness",0,-.3f,.3f));
     contrast.store(setting("contrast",1,.5f,1.5f));
     saturation.store(setting("saturation",1,0,2));
+    presentation_antialias.store(std::clamp(table["presentation_antialias"].value_or(0),0,3));
+    presentation_aspect.store(std::clamp(table["presentation_aspect"].value_or(0),0,3));
+    sharpening.store(setting("presentation_sharpening",kDefaultSharpening,0,100));
     show_fps.store(table["show_fps"].value_or(false));
     character_shadow.store(table["character_shadow"].value_or(false));
+    gameplay_fov_percent.store(std::clamp(table["gameplay_fov_percent"].value_or(100),100,200));
+    draw_distance_percent.store(cod_view::DistancePreset(table["draw_distance_percent"].value_or(100), cod_view::kDrawDistances));
+    fog_distance_percent.store(cod_view::DistancePreset(table["fog_distance_percent"].value_or(100), cod_view::kFogDistances));
     fps_corner.store(std::clamp(table["fps_corner"].value_or(1),0,3));
     sensitivity.store(std::clamp(table["mouse_sensitivity"].value_or(.012f), .001f, .1f));
-    shader.store(std::clamp(table["post_shader"].value_or(0), 0, 2));
+    camera_zoom_speed.store(std::clamp(table["camera_zoom_speed"].value_or(.1f), .01f, .5f));
+    shader.store(std::clamp(table["post_shader"].value_or(0), 0, 3));
     godmode.store(table["godmode"].value_or(false));
     fairy_no_push_hector.store(table["fairy_no_push_hector"].value_or(false));
     // Quick Save automato
+<<<<<<< HEAD
     quicksave_enabled.store(table["quicksave_enabled"].value_or(false));
+=======
+    quicksave_enabled.store(false); // Campaign state is not serialized by this prototype.
+>>>>>>> development
     quicksave_interval_ms.store(table["quicksave_interval_ms"].value_or(300000u));
     quicksave_slot.store(table["quicksave_slot"].value_or(0u));
     const float saved_speed=table["game_speed"].value_or(1.0f);
@@ -271,7 +295,10 @@ void Save(void* raw) {
     table.insert_or_assign("mouse_camera", mouse_camera.load());
     table.insert_or_assign("invert_mouse_x",invert_mouse_x.load());
     table.insert_or_assign("invert_mouse_y",invert_mouse_y.load());
+    table.insert_or_assign("invert_mouse_wheel",invert_mouse_wheel.load());
     table.insert_or_assign("invert_stick_x",invert_stick_x.load());
+    table.insert_or_assign("invert_stick_y",invert_stick_y.load());
+    table.insert_or_assign("stick_deadzone_percent",stick_deadzone_percent.load());
     table.insert_or_assign("controller_menu_shortcut", controller_shortcut.load());
     table.insert_or_assign("minimap_enabled",minimap_enabled.load());
     table.insert_or_assign("minimap_rotating",minimap_rotating.load());
@@ -279,6 +306,7 @@ void Save(void* raw) {
     table.insert_or_assign("game_menu_scale",game_menu_scale.load());
     table.insert_or_assign("game_menu_live",game_menu_live.load());
     table.insert_or_assign("menu_pauses_game",pause_with_menu.load());
+    table.insert_or_assign("pause_unfocused",pause_unfocused.load());
     table.insert_or_assign("menu_language",std::string(MenuLanguageKey(menu_english.load())));
     table.insert_or_assign("damage_taken",damage_taken.load());
     table.insert_or_assign("devil_damage_taken",devil_damage_taken.load());
@@ -305,7 +333,11 @@ void Save(void* raw) {
     table.insert_or_assign("brightness",brightness.load());
     table.insert_or_assign("contrast",contrast.load());
     table.insert_or_assign("saturation",saturation.load());
+    table.insert_or_assign("presentation_antialias",presentation_antialias.load());
+    table.insert_or_assign("presentation_aspect",presentation_aspect.load());
+    table.insert_or_assign("presentation_sharpening",sharpening.load());
     table.insert_or_assign("mute_unfocused",mute_unfocused.load());
+    table.insert_or_assign("minimap_zoom",minimap_zoom.load());
     table.insert_or_assign("minimap_scale",minimap_scale.load());
     table.insert_or_assign("minimap_opacity",minimap_opacity.load());
     table.insert_or_assign("minimap_x",minimap_x.load());table.insert_or_assign("minimap_y",minimap_y.load());
@@ -325,13 +357,21 @@ void Save(void* raw) {
     table.insert_or_assign("camera_roll",camera_roll.load());
     table.insert_or_assign("show_fps",show_fps.load());
     table.insert_or_assign("character_shadow",character_shadow.load());
+    table.insert_or_assign("gameplay_fov_percent",gameplay_fov_percent.load());
+    table.insert_or_assign("draw_distance_percent",draw_distance_percent.load());
+    table.insert_or_assign("fog_distance_percent",fog_distance_percent.load());
     table.insert_or_assign("fps_corner",fps_corner.load());
     table.insert_or_assign("mouse_sensitivity", sensitivity.load());
+    table.insert_or_assign("camera_zoom_speed", camera_zoom_speed.load());
     table.insert_or_assign("post_shader", shader.load());
     table.insert_or_assign("godmode",godmode.load());
     table.insert_or_assign("fairy_no_push_hector",fairy_no_push_hector.load());
     // Quick Save automato
+<<<<<<< HEAD
     table.insert_or_assign("quicksave_enabled",quicksave_enabled.load());
+=======
+    table.insert_or_assign("quicksave_enabled",false);
+>>>>>>> development
     table.insert_or_assign("quicksave_interval_ms",quicksave_interval_ms.load());
     table.insert_or_assign("quicksave_slot",quicksave_slot.load());
     table.insert_or_assign("game_speed",speed.load());
@@ -411,9 +451,11 @@ void RestoreVanilla() {
     defaults.insert_or_assign("master_volume",.8f);defaults.insert_or_assign("audio_balance",0.0f);
     defaults.insert_or_assign("muted",false);defaults.insert_or_assign("keyboard_enabled",true);
     defaults.insert_or_assign("mouse_camera",true);defaults.insert_or_assign("invert_mouse_x",true);
-    defaults.insert_or_assign("invert_mouse_y",false);defaults.insert_or_assign("controller_menu_shortcut",true);
+    defaults.insert_or_assign("invert_mouse_y",false);defaults.insert_or_assign("invert_mouse_wheel",false);
+    defaults.insert_or_assign("controller_menu_shortcut",true);
     defaults.insert_or_assign("invert_stick_x",false);
     defaults.insert_or_assign("minimap_enabled",false);defaults.insert_or_assign("minimap_rotating",false);
+    defaults.insert_or_assign("minimap_zoom",1.0f);
     defaults.insert_or_assign("minimap_scale",1.0f);defaults.insert_or_assign("minimap_opacity",.8f);
     defaults.insert_or_assign("minimap_x",1.0f);defaults.insert_or_assign("minimap_y",0.0f);
     defaults.insert_or_assign("ptbr_enabled",false);defaults.insert_or_assign("hud_enabled",true);
@@ -422,14 +464,16 @@ void RestoreVanilla() {
     defaults.insert_or_assign("camera_distance",1.0f);defaults.insert_or_assign("camera_height",0.0f);
     defaults.insert_or_assign("camera_field",1.0f);defaults.insert_or_assign("camera_fly_speed",600.0f);
     defaults.insert_or_assign("orbit_smoothing",8.0f);defaults.insert_or_assign("mouse_sensitivity",.012f);
+    defaults.insert_or_assign("camera_zoom_speed",.1f);
     defaults.insert_or_assign("post_shader",0);defaults.insert_or_assign("game_speed",1.0f);
+    defaults.insert_or_assign("presentation_aspect",0);
     defaults.insert_or_assign("godmode",false);defaults.insert_or_assign("enabled_mods",toml::array{});
     Load(&defaults);ResetBindings();
     for(auto& cheat:Cheats())ToggleCheat(cheat,false);
     ReloadMods();SetSpeed(1.0f);SelectTextLanguage(1);selected_profile=0;
 }
 void ActivateDevProfile() {
-    minimap_enabled=true;minimap_rotating=true;minimap_scale=1.0f;minimap_opacity=.8f;
+    minimap_enabled=true;minimap_rotating=true;minimap_scale=1.0f;minimap_zoom=1.0f;minimap_opacity=.8f;
     hud_enabled=true;hud_always_visible=false;hud_scale=.5f;hud_quick_hide=true;hud_hide_delay=1.0f;
     // ptbr_enabled fica com SelectTextLanguage(2): ligar antes escondia a troca e as texturas PT-BR nao recarregavam.
     camera_mode=0;shader=0;
@@ -532,9 +576,9 @@ std::optional<fs::path> ModTexture(uint64_t hash) {
             if(SafeChild(Root()/"mods",textures))
                 for(const auto& entry:fs::directory_iterator(textures,ec)) {
                     if(entry.is_symlink(ec) || !entry.is_regular_file(ec)) continue;
-                    // DDS BC7 primeiro (comprimido na placa); BMP continua aceito.
+                    // Na mesma pasta: DDS BC7 > PNG > BMP; prioridade do PT-BR continua acima do formato.
                     const auto file=texture_lookup::ParseTextureFile(entry.path().filename().string());
-                    if(file) index.Add(file->hash,file->dds,entry.path());
+                    if(file) index.Add(file->hash,file->priority,entry.path());
                 }
             index.NextFolder();
         };
@@ -736,16 +780,49 @@ ReportPreview CurrentReportPreview() {
     std::lock_guard lock(report_lock);
     return report_preview;
 }
+void UpdateCursorVisibility() {
+    if (!window) return;
+    // Cursor VISÍVEL quando: menu aberto (UiCapturing) OU jogo sem foco
+    // Cursor ESCONDIDO quando: menu fechado E jogo com foco E teclado habilitado
+    bool should_show = UiCapturing() || !focus.load() || !keyboard || GetForegroundWindow() != window;
+    cursor_should_be_visible.store(should_show);
+    // ShowCursor retorna o contador anterior; chamamos ate o estado desejado ser atingido
+    int counter = 0;
+    if (should_show) {
+        while ((counter = ::ShowCursor(TRUE)) < 0) {}
+    } else {
+        while ((counter = ::ShowCursor(FALSE)) >= 0) {}
+    }
+}
 void Window(void* hwnd) {
     window = static_cast<HWND>(hwnd);
     RAWINPUTDEVICE device{1, 2, 0, window};
     if (!RegisterRawInputDevices(&device, 1, sizeof(device))) LOGE("input: mouse raw registration failed");
+    UpdateCursorVisibility();
 }
-void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1);std::lock_guard guard(input_lock);native_menu_key.Clear(); }
+void ShutdownInput() { ClipCursor(nullptr); ClearInput(); binding_capture.store(-1); std::lock_guard guard(input_lock); native_menu_key.Clear(); UpdateCursorVisibility(); }
 void RequestTitleRestart() { menu_open.store(false); if(window) PostMessageW(window,WM_APP+3,0,0); }
 bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
-    if (msg == WM_ACTIVATE) { focus.store(LOWORD(wp) != WA_INACTIVE); if (!focus) ShutdownInput(); }
+    if (msg == WM_ACTIVATE) {
+        const bool active = LOWORD(wp) != WA_INACTIVE;
+        focus.store(active);
+        if (!active) {
+            ShutdownInput();
+        }
+    }
+    if (msg == WM_SETFOCUS) {
+        focus.store(true);
+    }
     if (msg == WM_KILLFOCUS) { focus.store(false); ShutdownInput(); }
+    UpdateCursorVisibility();
+    if (msg == WM_MOUSEWHEEL && !UiCapturing() && keyboard && GameFocused()) {
+        const short delta = GET_WHEEL_DELTA_WPARAM(wp);
+        const float step = camera_zoom_speed.load() * (delta > 0 ? 1 : -1) * (dev::invert_mouse_wheel.load() ? -1 : 1);
+        float dist = camera_distance.load();
+        camera_distance.store(std::clamp(dist + step, 0.5f, 5.0f));
+        if (result) *result = 0;
+        return true;
+    }
     if (msg == WM_KEYDOWN && !(lp & (intptr_t(1)<<30))) {
         if (wp == VK_F1) { menu_open.store(!menu_open.load()); ShutdownInput(); return true; }
         if (wp == VK_ESCAPE && !UiCapturing()) {
@@ -758,6 +835,7 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
         }
         if (wp == VK_F8) { CaptureBug(); return true; }
         if (wp == VK_F9) { muted.store(!muted.load()); return true; }
+<<<<<<< HEAD
         if (wp == VK_F5) {
             uint32_t slot = quicksave_slot.load();
             if (QuickSave(slot, "hotkey-F5")) {
@@ -776,6 +854,9 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
             }
             return true;
         }
+=======
+        // F5/F12 are not campaign save/load shortcuts: the prototype is settings-only.
+>>>>>>> development
     }
     int key = -1;
     bool down = false;
@@ -784,9 +865,20 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
     if (msg == WM_KEYDOWN || msg == WM_KEYUP || msg == WM_SYSKEYUP) { key = int(wp); down = msg == WM_KEYDOWN; }
     if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) { key = VK_LBUTTON; down = msg == WM_LBUTTONDOWN; }
     if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) { key = VK_RBUTTON; down = msg == WM_RBUTTONDOWN; }
+    if (msg == WM_MBUTTONDOWN || msg == WM_MBUTTONUP) { key = VK_MBUTTON; down = msg == WM_MBUTTONDOWN; }
+    const bool side_button = msg == WM_XBUTTONDOWN || msg == WM_XBUTTONUP;
+    if (side_button) {
+        key = HIWORD(wp) == XBUTTON1 ? VK_XBUTTON1 : VK_XBUTTON2;
+        down = msg == WM_XBUTTONDOWN;
+    }
     if (key > 0 && key < 256) {
         int capture = binding_capture.load();
-        if (down && capture >= 0) { SetBinding(capture, key); binding_capture.store(-1); return true; }
+        if (down && capture >= 0) {
+            SetBinding(capture, key);
+            binding_capture.store(-1);
+            if (side_button && result) *result = TRUE;
+            return true;
+        }
         keys[size_t(key)].store(down);
     }
     if (msg == WM_INPUT && !UiCapturing() && (mouse_camera || camera_mode==4 || camera_mode==5)) {
@@ -818,14 +910,17 @@ void Pad(int port, input::Pad& pad) {
     ProcessControllerShortcut(pad);
     // depois dos atalhos (L3+R3, volta ao titulo), que leem os botoes fisicos
     pad = RemapPad(pad, ControllerMapping());
-    pad.rx = dev_rules::InvertAxis(pad.rx, invert_stick_x.load());
+    const int deadzone = stick_deadzone_percent.load();
+    pad.lx = dev_rules::StickDeadzone(pad.lx, deadzone);
+    pad.ly = dev_rules::StickDeadzone(pad.ly, deadzone);
+    pad.rx = dev_rules::InvertAxis(dev_rules::StickDeadzone(pad.rx, deadzone), invert_stick_x.load());
+    pad.ry = dev_rules::InvertAxis(dev_rules::StickDeadzone(pad.ry, deadzone), invert_stick_y.load());
     if (UiCapturing()) {
         // Menu aberto: botoes ficam com o menu; analogicos seguem andando e girando a camera.
         const bool blocked=CharacterChoosing() || !GameFocused();
         MenuGamePad(pad,blocked);
         if(menu_adjusting.load()) { pad.lx=0;pad.ly=0; }
         if(!blocked && camera_live && camera_mode==4) FreeCameraInput(pad,false,false,false,false,false,false,0,0);
-        else if(!blocked && camera_live && camera_mode==5) OrbitCameraInput(pad,0,0);
         return;
     }
     if(camera_mode==4 && camera_live) {
@@ -838,8 +933,6 @@ void Pad(int port, input::Pad& pad) {
         }
         return;
     }
-    const bool orbital=camera_mode==5 && camera_live;
-    if(orbital) OrbitCameraInput(pad,mouse_x.exchange(0),mouse_y.exchange(0));
     if (!keyboard || GetForegroundWindow() != window) return;
     std::lock_guard lock(input_lock);
     pad.connected = true;
@@ -863,7 +956,17 @@ void Pad(int port, input::Pad& pad) {
         ry = dev_rules::MouseAxis(mouse_y.exchange(0), sensitivity.load(), invert_mouse_y.load());
         last = now;
     }
-    if (!orbital && mouse_camera && (rx || ry)) { pad.rx = rx; pad.ry = ry; }
+    // Mouse camera control in all modes when enabled
+    if (mouse_camera && (rx || ry)) { pad.rx = rx; pad.ry = ry; }
+}
+bool PresentationWidescreen() {
+    return cod_view::AspectWidescreen(presentation_aspect.load(), app::Widescreen());
+}
+float PresentationAspect() {
+    return cod_view::AspectWidthOverHeight(presentation_aspect.load(), app::Widescreen());
+}
+float PresentationProjectionScaleX() {
+    return cod_view::AspectProjectionScale(presentation_aspect.load(), app::Widescreen(), presentation_boot_aspect.load());
 }
 void Initialize() {
     ReloadMods(); ReloadCheats();
@@ -871,6 +974,7 @@ void Initialize() {
     menu_open.store(std::getenv("COD_DEV_MENU") != nullptr);
     texture_dump.store(std::getenv("COD_DEV_DUMP") != nullptr);
 
+<<<<<<< HEAD
     // Wire the graphics pipeline (TAA / FSR / HDR / DXR / DLSS) into the D3D12
     // Present hook.  The hook runs on the first Present (device is ready by then)
     // and on every frame after that.
@@ -939,6 +1043,12 @@ void TestQuickSave() {
     LOGR("test quicksave: structure OK (no game loaded, saves disabled)");
 }
 
+=======
+    // Experimental renderer is not registered with the pinned SDK.
+}
+bool ConsumeTestRequest() { return std::getenv("COD_DEV_SELFTEST") != nullptr; }
+// Quick Save prototype requires a dedicated isolated fixture, not a live-game self-test.
+>>>>>>> development
 void RunIntegrationChecks() {
     if (!ConsumeTestRequest() || !kernel::g_base) return;
     static bool ran=false;
@@ -948,13 +1058,18 @@ void RunIntegrationChecks() {
     toml::table saved;Save(&saved);
     toml::table altered=saved;
     altered.insert_or_assign("master_volume",.25f);
-    altered.insert_or_assign("post_shader",1);
+    altered.insert_or_assign("gameplay_fov_percent",150);
+    altered.insert_or_assign("post_shader",3);
+    altered.insert_or_assign("presentation_antialias",3);
+    altered.insert_or_assign("presentation_aspect",3);
+    altered.insert_or_assign("presentation_sharpening",65.0f);
     altered.insert_or_assign("menu_x",123.0f);
     altered.insert_or_assign("menu_opacity",.65f);
     altered.insert_or_assign("invert_mouse_x",false);
     altered.insert_or_assign("invert_mouse_y",true);altered.insert_or_assign("invert_stick_x",true);
     altered.insert_or_assign("bind_10",int('I'));
     altered.insert_or_assign("minimap_enabled",false);
+    altered.insert_or_assign("minimap_zoom",2.5f);
     altered.insert_or_assign("minimap_scale",1.25f);
     altered.insert_or_assign("minimap_opacity",.6f);altered.insert_or_assign("minimap_x",.25f);altered.insert_or_assign("minimap_y",.75f);
     altered.insert_or_assign("minimap_rotating",false);
@@ -982,9 +1097,9 @@ void RunIntegrationChecks() {
     altered.insert_or_assign("camera_fly_speed",800.0f);
     altered.insert_or_assign("menu_language","en");
     Load(&altered);
-    bool settings_ok=volume.load()==.25f && shader.load()==1 && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
+    bool settings_ok=volume.load()==.25f && shader.load()==3 && presentation_antialias.load()==3 && presentation_aspect.load()==3 && gameplay_fov_percent.load()==150 && sharpening.load()==65.0f && menu_preferences.x==123 && menu_preferences.opacity==.65f &&
         !invert_mouse_x.load() && invert_mouse_y.load() && invert_stick_x.load() && Bindings()[10].key=='I' &&
-        !minimap_enabled.load() && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
+        !minimap_enabled.load() && minimap_zoom.load()==2.5f && minimap_scale.load()==1.25f && minimap_opacity.load()==.6f &&
         minimap_x.load()==.25f && minimap_y.load()==.75f &&
         !hud_enabled.load() && hud_always_visible.load() && hud_scale.load()==.75f && hud_quick_hide.load() && hud_hide_delay.load()==.5f &&
         camera_mode.load()==3 && camera_distance.load()==1.2f && camera_height.load()==60 && camera_field.load()==1.1f && camera_fly_speed.load()==800 &&
@@ -995,6 +1110,10 @@ void RunIntegrationChecks() {
         drop_rate.load()==3 && crystal_amount.load()==kMaxCrystalAmount && random_drops.load() && item_scale.load()==.5f &&
         menu_english.load();
     toml::table roundtrip;Save(&roundtrip);
+    settings_ok=settings_ok && roundtrip["presentation_antialias"].value_or(0)==3 &&
+        roundtrip["presentation_aspect"].value_or(0)==3 &&
+        roundtrip["presentation_sharpening"].value_or(0.0f)==65.0f &&
+        roundtrip["gameplay_fov_percent"].value_or(0)==150;
     settings_ok=settings_ok && roundtrip["menu_language"].value_or(std::string{})=="en";
     settings_ok=settings_ok && roundtrip["controller_map"].value_or(std::string{})=="1,0,2,3,4,5,6,7,8,9,10,11,12,13,14,15";
     settings_ok=settings_ok && roundtrip["gold_gain"].value_or(0.0f)==3 && roundtrip["free_shopping"].value_or(false) &&
@@ -1006,7 +1125,7 @@ void RunIntegrationChecks() {
         roundtrip["character_shadow"].value_or(false);
     settings_ok=settings_ok && roundtrip["menu_x"].value_or(0.0f)==123 && roundtrip["menu_opacity"].value_or(0.0f)==.65f;
     settings_ok=settings_ok && !roundtrip["minimap_enabled"].value_or(true) &&
-        roundtrip["minimap_scale"].value_or(0.0f)==1.25f && roundtrip["minimap_opacity"].value_or(0.0f)==.6f &&
+        roundtrip["minimap_zoom"].value_or(0.0f)==2.5f && roundtrip["minimap_scale"].value_or(0.0f)==1.25f && roundtrip["minimap_opacity"].value_or(0.0f)==.6f &&
         roundtrip["minimap_x"].value_or(0.0f)==.25f && roundtrip["minimap_y"].value_or(0.0f)==.75f;
     settings_ok=settings_ok && !roundtrip["hud_enabled"].value_or(true) && roundtrip["hud_always_visible"].value_or(false) &&
         roundtrip["hud_scale"].value_or(0.0f)==.75f && roundtrip["hud_quick_hide"].value_or(false) &&
@@ -1054,6 +1173,7 @@ void RunIntegrationChecks() {
     CaptureBug();
 }
 
+<<<<<<< HEAD
 // expose final output texture to the SDK's D3D12 Present hook
 ID3D12Resource* dev_render_pipeline_get_final_output() {
     return dev::render::RenderPipelineGet().GetFinalOutput();
@@ -1070,6 +1190,19 @@ std::error_code EnsureQuickSaveDir() {
     return ec;
 }
 
+=======
+// ---------- Quick Save: 10 slots em hdd/quicksave/ ----------
+namespace {
+constexpr char kQuickSaveDir[] = "hdd/quicksave";
+constexpr char kQuickSaveMeta[] = "meta.toml";
+
+std::error_code EnsureQuickSaveDir() {
+    std::error_code ec;
+    fs::create_directories(Root()/kQuickSaveDir, ec);
+    return ec;
+}
+
+>>>>>>> development
 fs::path QuickSavePath(uint32_t slot) {
     return Root()/kQuickSaveDir/(std::string("slot")+std::to_string(slot)+".toml");
 }
@@ -1222,10 +1355,17 @@ bool QuickSaveDelete(uint32_t slot) {
 
 // Le o stage/room atuais da memoria do jogo (enderecos conhecidos do XBE).
 bool ReadStageRoom(uint32_t& stage, uint32_t& room) {
+<<<<<<< HEAD
     if (!kernel::g_base) return false;
     return dev::ReadableGuestRange(kernel::g_base, 0xB234F4, 8) &&
         std::memcpy(&stage, kernel::g_base + 0xB234F4, 4), true &&
         std::memcpy(&room, kernel::g_base + 0xB234F5, 4), true;
+=======
+    if (!dev::ReadableGuestRange(kernel::g_base, 0xB234F4, 2)) return false;
+    stage = kernel::g_base[0xB234F4];
+    room = kernel::g_base[0xB234F5];
+    return true;
+>>>>>>> development
 }
 
 // Atualiza o ultimo stage/room conhecidos. Chamada a cada quadro pelo loop principal.
@@ -1241,6 +1381,7 @@ void QuickSaveTrackStageRoom(uint32_t stage, uint32_t room) {
 
 // Auto-save: chamada a cada quadro pelo loop principal.
 void QuickSaveAuto() {
+<<<<<<< HEAD
     if (!quicksave_enabled.load()) return;
     if (!kernel::g_base) return;
 
@@ -1269,10 +1410,14 @@ void QuickSaveAuto() {
         quicksave_last_room.store(cur_room);
         LOGR("quicksave: auto-saved slot %u stage=%u room=%u", slot, cur_stage, cur_room);
     }
+=======
+    // Disabled: the current serializer stores preferences, not game state.
+>>>>>>> development
 }
 
 // Carrega o ultimo quick save automatico ao iniciar o jogo (se habilitado).
 bool QuickLoadAuto() {
+<<<<<<< HEAD
     if (!quicksave_enabled.load()) {
         LOGR("quickload: auto-load disabled");
         return false;
@@ -1280,6 +1425,9 @@ bool QuickLoadAuto() {
     uint32_t slot = quicksave_slot.load();
     LOGR("quickload: auto-loading slot %u", slot);
     return QuickLoad(slot);
+=======
+    return false; // Not a campaign-state loader.
+>>>>>>> development
 }
 
 }  // namespace dev
