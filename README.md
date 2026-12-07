@@ -23,9 +23,9 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 
 **Play** · [Windows installation](#how-to-play) · [Brazilian Portuguese guide](README.pt-BR.md)
 
-**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md) · [Contribution workflow](https://github.com/Neguchads/ccod-xbox-recomp/blob/665b631db8bd8b460ff6190a239d7dd0e4380069/CONTRIBUTING.md)
+**Build or contribute** · [Full technical guide](README.en.md) · [Build from source](README.en.md#build-from-source) · [Feature assurance](docs/FEATURE_ASSURANCE.md) · [Contribution workflow](CONTRIBUTING.md)
 
-> **Active development:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). The default branch and the integration candidates are not interchangeable. The full campaign has not been validated; stable v1.0.0 is the target, not a published certification. Use a legal Xbox USA copy and back up your saves.
+> **Active development:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). The public branch and active development are not interchangeable. The full campaign has not been validated; stable v1.0.0 is the target, not a published certification. Use a legal Xbox USA copy and back up your saves.
 
 <p align="center">
   <a href="#how-to-play"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav-play-dark.svg"><img src="docs/assets/readme/nav-play.svg" alt="Play on Windows — PLAYER GUIDE — Installation and downloads — Original Xbox USA game required — Open installation" width="49%"></picture></a>
@@ -39,6 +39,8 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 <a id="the-problem-it-solves"></a>
 
 ## Features
+
+*Illustrative banner supplied by the maintainer, not a gameplay capture. The cards below retain the historical runtime evidence snapshot; see the current repository checkpoint under Development status.*
 
 <p align="center">
   <a href="README.en.md#technologies-and-why"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-native-dark.svg"><img src="docs/assets/readme/feature-native.svg" alt="Native execution — implementation 100%, automated evidence 0%, live evidence 100%; campaign and save acceptance pending" width="49%"></picture></a>
@@ -89,19 +91,11 @@ An independent, unofficial native Windows port of **Castlevania: Curse of Darkne
 4. Open `CastlevaniaCOD.exe`. The first start generates the recompiled game code locally; subsequent starts can reuse it.
 5. Press **F1** or **L3 + R3** to configure graphics, controls, gameplay and mods.
 
-### Graphics pipeline (new, experimental)
+### Experimental graphics
 
-| System | What it does | Status |
-|---|---|---|
-| TAA | Temporal anti-aliasing via Halton-sequence jitter and frame history | Implemented (placeholder shaders) |
-| FSR | Upscaling with Ultra Quality / Quality / Balanced / Performance modes | Implemented (placeholder shaders) |
-| HDR | Tone mapping, exposure, bloom, contrast, saturation, gamma | Implemented (placeholder shaders) |
-| DXR | DirectX ray tracing: AO, reflections, path lighting, shadows | Implemented (requires DXR-capable GPU) |
-| DLSS | NVIDIA DLSS upscaling via NGX library | Placeholder (requires NVIDIA NGX) |
+The source tree contains experimental TAA, FSR, HDR, DXR and DLSS work. TAA includes a placeholder path; DXR and DLSS do not establish a complete production pipeline. Native GPU execution, SDK integration, visual quality and performance remain unverified. These are research features, not advertised production capabilities. See [feature assurance](docs/FEATURE_ASSURANCE.md).
 
-All five can be toggled from the developer menu (**F1** > Vídeo e áudio > Pipeline de renderização). The pipeline wires into the D3D12 render thread via `RenderPipelineInitialize()` / `RenderPipelineExecute()`; the SDK's `ID3D12Device` still needs to be exposed (see `NOTAS.md`).
-
-Verify the published SHA-256 checksums when provided. The [current candidate manifest](https://github.com/Neguchads/ccod-xbox-recomp/blob/665b631db8bd8b460ff6190a239d7dd0e4380069/recomplauncher.json) defines Xbox USA ISO setup and CastlevaniaCOD.exe; clean installation and final release asset verification remain pending. The manifest on another branch may differ.
+Verify the checksums attached to the actual published release. At the 2026-12-07 checkpoint, GitHub Releases listed `v0.1.0`; the repository [launcher manifest](recomplauncher.json) referenced an unverified `v0.2.0` asset and inconsistent executable names. Until [issue #22](https://github.com/Neguchads/ccod-xbox-recomp/issues/22) is resolved, use the published release and its instructions rather than assuming the launcher can install the current candidate.
 
 ## Technical highlights
 
@@ -111,6 +105,22 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 <a id="estado-do-projeto"></a>
 
 ## Development status
+
+### Repository checkpoint — 2026-12-07
+
+| Evidence | Verified snapshot |
+| --- | --- |
+| Public source | [`d2c222c`](https://github.com/Neguchads/ccod-xbox-recomp/commit/d2c222c36603fbb7cc6220a66a329705ca395b8a) |
+| Development baseline | [`9fb22b0`](https://github.com/Neguchads/ccod-xbox-recomp/commit/9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571) |
+| Branch relation | Development was 27 commits behind public source; no exclusive development commits |
+| Source CI | [Five successful workflows on the public snapshot](https://github.com/Neguchads/ccod-xbox-recomp/actions?query=sha%3Ad2c222c36603fbb7cc6220a66a329705ca395b8a); not native acceptance |
+| Integration | PRs #29, #33 and #34 merged; #32 closed without merge |
+| Distribution | Published v0.1.0; launcher candidate requires verification |
+| Stable v1.0.0 | Full native build, campaign, saves, security review and clean installation pending |
+
+[Branch organization and recovery inventory](docs/BRANCHES.md) · [Current consolidation roadmap](docs/consolidation/ROADMAP.md) · [Technical handoff](docs/consolidation/HANDOFF.md)
+
+### Historical candidate evidence (2026-12-05)
 
 <a href="docs/readme-showcase/PROGRESS.md">
 <picture>
@@ -157,15 +167,15 @@ Optional packs: see [credits and original sources](docs/CREDITS.md), [translatio
 
 | Milestone | Review gate |
 | --- | --- |
-| Consolidation | [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) — native build, review and save isolation required |
-| Runtime integration | [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) — stacked experimental candidate; not a released feature set |
+| Consolidation | [PR #29](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) and [PR #34](https://github.com/Neguchads/ccod-xbox-recomp/pull/34) merged; synchronize development and reconcile remaining branch content |
+| Runtime integration | [PR #32](https://github.com/Neguchads/ccod-xbox-recomp/pull/32) closed without merge; audit surviving implementation and verify native build |
 | Campaign and rendering QA | Full campaign, native saves, graphics and regression evidence |
 | Distribution | Verified clean install, package integrity, provenance and launcher acceptance |
 | Beta → release candidate → stable | Human approval and verified release gates |
 
 [Release plan proposal](https://github.com/Neguchads/ccod-xbox-recomp/pull/30) · [Current pull requests](https://github.com/Neguchads/ccod-xbox-recomp/pulls)
 
-Native Stage Select remains restricted to native teleporters and requires live QA. The current #32 candidate has active D3D12 presentation features, not certified temporal reconstruction, TAA, FSR, HDR, DLSS or DXR. Automatic/hotkey Quick Save remains disabled because it stores preferences rather than campaign state. Four executed workflows passed on the reviewed runtime head; full native and release acceptance remain separate.
+Native Stage Select remains restricted to native teleporters and requires live QA. The historical #32 candidate had active D3D12 presentation features, not certified temporal reconstruction, TAA, FSR, HDR, DLSS or DXR. Automatic/hotkey Quick Save remains disabled because it stores preferences rather than campaign state. Four executed workflows passed on the historical reviewed runtime head; full native and release acceptance remain separate.
 
 ## Castlevania recompilation ecosystem
 

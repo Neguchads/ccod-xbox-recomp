@@ -45,3 +45,14 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Correct offline kit document/legal-notice inventory and add synthetic full-kit regression.
 - [x] Reconcile documentation language tests with split homepage and English engineering docs; fix manifest links and run doc checks in CI.
 - [ ] Verify latest exact-head checks and any new findings; test actual Windows public kit and verify redistribution rights.
+
+
+## 2026-12-07 — Current repository checkpoint
+
+- [x] Verify main `d2c222c36603fbb7cc6220a66a329705ca395b8a` contains development `9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571` (27 additional commits); PRs #29/#33/#34 are reachable from main.
+- [x] Confirm five successful workflows on the exact public baseline; this is not a clean security inventory or native acceptance.
+- [x] Document the [minimal branch lifecycle and recovery inventory](../BRANCHES.md).
+- [ ] Review synchronization candidate into development with inherited runtime changes and all applicable gates.
+- [ ] Review legacy branch content/provenance before owner-approved cleanup; preserve recovery refs.
+- [ ] Correct launcher metadata and executable mismatch with actual release assets (#22).
+- [ ] Restore reviewed maintainer policy, independent approvals and security inventory; validate native build, campaign and saves.

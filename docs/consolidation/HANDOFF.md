@@ -1,6 +1,10 @@
 # Consolidation handoff
 
-Date: 2026-12-07. Status: synchronized and merged into main.
+Date: 2026-12-07. Status: public source contains development; reverse synchronization and release acceptance pending.
+
+## Latest verified checkpoint — 2026-12-07
+
+Main `d2c222c36603fbb7cc6220a66a329705ca395b8a` contains development `9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571` and is 27 commits ahead. Five exact-public-head workflows were successful: [Python](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669716), [zizmor](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669410), [advanced quality](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926670617), [regression](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926670668), [CodeQL](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669706). These results do not certify native gameplay or alert clearance. The homepage refresh is based on that public revision, adds documentation only relative to it, and must be reviewed against development because inherited runtime changes are included. Preserve both permanent branches and recovery refs; no direct permanent ref updates. See [branch lifecycle](../BRANCHES.md).
 
 ## 2026-12-07 — Synchronization complete
 
