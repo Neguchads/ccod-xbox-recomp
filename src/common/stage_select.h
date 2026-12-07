@@ -13,11 +13,4 @@ uint32_t NowMs();
 bool Compatible(const uint8_t* base);
 std::optional<Destination> Target(const uint8_t* base, unsigned index);
 std::optional<Request> CurrentRequest(const uint8_t* base, unsigned index);
-// Extended destinations (beyond the native XBE table).
-inline unsigned ExtendedCount() { return static_cast<unsigned>(AllDestinations().size()); }
-inline std::optional<Destination> ExtendedTarget(unsigned index) {
-    auto all = AllDestinations();
-    if (index >= all.size()) return {};
-    return all[index];
-}
 }

@@ -36,15 +36,44 @@ class DocLinkTests(unittest.TestCase):
                                 text=True).stdout.split()
         return [name for name in listed if (ROOT / name).exists()]
 
-    def test_every_doc_is_english_then_portuguese(self):
-        docs = self.tracked_docs()
-        self.assertEqual([name for name in docs if name.endswith(".pt-BR.md")], [])
+    def test_existing_bilingual_docs_keep_english_first(self):
+        # Player-facing bilingual guides retain their language switch.
+        # English-only engineering plans and split landing pages are intentional.
+        docs = (
+            ".github/pull_request_template.md",
+            "DESIGN.md",
+            "MODDING.md",
+            "docs/AUDIO-AUDIT.md",
+            "docs/CI_AUTOMATION.md",
+            "docs/CREDITS.md",
+            "docs/FEATURE_ASSURANCE.md",
+            "docs/FEATURE_STATUS.md",
+            "docs/GUIDE.md",
+            "docs/HUD-CAMERA.md",
+            "docs/MINIMAP.md",
+            "docs/PC_PROMPTS.md",
+            "docs/STAGE-SELECT.md",
+            "docs/TRANSLATION.md",
+        )
         for name in docs:
             text = (ROOT / name).read_text(encoding="utf-8")
             switch, portuguese = "English · [Português (Brasil)](#pt-br)", '<a id="pt-br"></a>'
             self.assertIn(switch, text, name)
             self.assertIn(portuguese, text, name)
             self.assertLess(text.index(switch), text.index(portuguese), name)
+
+    def test_split_homepage_language_navigation(self):
+        home = (ROOT / "README.md").read_text(encoding="utf-8")
+        english = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        portuguese = (ROOT / "README.pt-BR.md").read_text(encoding="utf-8")
+        self.assertIn('href="README.pt-BR.md"', home)
+        self.assertIn("(README.en.md)", home)
+        self.assertIn("(README.pt-BR.md)", english)
+        self.assertIn("(README.en.md)", portuguese)
+        self.assertNotIn("English · [Português (Brasil)](#pt-br)", home)
+        for name in re.findall(r'(?:href|src|srcset)="([^"]+)"', home):
+            if not re.match(r"[a-z]+:", name) and not name.startswith("#"):
+                self.assertTrue((ROOT / name.split("#")[0]).is_file(), name)
 
     def test_relative_links_and_anchors_exist(self):
         for name in self.tracked_docs():

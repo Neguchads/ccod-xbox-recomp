@@ -32,8 +32,10 @@ COMPILER_FILES = ("clang.exe", "lld-link.exe", "xbe_recomp.exe", "LLVM-LICENSE.t
 COMPILER_DIRS = ("config", "include", "xdk")
 MIN_LEAK_SAMPLES = 20
 PRIVATE_PATH = re.compile(rb"(?i)\b[A-Z]:[\\/](?:Users[\\/]|Recomps(?: e Mods)?[\\/])")
-# cada guia tem ingles em cima e portugues embaixo (tools/test_doc_links.py)
-DOCS = ("README.md", "MODDING.md", "cheats.example.toml", "docs/GUIDE.md", "docs/CREDITS.md", "docs/TRANSLATION.md")
+# Ship the offline player guide and required legal notices, not the repository landing page.
+# README.txt is generated below; the GitHub homepage stays online with its SVG assets.
+DOCS = ("LICENSE", "LICENSE_SCOPE.md", "MODDING.md", "cheats.example.toml",
+        "docs/GUIDE.md", "docs/CREDITS.md", "docs/TRANSLATION.md")
 # textos para quem baixa: ingles em cima, portugues embaixo, sem acento (abrem bem no Bloco de Notas)
 KIT_README = """Castlevania: Curse of Darkness Recomp
 =====================================
@@ -56,6 +58,8 @@ Portuguese text: in game, Options > Language.
 
 Guides: docs\\GUIDE.md (player guide), MODDING.md (mods and cheats), docs\\CREDITS.md (authors
 of the translation, dub and textures). They open in Notepad.
+Project homepage and source-build instructions: https://github.com/Neguchads/ccod-xbox-recomp
+License and third-party rights: LICENSE, LICENSE_SCOPE.md, LICENSES/ and THIRD_PARTY.txt.
 If Windows reports a missing DLL, install the Microsoft Visual C++ Redistributable 2015-2022 x64.
 Requirements: Windows 10/11 64-bit, CPU with SSE4.2, GPU with Direct3D 12.
 Castlevania: Curse of Darkness (c) Konami. This project is not affiliated with Konami.
@@ -79,6 +83,8 @@ Texto em portugues: no jogo, Opcoes > Idioma.
 Guias: docs\\GUIDE.md (guia do jogador), MODDING.md (mods e cheats), docs\\CREDITS.md (autores
 da traducao, dublagem e texturas). Cada um tem ingles em cima e portugues embaixo e abre no
 Bloco de Notas.
+Pagina do projeto e compilacao: https://github.com/Neguchads/ccod-xbox-recomp
+Licenca e direitos de terceiros: LICENSE, LICENSE_SCOPE.md, LICENSES/ e THIRD_PARTY.txt.
 Se o Windows reclamar de DLL, instale o Microsoft Visual C++ Redistributable 2015-2022 x64.
 Requisitos: Windows 10/11 64 bits, processador com SSE4.2, placa com Direct3D 12.
 Castlevania: Curse of Darkness (c) Konami. Este projeto nao tem ligacao com a Konami.
@@ -289,6 +295,7 @@ def kit(args) -> Path:
     for path in sorted((ROOT / "LICENSES").glob("*")):
         entries[f"LICENSES/{path.name}"] = path
     entries["THIRD_PARTY.txt"] = sdk_dir(build) / "THIRD_PARTY.txt"
+    entries["recomplauncher.json"] = ROOT / "recomplauncher.json"
     texts = {"README.txt": KIT_README, "assets/README.txt": ASSETS_README, "mods/README.txt": MODS_README}
 
     refused = [(name, why) for name in [*entries, *texts] if (why := forbidden_entry(name))]

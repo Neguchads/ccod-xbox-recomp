@@ -4,6 +4,7 @@ import unittest
 import zipfile
 from argparse import Namespace
 from pathlib import Path
+from unittest.mock import patch
 
 from release_kit import compiler_entries, exe_problems, forbidden_entry, leaked_texts, packs, parse_catalog, sdk_dir
 
@@ -116,13 +117,56 @@ class ReleaseKitTests(unittest.TestCase):
                              ["Castlevania-COD-Recomp-PS2-Botoes.zip", "Castlevania-COD-Recomp-PTBR-PS2.zip"])
 
 
+    def test_public_kit_contains_offline_guides_and_license_notices(self):
+        from release_kit import (COMPILER_FILES, DOCS, EXE, TOP, VC_RUNTIME,
+                                 kit, sha256)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            build, vc, sdk, out = (root / part for part in ("build", "vc", "sdk", "out"))
+            for folder in (build, vc, sdk):
+                folder.mkdir()
+            (build / "CMakeCache.txt").write_text("COD_PUBLIC_BUILD:BOOL=ON\n", encoding="utf-8")
+            (build / EXE).write_bytes(b"MZ synthetic fixture")
+            (build / "sdk_dir.txt").write_text(str(sdk), encoding="utf-8")
+            (sdk / "THIRD_PARTY.txt").write_text("synthetic notice", encoding="utf-8")
+            for name in VC_RUNTIME:
+                (vc / name).write_bytes(b"synthetic runtime")
+            for name in (*COMPILER_FILES, "config/game.toml", "include/cpu/x86_ops.h",
+                         "xdk/5849/layout.toml", "work/game/generated.cpp"):
+                file = build / "compiler" / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(b"synthetic compiler")
+            (build / "CastlevaniaCOD.dll").write_bytes(b"excluded synthetic game DLL")
+            catalog_file = root / "catalog.bin"
+            catalog_file.write_bytes(catalog({
+                i: f"synthetic private catalog sample number {i:03d}".encode()
+                for i in range(30)
+            }))
+            with patch("release_kit.vc_runtime_dir", return_value=vc):
+                archive = kit(Namespace(build=str(build), version="v0.0.0-test",
+                                        out=str(out), catalog=str(catalog_file)))
+            with zipfile.ZipFile(archive) as zipped:
+                names = {name.removeprefix(TOP + "/") for name in zipped.namelist()}
+                self.assertTrue(set(DOCS) <= names)
+                self.assertTrue({"README.txt", "LICENSE", "LICENSE_SCOPE.md",
+                                 "LICENSES/XboxXBERecomp-MIT.txt", "THIRD_PARTY.txt"} <= names)
+                self.assertNotIn("README.md", names)
+                self.assertNotIn("CastlevaniaCOD.dll", names)
+                self.assertTrue(all(forbidden_entry(name) is None for name in names))
+                self.assertFalse(any("/work/" in name for name in names))
+                self.assertIn(b"LICENSE_SCOPE.md", zipped.read(TOP + "/README.txt"))
+                self.assertIsNone(zipped.testzip())
+            self.assertEqual((out / "SHA256SUMS.txt").read_text().strip(),
+                             f"{sha256(archive)}  {archive.name}")
+
+
 class ReadmeTextTests(unittest.TestCase):
     def test_docs_named_in_the_readmes_ship_in_the_zip(self):
         import re as regex
         from release_kit import DOCS, KIT_README, PACKS, pack_readme
         named = set()
         for text in (KIT_README, *map(pack_readme, PACKS)):
-            named |= {name.replace(chr(92), "/") for name in regex.findall(r"(?:docs\\)?[A-Z]+\.md", text)}
+            named |= {name.replace(chr(92), "/") for name in regex.findall(r"(?:docs\\)?[A-Z][A-Z_-]*\.md", text)}
         self.assertTrue({"docs/GUIDE.md", "MODDING.md", "docs/CREDITS.md"} <= named, named)
         self.assertEqual(named - set(DOCS), set())
 

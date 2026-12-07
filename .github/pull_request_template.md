@@ -6,7 +6,7 @@ Describe the behavior or documentation changed.
 
 ## Acceptance and evidence
 
-- Related issue or audit ID
+- Related issue or audit ID and spec link, if applicable
 - Tested commit, platform and settings
 - Command or gameplay scenario and result
 - Pending checks and known limits
@@ -21,7 +21,7 @@ Descreva o comportamento ou a documentação alterada.
 
 ## Aceitação e evidências
 
-- Issue ou ID da auditoria
+- Issue ou ID da auditoria e link da spec, quando aplicável
 - Commit, plataforma e configurações testadas
 - Comando ou cenário em jogo e resultado
 - Verificações pendentes e limites conhecidos

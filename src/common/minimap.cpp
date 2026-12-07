@@ -108,7 +108,7 @@ void DrawMinimap() {
     const auto placed=cod_view::MinimapOrigin({io.DisplaySize.x,io.DisplaySize.y},{size.x,size.y},22*ui_scale,
                                               minimap_x.load(),minimap_y.load());
     const ImVec2 origin{placed.x,placed.y};
-    const float zoom=.32f*ui_scale;
+    const float zoom=.32f*ui_scale*minimap_zoom.load();
     const float heading=minimap_rotating ? camera_heading.load()-current->rotation*1.5707963268f : 0;
     auto screen=[&](Point p){
         const auto delta=cod_map::HeadingUp({p.x-marker->x,p.y-marker->y},heading);

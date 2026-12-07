@@ -67,5 +67,8 @@ int main() {
        InvertAxis(0,true)!=0 || InvertAxis(-5000,false)!=-5000) return 38;
     // Diagnostico do Back: so a borda de subida conta, segurar nao repete.
     if(!RisingBit(0,0x20,0x20) || RisingBit(0x20,0x20,0x20) || RisingBit(0x20,0,0x20) || RisingBit(0,0x10,0x20)) return 39;
+    if (StickDeadzone(123,0)!=123 || StickDeadzone(1000,10)!=0 || StickDeadzone(-1000,10)!=0) return 40;
+    if (StickDeadzone(32767,30)!=32767 || StickDeadzone(-32768,30)!=-32768 ||
+        StickDeadzone(20000,20)<=0 || StickDeadzone(20000,20)>=20000) return 41;
     std::puts("Dev: caminhos de mods, limites de cheats, volume/balanco e entradas passaram");
 }

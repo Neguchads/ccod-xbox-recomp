@@ -17,3 +17,7 @@ Date: 2026-12-01. Experimental QA feature; do not merge or release before Window
 ## Next session
 
 Use a separate play folder and disposable save. Run `tools\\test-local.cmd`, compile with the existing SDK, ensure generated code is regenerated/relinked for the hook, and follow the [roadmap](ROADMAP.md). Do not start the game automatically. Never upload generated game code, assets, personal saves or private local notes.
+
+## Consolidation candidate (2026-12-01)
+
+The previous full F1 interface and native-only rule set are restored. The shared request/status storage remains in `stage_select.cpp` from main. The extended hard-coded destination catalog is excluded because room and spawn validity were not established. See [consolidation handoff](../consolidation/HANDOFF.md). Prior tests are historical; full runtime verification remains a gate.
