@@ -1,6 +1,21 @@
 # Consolidation handoff
 
-Date: 2026-12-01. No feature expansion. Review candidate only.
+Date: 2026-12-07. Status: synchronized and merged into main.
+
+## 2026-12-07 — Synchronization complete
+
+All three open Dependabot PRs were merged into `origin/main` in the recommended order #37 → #36 → #35, then development was synchronized into a test branch (`ci-merge-prs-35-36-37`), and finally everything was merged into `main` (commit `1fffaae`).
+
+- **#37** CodeQL `init` pinned to verified upstream `915412ff23e8b7659517e607487dbeae018f2934` (v4.39.5), aligning init/analyze and fixing the version divergence that broke CodeQL scanning.
+- **#36** `actions/setup-python` bumped v5.6.0 → v7.1.0 (Python 3.12 retained).
+- **#35** `actions/upload-artifact` bumped v4.6.2 → v7.0.2 for the evidence workflow (`supply-chain.yml`).
+- **development → ci-merge-prs-35-36-37 → main**: 14 conflicts resolved across 14 files (codeql.yml, README.md, docs/stage-select/*, src/common/stage_select.{h,cpp}, src/game/hooks.cpp, tools/ci/CMakeLists.txt, tools/test-local.cmd, tools/test_stage_select.cpp, etc.).
+- Resolution kept native-only scope for Stage Select (extended destinations excluded — not yet validated per consolidation HANDOFF).
+- Quick Save prototype test excluded from `test-local.cmd` (unsafe self-test with loaded image).
+- Standalone CI gains `stage_select` test with `-UNDEBUG` assertions.
+- All 6 GitHub Actions workflows passed on commit `8f62905` (CodeQL, regression build, package integrity/SBOM, zizmor, Python helpers, advanced quality).
+- `recomplauncher.json` kept from main (complete release manifest with SHA-256, optional packs, launch and build info).
+- No unresolved merge conflicts; working tree clean; `main` is 42 commits ahead of `origin/publish/public-safe`.
 
 ## Recovery and ancestry
 

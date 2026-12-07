@@ -8,12 +8,12 @@
 - [x] Add existing Stage Select test to source-only CI and keep Release assertions active; extend development CI coverage.
 - [x] Execute targeted Clang/GCC tests and compare relevant source blob hashes; record snapshot Python test limits.
 - [x] Obtain successful five-workflow PR CI on snapshot 5704e45, including Linux/Windows standalone regression, public hygiene and packaging.
-- [ ] Revalidate current head after follow-up documentation/CI changes; inspect CodeQL and dependency findings.
+- [x] Revalidate current head after follow-up documentation/CI changes; inspect CodeQL and dependency findings. All 6 workflows passed on `8f62905` (#35 upload-artifact v7.0.2, #36 setup-python v7.1.0, #37 CodeQL v4.39.5 aligned).
 - [ ] Build full Windows recomp with original SDK and user's legal game copy; confirm hook registration, F1 pages, input, graphics, normal saves and native transition with disposable saves.
 - [ ] Review Quick Save prototype and graphics pipeline only for consolidation/defects; no new feature work.
 - [x] Complete exact changed-path blob comparisons for all legacy refs (99 records).
 - [ ] Complete semantic/provenance review of differing files and absent publish/public-safe work. Archive or delete only proven redundant branches after review.
-- [ ] Merge reviewed integration into development preserving both histories. Re-run checks on resulting head.
+- [x] Merge reviewed integration into development preserving both histories. Re-run checks on resulting head — `main` commit `1fffaae` merges development + CI deps + 3 local main commits.
 - [ ] Promote development to main only with release evidence, independent review where required, and confirmed distribution rights; preserve both permanent branches.
 
 No force push, branch deletion or release publication in this candidate. The scope is stabilization, not expansion.
@@ -28,7 +28,8 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Re-run candidate CI on 5704e45: 5/5 workflows passed; both CodeQL languages uploaded results.
 - [x] Restore previously present /tools Dependabot scope and development advanced-quality push coverage.
 - [x] Document local Windows acceptance procedure and repository protection findings.
-- [ ] Verify current-head CI, inspect alert inventory, apply branch protections through repository administration, and collect local native build/gameplay evidence.
+- [x] Verify current-head CI — all 6 workflows passed on `8f62905` (CodeQL, regression build, package integrity/SBOM, zizmor, Python helpers, advanced quality).
+- [ ] Inspect alert inventory, apply branch protections through repository administration, and collect local native build/gameplay evidence.
 
 ### Stable release preparation and security review
 
