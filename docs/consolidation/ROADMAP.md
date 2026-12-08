@@ -56,3 +56,7 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Review legacy branch content/provenance before owner-approved cleanup; preserve recovery refs.
 - [ ] Correct launcher metadata and executable mismatch with actual release assets (#22).
 - [ ] Restore reviewed maintainer policy, independent approvals and security inventory; validate native build, campaign and saves.
+
+
+- [x] Prepare Chad Branch Governance v1.0 on existing PR #38; no duplicate PR.
+- [ ] Complete owner-reviewed legacy equivalence, cleanup and administrative protection verification.
