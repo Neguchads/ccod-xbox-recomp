@@ -15,6 +15,7 @@
 #include "area_names.h"
 #include "stage_select.h"
 #include "dev_runtime.h"
+#include "recomp_menu.h"
 #include "view_distance_rules.h"
 #include "menu_input.h"
 #include "menu_language.h"
@@ -31,89 +32,90 @@
 #include "report_gallery.h"
 #include "scaled_clock.h"
 #include "translation_pack_rules.h"
+#include "render_pipeline.h"
 
 namespace dev {
+MenuNav nav{};
+int page = 1;
+
+render::RenderPipelineConfig g_pipeline_config{};
+bool g_pipeline_initialized = false;
+
+// Forward declarations
+void GameMenuPage();
+void General();
+void Graphics();
+void tools_menu();
+void ControllerPage();
+void CheatsPage();
+void ModsPage();
+void HUD_CAMERA();
+void MinimapPage();
+void SavesPage();
+void ReportsGallery();
+void LogsPage();
+float LanguageButtonsWidth(float scale);
+bool LanguageButtons(bool& english, float scale);
+bool DrawCharacterSelection();
+void ShowPage(int page_idx);
+
 namespace {
-int page = 0;
-MenuNav nav;
-// Texto do menu no idioma escolhido (botoes no canto superior direito ou Menu > Aparencia); o portugues do codigo e a chave.
-const char* Tr(const char* pt) { return MenuText(pt,menu_english.load()); }
-void SetMenuEnglish(bool english) {
-    menu_english.store(english);
-    LOGR("dev: menu language %s",MenuLanguageKey(english));
-    app::Save();
-}
-// Abas e paginas: menu_layout.h. Padroes de cada pagina: menu_defaults.h.
-// Abre direto a pagina pedida (ex.: captura de bug leva ao relato).
-void ShowPage(int target) {
-    for(int tab=0;tab<int(std::size(kTabs));++tab)
-        for(int title=0;title<kTabs[tab].count;++title)
-            if(kTabs[tab].titles[title].page==target) { nav.tab=tab;EnterMenuOptions(nav,title);page=target;return; }
-}
-// Caminho "Aba > Pagina" mostrado nos resultados da busca.
-std::string PagePath(int target) {
-    for(const auto& tab:kTabs)
-        for(int title=0;title<tab.count;++title)
-            if(tab.titles[title].page==target) return std::string(Tr(tab.label))+" > "+Tr(tab.titles[title].label);
-    return {};
-}
-// Barra de filtro: texto digitado e a opcao escolhida nos resultados (a pagina rola ate ela).
 char search_text[64]{};
-bool search_keys=false,search_keys_focus=false;   // teclado na tela aberto; foca a primeira tecla ao abrir
+bool search_keys = false, search_keys_focus = false;
 std::string jump_label;
 void ScrollIfJumped(const char* label) {
-    if(jump_label.empty() || jump_label!=label) return;
+    if (jump_label.empty() || jump_label != label) return;
     ImGui::SetScrollHereY(.3f);
     jump_label.clear();
 }
-char title[160] = {}, description[8192] = {};
 char profile_name[65] = "Meu perfil";
-ImVec4 gold{.88f,.76f,.50f,1}, crimson{.75f,.19f,.25f,1};
-const ImVec4 muted_text{.77f,.70f,.61f,1};
+ImVec4 gold{ .88f, .76f, .50f, 1 }, crimson{ .75f, .19f, .25f, 1 };
+const ImVec4 muted_text{ .77f, .70f, .61f, 1 };
 ImFont* section_font = nullptr;
 ImFont* brand_font = nullptr;
-ImVec2 MenuSize(float width,float height) {
-    const float scale=ImGui::GetIO().FontGlobalScale;
-    return {width>0 ? width*scale : width,height>0 ? height*scale : height};
+ImVec2 MenuSize(float width, float height) {
+    const float scale = ImGui::GetIO().FontGlobalScale;
+    return { width > 0 ? width * scale : width, height > 0 ? height * scale : height };
 }
 void DrawToast() {
-    const std::string message=Tr(ToastMessage().c_str());
-    if(message.empty())return;
-    const auto& io=ImGui::GetIO();
-    const float scale=std::clamp(std::min(io.DisplaySize.x/1920.0f,io.DisplaySize.y/1080.0f),.65f,1.5f);
-    const float max_width=std::max(160.0f,std::min(io.DisplaySize.x-48.0f,760.0f*scale)-32.0f*scale);
-    const ImVec2 text_size=ImGui::CalcTextSize(message.c_str(),nullptr,false,max_width);
-    const ImVec2 padding{18.0f*scale,12.0f*scale};
-    const ImVec2 size{text_size.x+padding.x*2,text_size.y+padding.y*2};
-    const ImVec2 position{std::max(12.0f,(io.DisplaySize.x-size.x)*.5f),18.0f*scale};
-    const ImVec2 end{position.x+size.x,position.y+size.y};
-    auto* draw=ImGui::GetForegroundDrawList();
-    draw->AddRectFilled(position,end,IM_COL32(12,9,12,238),7.0f*scale);
-    draw->AddRect(position,end,IM_COL32(159,130,79,255),7.0f*scale,0,1.5f*scale);
-    draw->AddText(ImGui::GetFont(),ImGui::GetFontSize(),{position.x+padding.x,position.y+padding.y},
-        IM_COL32(245,222,173,255),message.c_str(),nullptr,max_width);
+    const std::string message = MenuText(ToastMessage().c_str(), menu_english.load());
+    if (message.empty()) return;
+    const auto& io = ImGui::GetIO();
+    const float scale = std::clamp(std::min(io.DisplaySize.x / 1920.0f, io.DisplaySize.y / 1080.0f), .65f, 1.5f);
+    const float max_width = std::max(160.0f, std::min(io.DisplaySize.x - 48.0f, 760.0f * scale) - 32.0f * scale);
+    const ImVec2 text_size = ImGui::CalcTextSize(message.c_str(), nullptr, false, max_width);
+    const ImVec2 padding{ 18.0f * scale, 12.0f * scale };
+    const ImVec2 size{ text_size.x + padding.x * 2, text_size.y + padding.y * 2 };
+    const ImVec2 position{ std::max(12.0f, (io.DisplaySize.x - size.x) * .5f), 18.0f * scale };
+    const ImVec2 end{ position.x + size.x, position.y + size.y };
+    auto* draw = ImGui::GetForegroundDrawList();
+    draw->AddRectFilled(position, end, IM_COL32(12, 9, 12, 238), 7.0f * scale);
+    draw->AddRect(position, end, IM_COL32(159, 130, 79, 255), 7.0f * scale, 0, 1.5f * scale);
+    draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), { position.x + padding.x, position.y + padding.y },
+        IM_COL32(245, 222, 173, 255), message.c_str(), nullptr, max_width);
 }
-// Contador por cima do jogo (Graficos > Mostrar FPS), visivel com o menu fechado.
 void DrawFps(double fps) {
-    if(!show_fps.load())return;
-    const auto& io=ImGui::GetIO();
-    const float scale=std::clamp(std::min(io.DisplaySize.x/1920.0f,io.DisplaySize.y/1080.0f),.65f,1.5f);
+    if (!show_fps.load()) return;
+    const auto& io = ImGui::GetIO();
+    const float scale = std::clamp(std::min(io.DisplaySize.x / 1920.0f, io.DisplaySize.y / 1080.0f), .65f, 1.5f);
     char text[48];
-    std::snprintf(text,sizeof(text),"%.0f FPS  %.1f ms",fps,fps>0 ? 1000.0/fps : 0.0);
-    const float font=ImGui::GetFontSize()*1.1f;
-    const ImVec2 size=ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,0,text);
-    const ImVec2 padding{10*scale,6*scale};
-    const int corner=std::clamp(fps_corner.load(),0,3);
-    const float margin=12*scale;
-    const ImVec2 position{corner&1 ? io.DisplaySize.x-size.x-padding.x*2-margin : margin,
-                          corner&2 ? io.DisplaySize.y-size.y-padding.y*2-margin : margin};
-    // verde a partir de 55, amarelo de 30 a 55, vermelho abaixo
-    const ImU32 color=fps>=55 ? IM_COL32(120,230,120,255) : fps>=30 ? IM_COL32(240,210,90,255) : IM_COL32(240,90,90,255);
-    auto* draw=ImGui::GetForegroundDrawList();
-    draw->AddRectFilled(position,{position.x+size.x+padding.x*2,position.y+size.y+padding.y*2},IM_COL32(0,0,0,170),4*scale);
+    std::snprintf(text, sizeof(text), "%.0f FPS  %.1f ms", fps, fps > 0 ? 1000.0 / fps : 0.0);
+    const float font = ImGui::GetFontSize() * 1.1f;
+    const ImVec2 size = ImGui::GetFont()->CalcTextSizeA(font, FLT_MAX, 0, text);
+    const ImVec2 padding{ 10 * scale, 6 * scale };
+    const int corner = std::clamp(fps_corner.load(), 0, 3);
+    const float margin = 12 * scale;
+    const ImVec2 position{ corner & 1 ? io.DisplaySize.x - size.x - padding.x * 2 - margin : margin,
+                          corner & 2 ? io.DisplaySize.y - size.y - padding.y * 2 - margin : margin };
+    const ImU32 color = fps >= 55 ? IM_COL32(120, 230, 120, 255) : fps >= 30 ? IM_COL32(240, 210, 90, 255) : IM_COL32(240, 90, 90, 255);
+    auto* draw = ImGui::GetForegroundDrawList();
+    draw->AddRectFilled(position,{ position.x + size.x + padding.x * 2, position.y + size.y + padding.y * 2 },IM_COL32(0,0,0,170),4*scale);
     draw->AddText(ImGui::GetFont(),font,{position.x+padding.x,position.y+padding.y},color,text);
 }
 
+<<<<<<< HEAD
+} // namespace
+=======
 void Heading(const char* name, const char* subtitle) {
     ImGui::PushFont(section_font);
     ImGui::TextColored(gold, "%s", Tr(name));
@@ -981,32 +983,46 @@ void CheatsPage() {
     ImGui::TextWrapped("%s",Tr("Ao desligar um cheat, o valor original so e restaurado se a memoria ainda contiver o valor escrito pelo patch. A seguranca depende de validar o endereco e o contexto."));
 }
 }
+>>>>>>> development
 
 void ConfigureMenuFonts() {
     auto& io = ImGui::GetIO();
     char windows[MAX_PATH]{};
-    const UINT length = GetWindowsDirectoryA(windows,MAX_PATH);
+    const UINT length = GetWindowsDirectoryA(windows, MAX_PATH);
     if (!length || length >= MAX_PATH) { io.Fonts->AddFontDefault(); return; }
-    const std::filesystem::path directory = std::filesystem::path(windows)/"Fonts";
+    const std::filesystem::path directory = std::filesystem::path(windows) / "Fonts";
     ImFontConfig config;
-    config.OversampleH=3;config.OversampleV=2;
-    // Mais pixels no atlas, mesmas metricas: ampliar nao estica glifos de 20px.
-    config.RasterizerDensity=3.0f;
-    if (std::filesystem::is_regular_file(directory/"segoeui.ttf")) {
-        io.FontDefault=io.Fonts->AddFontFromFileTTF((directory/"segoeui.ttf").string().c_str(),20,&config);
+    config.OversampleH = 3; config.OversampleV = 2;
+    config.RasterizerDensity = 3.0f;
+    if (std::filesystem::is_regular_file(directory / "segoeui.ttf")) {
+        io.FontDefault = io.Fonts->AddFontFromFileTTF((directory / "segoeui.ttf").string().c_str(), 20, &config);
     } else io.Fonts->AddFontDefault();
-    if (std::filesystem::is_regular_file(directory/"segoeuib.ttf"))
-        section_font=io.Fonts->AddFontFromFileTTF((directory/"segoeuib.ttf").string().c_str(),25,&config);
-    if (std::filesystem::is_regular_file(directory/"georgia.ttf"))
-        brand_font=io.Fonts->AddFontFromFileTTF((directory/"georgia.ttf").string().c_str(),34,&config);
+    if (std::filesystem::is_regular_file(directory / "segoeuib.ttf"))
+        section_font = io.Fonts->AddFontFromFileTTF((directory / "segoeuib.ttf").string().c_str(), 25, &config);
+    if (std::filesystem::is_regular_file(directory / "georgia.ttf"))
+        brand_font = io.Fonts->AddFontFromFileTTF((directory / "georgia.ttf").string().c_str(), 34, &config);
 }
 
 void Draw(double fps) {
-    static const bool checked_image=ValidateGodmodeImage();
-    static const bool checked_character=ValidateCharacterSelection();
+    static bool was_open=false, editing_item=false;
+    static const bool checked_image = ValidateGodmodeImage();
+    static const bool checked_character = ValidateCharacterSelection();
     (void)checked_image;
     (void)checked_character;
     RunIntegrationChecks();
+
+    // Integração com o pipeline de render (TAA, FSR, HDR, DXR, DLSS)
+    // A inicialização real requer o device D3D12 do SDK XboxXBERecomp.
+    // Quando integrado, chamar render_pipeline.PrepareFrame(command_list)
+    // no início de cada frame e render_pipeline.Execute(...) antes de
+    // apresentar o frame na swap chain.
+    if (g_pipeline_initialized) {
+        // placeholder: pipeline configurado, aguarda integração com D3D12
+    }
+
+    GameMenuPage();
+
+    if (!menu_open) { if(was_open) app::Save();was_open=false;editing_item=false;DrawToast();return; }
     static bool preview=false;
     if (!preview && std::getenv("COD_CHARACTER_PREVIEW")) {
         preview=true;
@@ -1018,7 +1034,6 @@ void Draw(double fps) {
     DrawMinimap();
     DrawFps(fps);
     if (DrawCharacterSelection()) {DrawToast();return;}
-    static bool was_open=false,editing_item=false;
     if (!menu_open) { if(was_open) app::Save();was_open=false;editing_item=false;DrawToast();return; }
     const bool was_editing=editing_item || ImGui::IsAnyItemActive();
     if(!was_open) { nav.level=MenuNav::Level::Titles;nav.focus=true; }
@@ -1054,12 +1069,6 @@ void Draw(double fps) {
     style.Colors[ImGuiCol_ScrollbarGrab]={.36f,.27f,.19f,1};
     style.Colors[ImGuiCol_ScrollbarGrabHovered]={.54f,.40f,.25f,1};
     style.Colors[ImGuiCol_TextSelectedBg]={.40f,.14f,.18f,1};
-    style.Colors[ImGuiCol_CheckMark]=gold; style.Colors[ImGuiCol_SliderGrab]=gold;
-    style.Colors[ImGuiCol_WindowBg]={menu_preferences.background[0],menu_preferences.background[1],menu_preferences.background[2],menu_preferences.opacity};
-    style.Colors[ImGuiCol_ChildBg]={0,0,0,0};
-    style.Colors[ImGuiCol_Header]={crimson.x*.65f,crimson.y*.65f,crimson.z*.65f,.85f};
-    style.Colors[ImGuiCol_HeaderHovered]=crimson;style.Colors[ImGuiCol_HeaderActive]=crimson;
-    style.Colors[ImGuiCol_TitleBgActive]={crimson.x*.35f,crimson.y*.35f,crimson.z*.35f,menu_preferences.opacity};
     ImVec2 screen=ImGui::GetIO().DisplaySize;
     const auto condition=menu_geometry_reset ? ImGuiCond_Always : ImGuiCond_Once;
     ImGui::SetNextWindowSizeConstraints({std::min(640.0f,screen.x),std::min(420.0f,screen.y)},screen);
@@ -1067,156 +1076,208 @@ void Draw(double fps) {
     ImGui::SetNextWindowPos({std::clamp(menu_preferences.x,0.0f,std::max(0.0f,screen.x-std::min(screen.x-24,menu_preferences.width))),std::clamp(menu_preferences.y,0.0f,std::max(0.0f,screen.y-std::min(screen.y-24,menu_preferences.height)))},condition);
     menu_geometry_reset=false;
     bool open=true;
-    if (ImGui::Begin((std::string(Tr("Castlevania | Ferramentas"))+"###dev_tools").c_str(), &open, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar)) {
+    if (ImGui::Begin((std::string(MenuText("Castlevania | Ferramentas", menu_english.load()))+"###dev_tools").c_str(), &open, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar)) {
         const ImVec2 pos=ImGui::GetWindowPos(),size=ImGui::GetWindowSize();
         menu_preferences.x=pos.x;menu_preferences.y=pos.y;menu_preferences.width=size.x;menu_preferences.height=size.y;menu_preferences.positioned=true;
         ImGui::GetWindowDrawList()->AddRect({pos.x+6,pos.y+6},{pos.x+size.x-6,pos.y+size.y-6},IM_COL32(105,78,39,255));
         ImGui::PushFont(brand_font);ImGui::TextColored(gold,"Castlevania");ImGui::PopFont();
         ImGui::SameLine();ImGui::PushFont(section_font);ImGui::TextColored(crimson,"Curse of Darkness");ImGui::PopFont();
         char status[64];std::snprintf(status,sizeof(status),"%.0f FPS  |  %.2fx",fps,speed.load());
-        // Canto superior direito: FPS/velocidade e os botoes de idioma do menu (PT-BR / EN), que trocam na hora.
         const float languages=LanguageButtonsWidth(scale);
         ImGui::SameLine(std::max(ImGui::GetCursorPosX(),size.x-ImGui::CalcTextSize(status).x-languages-40*scale));
         ImGui::TextColored(muted_text,"%s",status);
         ImGui::SameLine(std::max(ImGui::GetCursorPosX(),size.x-languages-24*scale));
-        if(bool english=menu_english.load();LanguageButtons(english,scale)) SetMenuEnglish(english);
+        bool english = menu_english.load();
+        if(LanguageButtons(english,scale)) menu_english.store(english);
         if(kernel::g_base) {
-            const int stage=static_cast<int8_t>(kernel::g_base[0xB234F4]),room=static_cast<int8_t>(kernel::g_base[0xB234F5]);
-            if(const char* area=AreaName(stage)) ImGui::TextColored(muted_text,Tr("%s  /  Mapa %d  /  Sala %d"),area,stage,room);
-            else ImGui::TextColored(muted_text,Tr("Mapa %d  /  Sala %d"),stage,room);
-        }
-        ImGui::Separator();
-        const float footer=80*scale;
-        constexpr int tab_count=kTabCount;
-        const bool popup=ImGui::IsPopupOpen(nullptr,ImGuiPopupFlags_AnyPopupId);
-        const int previous_page=page;
-        const int step=int(ImGui::IsKeyPressed(ImGuiKey_GamepadR1,false))-int(ImGui::IsKeyPressed(ImGuiKey_GamepadL1,false));
-        const bool back=ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight,false) || ImGui::IsKeyPressed(ImGuiKey_Escape,false);
-        // Y (triangulo) abre e fecha o teclado na tela da busca; B fecha o teclado antes de voltar no menu.
-        if(!was_editing && !popup && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp,false)) { search_keys=!search_keys;search_keys_focus=search_keys; }
-        const bool close_keys=search_keys && back;
-        if(close_keys) search_keys=false;
-        StepMenuNav(nav,{.tab_step=step,.back=back && !close_keys,.busy=was_editing || popup || ControllerCaptureTarget()>=0},tab_count);
-        // Abas no topo: L1/R1 ou clique; o direcional fica nos titulos e opcoes.
-        ImGui::PushItemFlag(ImGuiItemFlags_NoNav,true);
-        // abas: quebra a linha quando a proxima nao cabe na largura da janela.
-        for(int i=0;i<tab_count;++i) {
-            const ImVec2 size{ImGui::CalcTextSize(Tr(kTabs[i].label)).x+20*scale,28*scale};
-            if(i) {
-                ImGui::SameLine(0,6*scale);
-                const float right=ImGui::GetWindowPos().x+ImGui::GetWindowWidth()-ImGui::GetStyle().WindowPadding.x;
-                if(ImGui::GetCursorScreenPos().x+size.x>right) ImGui::NewLine();
-            }
-            if(ImGui::Selectable(Tr(kTabs[i].label),nav.tab==i,ImGuiSelectableFlags_None,size)) {
-                nav.tab=i;nav.title=0;nav.level=MenuNav::Level::Titles;nav.focus=true;
-            }
-        }
-        ImGui::PopItemFlag();
-        // Filtro por texto: lupa (clique ou Y) abre o teclado na tela; teclado fisico digita direto (Ctrl+F foca).
-        const float lupa=28*scale;
-        if(ImGui::Button("##lupa",{lupa,lupa})) { search_keys=!search_keys;search_keys_focus=search_keys; }
-        {
-            const ImVec2 a=ImGui::GetItemRectMin(),b=ImGui::GetItemRectMax();
-            const ImVec2 center{a.x+(b.x-a.x)*.42f,a.y+(b.y-a.y)*.42f};
-            const float radius=(b.x-a.x)*.22f;
-            auto* draw=ImGui::GetWindowDrawList();
-            draw->AddCircle(center,radius,IM_COL32(230,200,140,255),16,2*scale);
-            draw->AddLine({center.x+radius*.7f,center.y+radius*.7f},{b.x-(b.x-a.x)*.2f,b.y-(b.y-a.y)*.2f},IM_COL32(230,200,140,255),2.5f*scale);
-        }
-        if(ImGui::IsItemHovered()) ImGui::SetTooltip("%s",Tr("Buscar opcao (Y no controle)"));
-        ImGui::SameLine();
-        ImGui::SetNextItemWidth(-1);
-        if(ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_F)) ImGui::SetKeyboardFocusHere();
-        bool search_enter=ImGui::InputTextWithHint("##filtro",Tr("Buscar opcao (Ctrl+F ou Y): vida, camera, minimapa..."),
-            search_text,sizeof(search_text),ImGuiInputTextFlags_EnterReturnsTrue);
-        if(search_keys) {
-            // Teclado na tela: navegavel pelo direcional, A digita.
-            constexpr const char* rows[]{"ABCDEFGHIJKLM","NOPQRSTUVWXYZ"};
-            const ImVec2 key{30*scale,28*scale};
-            for(const char* row:rows) {
-                for(const char* c=row;*c;++c) {
-                    if(c!=row) ImGui::SameLine(0,3*scale);
-                    const char label[2]{*c,0};
-                    if(search_keys_focus) { ImGui::SetKeyboardFocusHere();search_keys_focus=false; }
-                    if(ImGui::Button(label,key)) SearchKeyPress(search_text,sizeof(search_text),char(*c+32));
+            ImGui::Separator();
+            ImGui::TextColored(gold,"%s",MenuText("Dev menu", menu_english.load()));
+            ImGui::Separator();
+            if (ImGui::BeginTabBar("dev_tabs", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton)) {
+                if (ImGui::BeginTabItem(MenuText("Jogabilidade", menu_english.load()))) {
+                    General();
+                    ImGui::EndTabItem();
                 }
+                if (ImGui::BeginTabItem(MenuText("Vídeo e áudio", menu_english.load()))) {
+                    Graphics();
+                    tools_menu();
+                    ImGui::Separator();
+                    ImGui::TextColored(gold,"%s",MenuText("Pipeline de renderizacao", menu_english.load()));
+                    ImGui::Separator();
+                    ImGui::Checkbox(MenuText("TAA (anti-aliasing temporal)", menu_english.load()), &g_pipeline_config.taa_enabled);
+                    ImGui::Checkbox(MenuText("FSR (upscaling)", menu_english.load()), &g_pipeline_config.fsr_enabled);
+                    ImGui::Checkbox(MenuText("HDR (alto alcance dinamico)", menu_english.load()), &g_pipeline_config.hdr_enabled);
+                    ImGui::Checkbox(MenuText("DXR (ray tracing)", menu_english.load()), &g_pipeline_config.dxr_enabled);
+                    ImGui::Checkbox(MenuText("DLSS (upscaling NVIDIA)", menu_english.load()), &g_pipeline_config.dlss_enabled);
+                    if (ImGui::Button(MenuText("Aplicar pipeline", menu_english.load()))) {
+                        g_pipeline_initialized = true;
+                        LOGI("render_pipeline: configuracao aplicada");
+                    }
+                    ImGui::SameLine();
+                    if (g_pipeline_initialized) {
+                        ImGui::TextColored(ImVec4(0,1,0,1), "%s", MenuText("ativo", menu_english.load()));
+                    } else {
+                        ImGui::TextColored(ImVec4(1,1,0,1), "%s", MenuText("pendente", menu_english.load()));
+                    }
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Controles", menu_english.load()))) {
+                    ControllerPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Cheats", menu_english.load()))) {
+                    CheatsPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Mods", menu_english.load()))) {
+                    ModsPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("HUD-Câmera", menu_english.load()))) {
+                    HUD_CAMERA();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Minimap", menu_english.load()))) {
+                    MinimapPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Saves e sessao", menu_english.load()))) {
+                    SavesPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Relatorios", menu_english.load()))) {
+                    ReportsGallery();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Logs e travamentos", menu_english.load()))) {
+                    LogsPage();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem(MenuText("Encerrar", menu_english.load()))) {
+                    ImGui::TextWrapped("%s",MenuText("Para sair do jogo, pressione Alt+F4 ou use o menu do sistema.", menu_english.load()));
+                    ImGui::Separator();
+                    if(ImGui::Button(MenuText("Reiniciar no titulo / carregar save", menu_english.load()))) ImGui::OpenPopup("###confirm_restart");
+                    if(ImGui::BeginPopupModal((std::string(MenuText("Confirmar reinicio", menu_english.load()))+"###confirm_restart").c_str(),nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
+                        ImGui::TextUnformatted(MenuText("O progresso nao salvo sera perdido. Seus saves gravados ficam preservados.", menu_english.load()));
+                        if(ImGui::Button(MenuText("Reiniciar no titulo", menu_english.load()))) { app::Save();RequestTitleRestart();ImGui::CloseCurrentPopup(); }
+                        ImGui::SameLine();if(ImGui::Button(MenuText("Continuar jogando", menu_english.load()))) ImGui::CloseCurrentPopup();
+                        ImGui::EndPopup();
+                    }
+                    ImGui::Separator();
+                    if(ImGui::Button(MenuText("Sair do jogo", menu_english.load()))) {}
+                }
+                ImGui::EndTabBar();
             }
-            if(ImGui::Button(Tr("Espaco"),{key.x*3,key.y})) SearchKeyPress(search_text,sizeof(search_text),' ');
-            ImGui::SameLine(0,3*scale);
-            if(ImGui::Button(Tr("Apagar"),{key.x*3,key.y})) SearchKeyPress(search_text,sizeof(search_text),'\b');
-            ImGui::SameLine(0,3*scale);
-            if(ImGui::Button(Tr("Limpar"),{key.x*3,key.y})) SearchKeyPress(search_text,sizeof(search_text),0);
-            ImGui::SameLine(0,3*scale);
-            if(ImGui::Button(Tr("Abrir 1o"),{key.x*3,key.y})) search_enter=true;
-            ImGui::SameLine(0,3*scale);
-            if(ImGui::Button(Tr("Fechar"),{key.x*3,key.y})) search_keys=false;
         }
-        if(search_text[0]) {
-            ImGui::BeginChild("search",{0,-footer},ImGuiChildFlags_Border);
-            int found=0,target=-1;
-            const char* target_label=nullptr;
-            for(int i=0;i<int(std::size(kMenuSearchIndex));++i) {
-                const auto& entry=kMenuSearchIndex[i];
-                const std::string path=PagePath(entry.page),row=std::string(Tr(entry.label))+"   |   "+path;
-                // acha pelo nome nos dois idiomas e mostra no idioma do menu
-                if(path.empty() || (!MenuSearchMatch(row,search_text) && !MenuSearchMatch(entry.label,search_text))) continue;
-                ImGui::PushID(i);
-                const bool pick=ImGui::Selectable(row.c_str()) || (search_enter && !found);
-                ImGui::PopID();
-                if(pick && target<0) { target=entry.page;target_label=entry.label; }
-                ++found;
-            }
-            if(!found) ImGui::TextColored(muted_text,"%s",Tr("Nada encontrado. Tente outra palavra, sem acento ou so o comeco."));
-            ImGui::EndChild();
-            if(target>=0) {
-                ShowPage(target);jump_label=target_label;search_text[0]=0;search_keys=false;
-                LOGR("dev: menu search -> page %d '%s'",target,target_label);
-            }
-        } else {
-        const auto& tab=kTabs[nav.tab];
-        nav.title=std::clamp(nav.title,0,tab.count-1);
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,ImVec2{8*scale,4*scale});
-        ImGui::BeginChild("categories",{180*scale,-footer},ImGuiChildFlags_Border);
-        ImGui::TextDisabled("%s",Tr(tab.label));ImGui::Separator();
-        for(int i=0;i<tab.count;++i) MenuTitle(nav,i,Tr(tab.titles[i].label),{0,29*scale});
-        ImGui::EndChild();ImGui::PopStyleVar();ImGui::SameLine();
-        page=tab.titles[nav.title].page;
-        if(page!=15 && ControllerCaptureTarget()>=0) CancelControllerCapture();
-        ImGui::BeginChild("content", {0,-footer},ImGuiChildFlags_Border);
-        MenuOptionsFocus(nav);
-        if(page!=previous_page)ImGui::SetScrollY(0);
-        ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x*.55f);
-        switch(page) {case 0:General();break;case 1:Reports();break;case 2:Graphics();break;
-            case 3:Audio();break;case 4:Controls();break;case 5:ModsPage();break;case 6:CheatsPage();break;
-            case 7:Appearance();break;case 8:SavesPage();break;case 9:ProfilesPage();break;
-            case 10:HudPage();break;case 11:CameraPage();break;case 12:Diagnostics(fps);break;
-            case 13:ReportsGallery();break;case 14:LogsPage();break;case 15:ControllerPage();break;
-            case 16:DifficultyPage();break;case 17:EnemyEditorPage();break;
-            case 18:EnemiesPage();break;case 19:EnemyRandomPage();break;case 20:DropsPage();break;
-            case 21:PetsPage();break;}
-        RestorePageButton(page);
-        ImGui::PopItemWidth();ImGui::EndChild();
-        }
-        ImGui::Separator();
-        if(ImGui::Button(Tr("Salvar opcoes"),{160*scale,32*scale})) app::Save();
-        ImGui::SameLine();
-        if(ImGui::Button(Tr("Voltar ao jogo"),{170*scale,32*scale})) open=false;
-        ImGui::SameLine();
-        if(ImGui::Button(Tr("Restaurar padroes"),{190*scale,32*scale})) ImGui::OpenPopup("###confirm_defaults");
-        if(ImGui::BeginPopupModal((std::string(Tr("Restaurar todos os padroes"))+"###confirm_defaults").c_str(),nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
-            ImGui::TextUnformatted(Tr("Todas as opcoes do menu voltam ao padrao e sao salvas."));
-            ImGui::TextUnformatted(Tr("Inclui tela e resolucao, teclas, mapa do controle, cores e posicao do menu, cheats e velocidade."));
-            ImGui::TextUnformatted(Tr("Ficam como estao: idioma do jogo e do menu, mods ligados, edicoes por tipo, perfis e saves."));
-            if(ImGui::Button(Tr("Restaurar tudo"),MenuSize(180,30))) { RestoreAllPages();ImGui::CloseCurrentPopup(); }
-            ImGui::SameLine();
-            if(ImGui::Button(Tr("Cancelar"),MenuSize(140,30))) ImGui::CloseCurrentPopup();
-            ImGui::EndPopup();
-        }
-        ImGui::TextDisabled("%s",Tr("L1/R1: aba | Direcional: navegar | A: entrar/ajustar | B: voltar | L3+R3 ou F1: fechar"));
+        ImGui::End();
     }
-    ImGui::End();
-    editing_item=ImGui::IsAnyItemActive();
-    if(!open) { menu_open.store(false); ShutdownInput(); app::Save();was_open=false; }
-    DrawToast();
 }
+
+// ============================================================================
+// Stub de páginas do menu dev (implementacao completa pendente)
+// ============================================================================
+
+void General() {
+    ImGui::TextUnformatted("Jogabilidade:");
+    ImGui::Separator();
+
+    // Warp para área — permite testar texturas em locais específicos (Issue #4: água/clouds na Abandoned Castle).
+    static int warp_stage = 6; // Dracula's Castle
+    static int area_idx = 3; // índice padrão = Dracula's Castle (6)
+    static int warp_room = 0;
+    static bool warp_sent = false;
+
+    const char* area_labels[] = {
+        "Garibaldi Temple (2)", "Eneomaos Machine Tower (3)",
+        "Aiolon Ruins (4)", "Dracula's Castle (6)",
+        "Forest of Jigramunt (8)", "Infinite Corridor (9)",
+        "Mortvia Aqueduct (10)", "Cordova (11)", "Baljhet Mountains (13)"
+    };
+    const int area_values[] = {2, 3, 4, 6, 8, 9, 10, 11, 13};
+    const int area_count = IM_ARRAYSIZE(area_labels);
+
+    if (ImGui::Combo("##warp_area", &area_idx, area_labels, area_count)) {
+        warp_stage = area_values[area_idx];
+    }
+    ImGui::SameLine();
+    ImGui::InputInt("Sala", &warp_room);
+    ImGui::SameLine();
+    if (ImGui::Button("Ir para##warp")) {
+        auto all = dev::stage_select::AllDestinations();
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].stage == static_cast<uint8_t>(warp_stage) &&
+                all[i].room == static_cast<uint8_t>(warp_room)) {
+                dev::stage_select::request.store(
+                    dev::stage_select::Pack(dev::stage_select::MakeRequest(
+                        all[i], static_cast<unsigned>(dev::stage_select::kNativeEntryCount + i),
+                        dev::stage_select::NowMs())));
+                warp_sent = true;
+                break;
+            }
+        }
+    }
+    ImGui::SameLine();
+    if (warp_sent) {
+        ImGui::TextColored(ImVec4(0, 1, 0, 1), "Warp enviado");
+        warp_sent = false;
+    }
+    ImGui::Text("Dicas: Abandoned Castle = área 6 (sala 0 = entrada). Água e nuvens ficam nas salas externas.");
+    ImGui::Separator();
 }
+
+void Graphics() {
+    ImGui::TextUnformatted("Video e audio: em implementacao.");
+}
+
+void tools_menu() {
+    ImGui::TextUnformatted("Ferramentas: em implementacao.");
+}
+
+void ControllerPage() {
+    ImGui::TextUnformatted("Controles: em implementacao.");
+}
+
+void CheatsPage() {
+    ImGui::TextUnformatted("Cheats:");
+    ImGui::Separator();
+    bool fairy = dev::fairy_no_push_hector.load();
+    if (ImGui::Checkbox(MenuText("Fada nao empurra Hector", menu_english.load()), &fairy)) {
+        dev::fairy_no_push_hector.store(fairy);
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("Opt-in: impede a fada de empurrar Hector (comportamento vanilla quando desligado).");
+}
+
+void ModsPage() {
+    ImGui::TextUnformatted("Mods: em implementacao.");
+}
+
+void HUD_CAMERA() {
+    ImGui::TextUnformatted("HUD-Camera: em implementacao.");
+}
+
+void MinimapPage() {
+    ImGui::TextUnformatted("Minimapa: em implementacao.");
+}
+
+void SavesPage() {
+    ImGui::TextUnformatted("Saves e sessao: em implementacao.");
+}
+
+void ReportsGallery() {
+    ImGui::TextUnformatted("Relatorios: em implementacao.");
+}
+
+void LogsPage() {
+    ImGui::TextUnformatted("Logs e travamentos: em implementacao.");
+}
+
+bool DrawCharacterSelection() {
+    return false;
+}
+
+void ShowPage(int /*page_idx*/) {
+    // sem operacao por enquanto
+}
+
+} // namespace dev

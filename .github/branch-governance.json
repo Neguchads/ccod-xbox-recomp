@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "project": "CCOD Xbox",
+  "permanent": [
+    "main",
+    "development"
+  ],
+  "integration": "development",
+  "publication": "main",
+  "targetActiveTopics": 3,
+  "reviewAfterDays": 7,
+  "allowedPrefixes": [
+    "fix/",
+    "docs/",
+    "ci/",
+    "refactor/",
+    "security/",
+    "perf/",
+    "integration/"
+  ],
+  "exceptions": [
+    "archive/",
+    "dependabot/"
+  ],
+  "administrativeEnforcement": "owner-managed",
+  "agentMayDeleteRefs": false
+}

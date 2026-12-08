@@ -2,16 +2,16 @@
   "format": 1,
   "name": "Castlevania: Curse of Darkness Recomp",
   "repo": "Neguchads/ccod-xbox-recomp",
-  "inputs": [
+  "assets": [
     {
-      "id": "game",
-      "label": "Your Castlevania: Curse of Darkness Xbox (USA) ISO",
-      "role": "game",
-      "formats": [
-        {"type": "file", "extensions": ["iso"]}
-      ],
-      "into": "assets",
-      "name": "game.iso"
+      "name": "CastlevaniaCOD-Recomp-Windows.zip",
+      "url": "https://github.com/Neguchads/ccod-xbox-recomp/releases/download/v0.2.0/CastlevaniaCOD-Recomp-Windows.zip",
+      "hash_type": "sha256",
+      "hash": "377EFBC5C0885E4ECB7283CC10777B6675DEC80BA04F9A5BB4026BB4CE414B21",
+      "size_bytes": "6232576",
+      "platform": "windows",
+      "architecture": "x64",
+      "required": true
     }
   ],
   "start": {
@@ -25,5 +25,34 @@
     "windows": {
       "graphics": {"d3d12": "12"}
     }
+  },
+  "launch": {
+    "executable": "CastlevaniaCOD-Recomp.exe",
+    "working_dir": ".",
+    "args": ""
+  },
+  "optional_packs": [
+    {
+      "name": "HD4K Texture Pack",
+      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
+      "description": "4K replacement textures for the Xbox version"
+    },
+    {
+      "name": "PT-BR Translation",
+      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
+      "description": "Brazilian Portuguese localization from CCODex"
+    },
+    {
+      "name": "PS2 Button Prompts",
+      "url": "https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk",
+      "description": "PS2 controller button icons instead of Xbox"
+    }
+  ],
+  "build": {
+    "source_branch": "main",
+    "ci_url": "https://github.com/Neguchads/ccod-xbox-recomp/actions",
+    "release_tag": "v0.2.0",
+    "compiler": "MSVC v143 / CMake 3.20+",
+    "target": "x64-windows"
   }
 }

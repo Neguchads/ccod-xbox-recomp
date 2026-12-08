@@ -2,6 +2,10 @@
 
 Reviewed runtime snapshot: [PR #32 commit 665b631](https://github.com/Neguchads/ccod-xbox-recomp/commit/665b631db8bd8b460ff6190a239d7dd0e4380069), 2026-12-05. The portfolio PR is documentation-only; its scores describe that exact separate candidate, not main or development. This replaces the eight-item historical maturity index. The inventory is a bounded, equally weighted checklist, not percent of game code, engineering effort, campaign or stable release. Partial implementations are not credited as complete rows. Automated evidence means a relevant recorded test, not full subsystem coverage; historical and exact-head results are distinguished in notes. Live evidence means a related native observation, not complete acceptance. N/A excludes non-gameplay rows from the live denominator. Optional research is separate; no automatic release approval.
 
+## Current checkpoint — 2026-12-07
+
+Public source `d2c222c36603fbb7cc6220a66a329705ca395b8a` is not runtime snapshot `665b631`. Five successful push workflows were recorded for that public source; no new criterion-level native or automated acceptance is inferred. PR #32 is closed without merge. Keep the following historical numbers and generated assets unchanged until a new criterion-level audit supports replacement. See the [consolidation handoff](../consolidation/HANDOFF.md).
+
 ## Aggregate
 
 | Implementation | Automated evidence | Live evidence | Final release gates |

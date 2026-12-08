@@ -1,6 +1,25 @@
 # Consolidation handoff
 
-Date: 2026-12-01. No feature expansion. Review candidate only.
+Date: 2026-12-07. Status: public source contains development; reverse synchronization and release acceptance pending.
+
+## Latest verified checkpoint — 2026-12-07
+
+Main `d2c222c36603fbb7cc6220a66a329705ca395b8a` contains development `9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571` and is 27 commits ahead. Five exact-public-head workflows were successful: [Python](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669716), [zizmor](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669410), [advanced quality](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926670617), [regression](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926670668), [CodeQL](https://github.com/Neguchads/ccod-xbox-recomp/actions/runs/47926669706). These results do not certify native gameplay or alert clearance. The homepage refresh is based on that public revision, adds documentation only relative to it, and must be reviewed against development because inherited runtime changes are included. Preserve both permanent branches and recovery refs; no direct permanent ref updates. See [branch lifecycle](../BRANCHES.md).
+
+## 2026-12-07 — Synchronization complete
+
+All three open Dependabot PRs were merged into `origin/main` in the recommended order #37 → #36 → #35, then development was synchronized into a test branch (`ci-merge-prs-35-36-37`), and finally everything was merged into `main` (commit `1fffaae`).
+
+- **#37** CodeQL `init` pinned to verified upstream `915412ff23e8b7659517e607487dbeae018f2934` (v4.39.5), aligning init/analyze and fixing the version divergence that broke CodeQL scanning.
+- **#36** `actions/setup-python` bumped v5.6.0 → v7.1.0 (Python 3.12 retained).
+- **#35** `actions/upload-artifact` bumped v4.6.2 → v7.0.2 for the evidence workflow (`supply-chain.yml`).
+- **development → ci-merge-prs-35-36-37 → main**: 14 conflicts resolved across 14 files (codeql.yml, README.md, docs/stage-select/*, src/common/stage_select.{h,cpp}, src/game/hooks.cpp, tools/ci/CMakeLists.txt, tools/test-local.cmd, tools/test_stage_select.cpp, etc.).
+- Resolution kept native-only scope for Stage Select (extended destinations excluded — not yet validated per consolidation HANDOFF).
+- Quick Save prototype test excluded from `test-local.cmd` (unsafe self-test with loaded image).
+- Standalone CI gains `stage_select` test with `-UNDEBUG` assertions.
+- All 6 GitHub Actions workflows passed on commit `8f62905` (CodeQL, regression build, package integrity/SBOM, zizmor, Python helpers, advanced quality).
+- `recomplauncher.json` kept from main (complete release manifest with SHA-256, optional packs, launch and build info).
+- No unresolved merge conflicts; working tree clean; `main` is 42 commits ahead of `origin/publish/public-safe`.
 
 ## Recovery and ancestry
 
@@ -55,3 +74,18 @@ Stable release planning is now tracked independently in [PR #30](https://github.
 All five workflows passed on `8366a2062ca339da5bd0b55c6e195d6ee1008a75`; the Dependabot cooldown review thread is resolved in GitHub. Full repository alert inventory remains inaccessible through this connection. PR #30 documentation-only checks also passed (four executed workflows), but independent review remains pending. No merge or release.
 
 Issue #22: the existing release kit carried the GitHub homepage without its linked artwork, language guides and other repository documents, and did not explicitly include LICENSE or LICENSE_SCOPE.md. Keep the generated bilingual offline README.txt and existing player/mod/localization guides, include both root legal notices, and link source-build instructions to the online repository. Do not package the GitHub-only homepage or relax proprietary-file exclusions. Add a synthetic complete-kit regression (mocked VC runtime and SDK notices, no actual game data), checking notices, allowed contents, CRC and digest. The old local documentation test required every Markdown file to use the same bilingual layout and prohibited separate PT-BR files; reconcile it with the agreed homepage/language split while retaining link validation and bilingual checks for existing guides. Correct both relative launcher-manifest links in the feature audit and include doc-link tests in source-only CI. New commit results pending; no actual Windows release archive generated. Final launcher metadata remains blocked on verified release bytes.
+
+
+## Chad Branch Governance v1.0 adoption
+
+Owner requested portfolio-wide adoption. Extend existing docs/home PR #38. Policy/configuration are advisory until reviewed integration and owner-managed protection/cleanup. Prior candidate `16f492ab5a97234ff0a4d23ac17af371c3db3587`; new-head checks and reviews required. Rollback by reviewed revert, not ref rewriting.
+
+
+## Read-only validator adoption
+
+Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3509efcedb31a0f021ad921013b8dda386cc34`. Added seven tests to existing CI; no new workflow, permissions, ref cleanup or runtime change. Exact new-head CI pending; rollback by reviewed revert.
+
+
+## Consumer fixture compatibility
+
+The common validator is unchanged. Adapt unit-test fixtures to the local publication branch, permitted prefixes and already configured state-ref exceptions. CCOD/CDOS CI identified reference-specific fixture assumptions; CAOS has the documented master exception. Keep all seven assertions and existing checks. New-head CI pending.

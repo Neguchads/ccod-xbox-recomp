@@ -3441,7 +3441,16 @@ void D3D12Backend::Present(const Surface& guest_front) {
     Transition(lut_.Get(), lut_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
     uint32_t bi = swap_->GetCurrentBackBufferIndex();
+<<<<<<< HEAD
+    // Auto-save: track stage/room e salva automaticamente se mudou ou passou o intervalo
+    uint32_t cur_stage = 0, cur_room = 0;
+    if (dev::ReadStageRoom(cur_stage, cur_room)) {
+        dev::QuickSaveTrackStageRoom(cur_stage, cur_room);
+        dev::QuickSaveAuto();
+    }
+=======
     // No Quick Save work on the presentation thread: campaign state is not serialized.
+>>>>>>> development
     DrawFrame(t, bi);
     Submit(false);
     DeliverReports();

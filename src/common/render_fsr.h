@@ -30,6 +30,7 @@ struct FsrState {
     uint32_t output_width = 0;
     uint32_t output_height = 0;
     float scale_factor = 1.0f;
+    uint32_t frame_count = 0;
 
     // Recursos D3D12
     Microsoft::WRL::ComPtr<ID3D12Resource> input_texture;
