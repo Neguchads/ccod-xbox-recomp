@@ -79,3 +79,8 @@ Issue #22: the existing release kit carried the GitHub homepage without its link
 ## Chad Branch Governance v1.0 adoption
 
 Owner requested portfolio-wide adoption. Extend existing docs/home PR #38. Policy/configuration are advisory until reviewed integration and owner-managed protection/cleanup. Prior candidate `16f492ab5a97234ff0a4d23ac17af371c3db3587`; new-head checks and reviews required. Rollback by reviewed revert, not ref rewriting.
+
+
+## Read-only validator adoption
+
+Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3509efcedb31a0f021ad921013b8dda386cc34`. Added seven tests to existing CI; no new workflow, permissions, ref cleanup or runtime change. Exact new-head CI pending; rollback by reviewed revert.

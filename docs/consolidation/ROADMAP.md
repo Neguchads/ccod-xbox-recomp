@@ -60,3 +60,7 @@ No force push, branch deletion or release publication in this candidate. The sco
 
 - [x] Prepare Chad Branch Governance v1.0 on existing PR #38; no duplicate PR.
 - [ ] Complete owner-reviewed legacy equivalence, cleanup and administrative protection verification.
+
+
+- [x] Vendor the read-only CHAD governance validator and contract tests.
+- [ ] Verify exact new-head CI and independent review.
