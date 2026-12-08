@@ -45,3 +45,8 @@ Use `git fetch --prune origin`, `git branch -r --merged origin/main`, and `git b
 ## Chad Branch Governance v1.0
 
 Target: two permanent refs and zero to three active human topic refs; seven active refs only as a documented exception. Review inactive topics after seven days. No feature expansion before stable v1.0.0. Preserve archive recovery refs, contributor ownership and bot-managed branches. Legacy names are grandfathered until reviewed; never rename an active PR head merely for naming. Require PR-only main and development, no force pushes/deletion, exact applicable CI, resolved review threads and required independent review; public promotion is human-only. Administrative protections and deletion require owner action; this file does not enable them. Machine-readable policy: `.github/branch-governance.json`. No new automation authority.
+
+
+## Read-only policy validation
+
+Vendored from CHAD reference commit `06bcd5f3694ee05420798760f80ec03824482c86`. Run `python tools/branch_governance.py .github/branch-governance.json`; optional `--inventory` accepts a JSON list of unique branch names. Existing CI runs the seven contract tests. Reports are advisory and cannot authorize deletion, establish equivalence, or change settings. Keep local policy exceptions and existing stronger gates. Update the vendored revision only through reviewed PRs.
