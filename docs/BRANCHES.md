@@ -40,3 +40,8 @@ Public baseline `d2c222c36603fbb7cc6220a66a329705ca395b8a`; development `9fb22b0
 ## Read-only cleanup audit
 
 Use `git fetch --prune origin`, `git branch -r --merged origin/main`, and `git branch -r --merged origin/development` in a clean authorized clone. For each candidate use `git log --left-right --cherry-pick origin/main...origin/<branch>` and `git diff origin/main origin/<branch>`; compare relevant files and upstream notices, inspect PR dependencies and check remote head again before any owner-approved operation. Preserve the exact tips above. Never infer equivalence from a closed PR or a green workflow alone. The target count is conditional on verified preservation, not a deadline.
+
+
+## Chad Branch Governance v1.0
+
+Target: two permanent refs and zero to three active human topic refs; seven active refs only as a documented exception. Review inactive topics after seven days. No feature expansion before stable v1.0.0. Preserve archive recovery refs, contributor ownership and bot-managed branches. Legacy names are grandfathered until reviewed; never rename an active PR head merely for naming. Require PR-only main and development, no force pushes/deletion, exact applicable CI, resolved review threads and required independent review; public promotion is human-only. Administrative protections and deletion require owner action; this file does not enable them. Machine-readable policy: `.github/branch-governance.json`. No new automation authority.
