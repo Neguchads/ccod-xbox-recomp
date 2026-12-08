@@ -84,3 +84,8 @@ Owner requested portfolio-wide adoption. Extend existing docs/home PR #38. Polic
 ## Read-only validator adoption
 
 Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3509efcedb31a0f021ad921013b8dda386cc34`. Added seven tests to existing CI; no new workflow, permissions, ref cleanup or runtime change. Exact new-head CI pending; rollback by reviewed revert.
+
+
+## Consumer fixture compatibility
+
+The common validator is unchanged. Adapt unit-test fixtures to the local publication branch, permitted prefixes and already configured state-ref exceptions. CCOD/CDOS CI identified reference-specific fixture assumptions; CAOS has the documented master exception. Keep all seven assertions and existing checks. New-head CI pending.
