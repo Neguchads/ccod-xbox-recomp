@@ -1,4 +1,5 @@
 #include "../src/common/frame_skip_rules.h"
+#include <chrono>
 #include <cstdio>
 
 using namespace cod_graphics;
@@ -10,6 +11,12 @@ static unsigned Shown(float speed, unsigned frames) {
 }
 
 int main() {
+    using namespace std::chrono;
+    const steady_clock::time_point start{};
+    const auto late = start + milliseconds(20);
+    if (NextFrameDeadline(start, milliseconds(16), start) != start + milliseconds(16) ||
+        NextFrameDeadline(start, milliseconds(16), late) != late ||
+        NextFrameDeadline(late, milliseconds(16), late) != late + milliseconds(16)) return 8;
     // 1x ou menos: todo quadro aparece
     for (unsigned i = 0; i < 8; i++) if (!ShowFrame(i, 1) || !ShowFrame(i, .5f)) return 1;
     // 2x: 1 de 2; 4x: 1 de 4
