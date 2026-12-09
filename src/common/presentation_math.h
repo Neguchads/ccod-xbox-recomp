@@ -14,13 +14,16 @@ struct ScenePassPlan {
     bool track_boundary = false;
     bool spatial_aa = false;
     float sharpening = 0;
+    bool sharpen_after_smoothing = false;
 };
 inline ScenePassPlan PlanScenePass(int antialias, int shader, float sharpness_percent, bool capture) {
     const float strength = std::isfinite(sharpness_percent)
         ? std::clamp(sharpness_percent, 0.0f, 100.0f) : 0.0f;
+    const float sharpening = shader == kSceneSharpeningMode ? strength * .02f : 0.0f;
     return {capture || antialias == kSceneSmoothingMode || shader == kSceneSharpeningMode,
             antialias == kSceneSmoothingMode,
-            shader == kSceneSharpeningMode ? strength * .02f : 0.0f};
+            sharpening,
+            antialias == kSceneSmoothingMode && sharpening > 0};
 }
 struct PresentationBlitPlan {
     float uv_width = 1, uv_height = 1;

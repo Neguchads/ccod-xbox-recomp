@@ -614,7 +614,7 @@ private:
     void UploadGammaRamp();
     void DrawFrame(Target* t, uint32_t bi);
     void BlitFrame(Target& t);
-    bool SnapshotBeforeHud(Target& t, Target* depth, bool filter, float sharpening);
+    bool SnapshotBeforeHud(Target& t, Target* depth, const cod_view::ScenePassPlan& plan);
     bool CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy, D3D12_RESOURCE_STATES& copy_state);
     void RenderUi();
     void LoadReportPreview(const std::filesystem::path& bmp);
@@ -761,6 +761,8 @@ private:
     cod_hud::SceneBoundary scene_boundary_;
     ComPtr<ID3D12Resource> scene_before_hud_;
     D3D12_RESOURCE_STATES scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
+    ComPtr<ID3D12Resource> scene_filtered_;
+    D3D12_RESOURCE_STATES scene_filtered_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
     ComPtr<ID3D12Resource> depth_before_hud_;
     D3D12_RESOURCE_STATES depth_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
     uint64_t depth_snapshot_frame_ = 0;
@@ -2754,7 +2756,7 @@ bool D3D12Backend::CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy,
     return true;
 }
 
-bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter, float sharpening) {
+bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, const cod_view::ScenePassPlan& plan) {
     if (t.range != 1 || t.gw != 640 || t.gh != 480 ||
         !CopySceneTarget(t, scene_before_hud_, scene_before_hud_state_)) return false;
     scene_boundary_.snapshot_frame = presents_ + 1;
@@ -2766,7 +2768,7 @@ bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter, floa
         fprintf(cap_, "before_native_hud draw=%u target=%08X depth=%08X rendered=%ux%u\n",
             cap_i_, t.data, paired ? depth->data : 0, t.w, t.h);
     }
-    if (!filter && sharpening <= 0) return false;
+    if (!plan.spatial_aa && plan.sharpening <= 0) return false;
 
     Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     D3D12_CPU_DESCRIPTOR_HANDLE view = Cpu(rtv_heap_.Get(), t.view, rtv_inc_);
@@ -2776,8 +2778,19 @@ bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter, floa
     cl_->RSSetViewports(1, &vp);
     cl_->RSSetScissorRects(1, &scissor);
     const float uv[]{0, 0, 1, 1};
-    Blit(scene_before_hud_.Get(), t.fmt, uv,
-        {.alpha = true, .rtv = t.fmt, .spatial_aa = filter, .scene_sharpening = sharpening});
+    if (plan.sharpen_after_smoothing) {
+        Blit(scene_before_hud_.Get(), t.fmt, uv, {.alpha = true, .rtv = t.fmt, .spatial_aa = true});
+        if (CopySceneTarget(t, scene_filtered_, scene_filtered_state_)) {
+            Transition(scene_filtered_.Get(), scene_filtered_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            Blit(scene_filtered_.Get(), t.fmt, uv,
+                {.alpha = true, .rtv = t.fmt, .scene_sharpening = plan.sharpening});
+        } else {
+            LOG_FIRST(8, "d3d12: scene sharpening copy failed; spatial smoothing retained");
+        }
+    } else {
+        Blit(scene_before_hud_.Get(), t.fmt, uv,
+            {.alpha = true, .rtv = t.fmt, .spatial_aa = plan.spatial_aa, .scene_sharpening = plan.sharpening});
+    }
     bound_rt_ = bound_ds_ = nullptr;
     return true;
 }
@@ -2826,7 +2839,7 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     const uint64_t scene_frame = presents_ + 1;
     if (native_hud && bound_rt_ && !k.zwrite && k.wmask && !dev::NativeMenuActive(kernel::g_base) &&
         scene_boundary_.BeforeHud(scene_frame, bound_rt_->data) &&
-        SnapshotBeforeHud(*bound_rt_, cap_ ? FindTarget(s.zs, true) : nullptr, filter_scene, scene_plan.sharpening) &&
+        SnapshotBeforeHud(*bound_rt_, cap_ ? FindTarget(s.zs, true) : nullptr, scene_plan) &&
         !BindTargets(s)) return;
     cl_->SetPipelineState(pso);
 

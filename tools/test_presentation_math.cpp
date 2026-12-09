@@ -9,12 +9,20 @@ int main() {
         cod_view::ResolveTaps(640, 480, 0, 480) != 1) return 16;
     const auto scene_smooth=cod_view::PlanScenePass(cod_view::kSceneSmoothingMode,0,45,false);
     const auto scene_sharp=cod_view::PlanScenePass(0,cod_view::kSceneSharpeningMode,45,false);
+    const auto scene_smooth_sharp=cod_view::PlanScenePass(cod_view::kSceneSmoothingMode,
+        cod_view::kSceneSharpeningMode,45,false);
     const auto scene_capture=cod_view::PlanScenePass(0,0,45,true);
     const auto no_scene=cod_view::PlanScenePass(0,0,45,false);
     if(!scene_smooth.track_boundary || !scene_smooth.spatial_aa || scene_smooth.sharpening!=0 ||
+       scene_smooth.sharpen_after_smoothing ||
        !scene_sharp.track_boundary || scene_sharp.spatial_aa || std::abs(scene_sharp.sharpening-.9f)>.0001f ||
+       scene_sharp.sharpen_after_smoothing ||
+       !scene_smooth_sharp.track_boundary || !scene_smooth_sharp.spatial_aa ||
+       std::abs(scene_smooth_sharp.sharpening-.9f)>.0001f || !scene_smooth_sharp.sharpen_after_smoothing ||
        !scene_capture.track_boundary || scene_capture.spatial_aa || scene_capture.sharpening!=0 ||
+       scene_capture.sharpen_after_smoothing ||
        no_scene.track_boundary || no_scene.spatial_aa || no_scene.sharpening!=0 ||
+       no_scene.sharpen_after_smoothing ||
        cod_view::PlanScenePass(0,cod_view::kSceneSharpeningMode,150,false).sharpening!=2.0f ||
        cod_view::PlanScenePass(0,cod_view::kSceneSharpeningMode,std::numeric_limits<float>::quiet_NaN(),false).sharpening!=0) return 30;
     const auto full_frame=cod_view::PlanPresentation(3,640,480,1920,1080);
