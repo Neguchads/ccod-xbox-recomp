@@ -606,7 +606,8 @@ private:
     void UploadGammaRamp();
     void DrawFrame(Target* t, uint32_t bi);
     void BlitFrame(Target& t);
-    bool SnapshotBeforeHud(Target& t, bool filter);
+    bool SnapshotBeforeHud(Target& t, Target* depth, bool filter);
+    bool CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy, D3D12_RESOURCE_STATES& copy_state);
     void RenderUi();
     void LoadReportPreview(const std::filesystem::path& bmp);
     void ReleaseOldTextures();
@@ -744,6 +745,9 @@ private:
     cod_hud::SceneBoundary scene_boundary_;
     ComPtr<ID3D12Resource> scene_before_hud_;
     D3D12_RESOURCE_STATES scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
+    ComPtr<ID3D12Resource> depth_before_hud_;
+    D3D12_RESOURCE_STATES depth_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
+    uint64_t depth_snapshot_frame_ = 0;
     Target* bound_rt_ = nullptr;
     Target* bound_ds_ = nullptr;
     Target* draw_rt_ = nullptr;  // the draw's targets, the bound ones go when a texture's copy is drawn
@@ -2714,24 +2718,38 @@ void D3D12Backend::DeliverReports() {
     }
 }
 
-bool D3D12Backend::SnapshotBeforeHud(Target& t, bool filter) {
-    auto desc = t.res->GetDesc();
-    if (t.range != 1 || desc.SampleDesc.Count != 1 || t.gw != 640 || t.gh != 480) return false;
-    const auto old = scene_before_hud_ ? scene_before_hud_->GetDesc() : D3D12_RESOURCE_DESC{};
-    if (!scene_before_hud_ || old.Width != desc.Width || old.Height != desc.Height || old.Format != desc.Format) {
-        if (scene_before_hud_) Release(std::move(scene_before_hud_));
-        desc.Flags = D3D12_RESOURCE_FLAG_NONE;
+bool D3D12Backend::CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy, D3D12_RESOURCE_STATES& copy_state) {
+    auto desc = source.res->GetDesc();
+    if (desc.SampleDesc.Count != 1) return false;
+    const auto old = copy ? copy->GetDesc() : D3D12_RESOURCE_DESC{};
+    if (!copy || old.Width != desc.Width || old.Height != desc.Height || old.Format != desc.Format) {
+        if (copy) Release(std::move(copy));
+        if (!source.depth) desc.Flags = D3D12_RESOURCE_FLAG_NONE;
         D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_DEFAULT};
-        scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
+        copy_state = D3D12_RESOURCE_STATE_COPY_DEST;
         if (FAILED(dev_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
-            scene_before_hud_state_, nullptr, IID_PPV_ARGS(&scene_before_hud_)))) return false;
+            copy_state, nullptr, IID_PPV_ARGS(&copy)))) return false;
     }
-    Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_COPY_DEST);
-    Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_COPY_SOURCE);
-    cl_->CopyResource(scene_before_hud_.Get(), t.res.Get());
-    Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    const auto original_state = source.state;
+    Transition(copy.Get(), copy_state, D3D12_RESOURCE_STATE_COPY_DEST);
+    Transition(source.res.Get(), source.state, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    cl_->CopyResource(copy.Get(), source.res.Get());
+    Transition(source.res.Get(), source.state, original_state);
+    return true;
+}
+
+bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter) {
+    if (t.range != 1 || t.gw != 640 || t.gh != 480 ||
+        !CopySceneTarget(t, scene_before_hud_, scene_before_hud_state_)) return false;
     scene_boundary_.snapshot_frame = presents_ + 1;
-    if (cap_) fprintf(cap_, "before_native_hud draw=%u target=%08X rendered=%ux%u\n", cap_i_, t.data, t.w, t.h);
+    if (cap_) {
+        const bool paired = depth && scene_boundary_.MatchingDepth(depth->data) &&
+            depth->w == t.w && depth->h == t.h &&
+            CopySceneTarget(*depth, depth_before_hud_, depth_before_hud_state_);
+        if (paired) depth_snapshot_frame_ = presents_ + 1;
+        fprintf(cap_, "before_native_hud draw=%u target=%08X depth=%08X rendered=%ux%u\n",
+            cap_i_, t.data, paired ? depth->data : 0, t.w, t.h);
+    }
     if (!filter) return false;
 
     Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
@@ -2789,7 +2807,7 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     const uint64_t scene_frame = presents_ + 1;
     if (native_hud && bound_rt_ && !k.zwrite && k.wmask && !dev::NativeMenuActive(kernel::g_base) &&
         scene_boundary_.BeforeHud(scene_frame, bound_rt_->data) &&
-        SnapshotBeforeHud(*bound_rt_, filter_scene) && !BindTargets(s)) return;
+        SnapshotBeforeHud(*bound_rt_, cap_ ? FindTarget(s.zs, true) : nullptr, filter_scene) && !BindTargets(s)) return;
     cl_->SetPipelineState(pso);
 
     // constants
@@ -2850,7 +2868,7 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
         if (cap_ && scene_boundary_.snapshot_frame == scene_frame &&
             scene_boundary_.world_target == bound_rt_->data)
             fprintf(cap_, "depth_draw_after_native_hud target=%08X\n", bound_rt_->data);
-        scene_boundary_.WorldDraw(scene_frame, bound_rt_->data);
+        scene_boundary_.WorldDraw(scene_frame, bound_rt_->data, bound_ds_->data);
     }
 }
 
@@ -2904,6 +2922,8 @@ void D3D12Backend::Clear(const State& s, uint32_t count, const uint8_t* rects, u
     Target* rt = (flags & kClearTarget) ? EnsureTarget(s.rt, false) : nullptr;
     if (rt && scene_boundary_.world_target == rt->data) scene_boundary_.world_target = 0;
     Target* ds = (flags & (kClearZ | kClearStencil)) ? EnsureTarget(s.zs, true) : nullptr;
+    if (ds && (flags & kClearZ) && scene_boundary_.MatchingDepth(ds->data))
+        scene_boundary_.world_depth = 0;
     uint32_t gw;
     uint32_t gh;
     SurfaceSize(rt ? s.rt : s.zs, gw, gh);
@@ -3123,6 +3143,10 @@ void D3D12Backend::FinishCapture(const Surface& front) {
         const auto desc = scene_before_hud_->GetDesc();
         CapSave({.res = scene_before_hud_.Get(), .state = &scene_before_hud_state_,
             .fmt = desc.Format, .w = 640, .h = 480}, "scene_before_hud");
+    }
+    if (depth_before_hud_ && depth_snapshot_frame_ == presents_ + 1) {
+        CapSave({.res = depth_before_hud_.Get(), .state = &depth_before_hud_state_,
+            .fmt = DXGI_FORMAT_R24_UNORM_X8_TYPELESS, .w = 640, .h = 480}, "depth_before_hud");
     }
     if (Target* f = FindTarget(front, false)) {
         fprintf(cap_, "present guest=%08X target=%08X logical=%ux%u rendered=%ux%u\n",

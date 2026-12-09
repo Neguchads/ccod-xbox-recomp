@@ -17,7 +17,7 @@ static ComPtr<ID3DBlob> Shader(const char* source,const char* target) {
     if(FAILED(hr) && error)std::fprintf(stderr,"%s",static_cast<const char*>(error->GetBufferPointer()));
     Check(hr);return result;
 }
-static unsigned Render(bool clip, unsigned stencil_passes = 0) {
+static unsigned Render(bool clip, unsigned stencil_passes = 0, bool copy_depth = false) {
     ComPtr<IDXGIFactory4> factory;Check(CreateDXGIFactory1(IID_PPV_ARGS(&factory)));
     ComPtr<IDXGIAdapter> adapter;Check(factory->EnumWarpAdapter(IID_PPV_ARGS(&adapter)));
     ComPtr<ID3D12Device> device;Check(D3D12CreateDevice(adapter.Get(),D3D_FEATURE_LEVEL_11_0,IID_PPV_ARGS(&device)));
@@ -72,15 +72,19 @@ static unsigned Render(bool clip, unsigned stencil_passes = 0) {
     tex.DepthOrArraySize=tex.MipLevels=1;tex.SampleDesc.Count=1;tex.Format=DXGI_FORMAT_R8G8B8A8_UNORM;tex.Flags=D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     D3D12_CLEAR_VALUE clear{};clear.Format=tex.Format;
     ComPtr<ID3D12Resource> colour;Check(device->CreateCommittedResource(&gpu_heap,D3D12_HEAP_FLAG_NONE,&tex,D3D12_RESOURCE_STATE_RENDER_TARGET,&clear,IID_PPV_ARGS(&colour)));
-    tex.Format=DXGI_FORMAT_D24_UNORM_S8_UINT;tex.Flags=D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-    clear.Format=tex.Format;clear.DepthStencil={.5f,0};
+    tex.Format=DXGI_FORMAT_R24G8_TYPELESS;tex.Flags=D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+    clear.Format=DXGI_FORMAT_D24_UNORM_S8_UINT;clear.DepthStencil={.5f,0};
     ComPtr<ID3D12Resource> depth;Check(device->CreateCommittedResource(&gpu_heap,D3D12_HEAP_FLAG_NONE,&tex,D3D12_RESOURCE_STATE_DEPTH_WRITE,&clear,IID_PPV_ARGS(&depth)));
     D3D12_DESCRIPTOR_HEAP_DESC heap_desc{};heap_desc.NumDescriptors=1;heap_desc.Type=D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
     ComPtr<ID3D12DescriptorHeap> rtv;Check(device->CreateDescriptorHeap(&heap_desc,IID_PPV_ARGS(&rtv)));
     heap_desc.Type=D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+    heap_desc.NumDescriptors=copy_depth ? 2 : 1;
     ComPtr<ID3D12DescriptorHeap> dsv;Check(device->CreateDescriptorHeap(&heap_desc,IID_PPV_ARGS(&dsv)));
     const auto rh=rtv->GetCPUDescriptorHandleForHeapStart(),dh=dsv->GetCPUDescriptorHandleForHeapStart();
-    device->CreateRenderTargetView(colour.Get(),nullptr,rh);device->CreateDepthStencilView(depth.Get(),nullptr,dh);
+    D3D12_DEPTH_STENCIL_VIEW_DESC depth_view{};
+    depth_view.Format=clear.Format;depth_view.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
+    device->CreateRenderTargetView(colour.Get(),nullptr,rh);
+    device->CreateDepthStencilView(depth.Get(),&depth_view,dh);
     const float black[4]{};commands->ClearRenderTargetView(rh,black,0,nullptr);
     commands->ClearDepthStencilView(dh,D3D12_CLEAR_FLAGS(D3D12_CLEAR_FLAG_DEPTH|D3D12_CLEAR_FLAG_STENCIL),.5f,0,0,nullptr);
     commands->OMSetRenderTargets(1,&rh,FALSE,&dh);commands->OMSetStencilRef(1);
@@ -92,6 +96,24 @@ static unsigned Render(bool clip, unsigned stencil_passes = 0) {
         commands->SetPipelineState(reverse_pso.Get());
         commands->DrawInstanced(3,1,0,0);
         commands->OMSetStencilRef(0);
+    }
+    ComPtr<ID3D12Resource> depth_copy;
+    if (copy_depth) {
+        Check(device->CreateCommittedResource(&gpu_heap,D3D12_HEAP_FLAG_NONE,&tex,
+            D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&depth_copy)));
+        const auto change=[&](ID3D12Resource* texture,D3D12_RESOURCE_STATES before,D3D12_RESOURCE_STATES after) {
+            D3D12_RESOURCE_BARRIER transition{};
+            transition.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+            transition.Transition={texture,D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,before,after};
+            commands->ResourceBarrier(1,&transition);
+        };
+        change(depth.Get(),D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_STATE_COPY_SOURCE);
+        commands->CopyResource(depth_copy.Get(),depth.Get());
+        change(depth.Get(),D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        change(depth_copy.Get(),D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        D3D12_CPU_DESCRIPTOR_HANDLE copy_view{dh.ptr+device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV)};
+        device->CreateDepthStencilView(depth_copy.Get(),&depth_view,copy_view);
+        commands->OMSetRenderTargets(1,&rh,FALSE,&copy_view);
     }
     commands->SetPipelineState(composite_pso.Get());commands->DrawInstanced(3,1,0,0);
     const auto colour_desc=colour->GetDesc();D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};UINT64 bytes=0;
@@ -141,6 +163,8 @@ int main() {
         std::printf("D3D12 WARP shadow volume: far-plane clipped=%u, compatible stencil pixels=%u\n",clipped,clamped);
         const auto incremented=Render(true,1),balanced=Render(true,2);
         std::printf("D3D12 WARP opposite winding stencil passes: incremented=%u, balanced=%u\n",incremented,balanced);
-        return clipped==0 && clamped==4096 && incremented==4096 && balanced==4096 ? 0:2;
+        const auto copied=Render(true,1,true);
+        std::printf("D3D12 WARP copied depth-stencil target: stencil pixels=%u\n",copied);
+        return clipped==0 && clamped==4096 && incremented==4096 && balanced==4096 && copied==4096 ? 0:2;
     } catch(const std::exception& e) {std::fprintf(stderr,"%s\n",e.what());return 3;}
 }

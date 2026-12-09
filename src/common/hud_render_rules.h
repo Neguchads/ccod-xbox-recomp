@@ -15,15 +15,17 @@ inline bool NativeDrawActive() { return native_draw_depth != 0; }
 
 struct SceneBoundary {
     uint64_t world_frame = 0, snapshot_frame = 0;
-    uint32_t world_target = 0;
+    uint32_t world_target = 0, world_depth = 0;
 
-    void WorldDraw(uint64_t frame, uint32_t target) {
+    void WorldDraw(uint64_t frame, uint32_t target, uint32_t depth) {
         world_frame = frame;
         world_target = target;
+        world_depth = depth;
     }
     bool BeforeHud(uint64_t frame, uint32_t target) const {
         return target && world_target == target && world_frame == frame && snapshot_frame != frame;
     }
+    bool MatchingDepth(uint32_t depth) const { return depth && world_depth == depth; }
 };
 
 inline bool PetTextureSet(uint32_t noise_width,uint32_t noise_height,
