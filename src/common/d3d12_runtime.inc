@@ -125,7 +125,7 @@ struct PerfScope {
 };
 
 const char* kBlitHlsl = R"(
-cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; float sharpen; float spatialAA; };
+cbuffer B : register(b1) { float4 uvrect; float4 opts; float4 post; float spatialAA; float sceneSharpen; };
 Texture2D img : register(t0);
 Texture2D lut : register(t1);
 SamplerState ls : register(s0);
@@ -163,7 +163,7 @@ float4 psmain(O i) : SV_Target {
         for (int x = 0; x < n; x++) c += img.SampleGrad(ls, i.uv + px * ((float2(x, y) + 0.5) / n - 0.5), px, px);
     c /= n * n;
     if (spatialAA > 0) c.rgb = smoothEdges(i.uv, px, c.rgb);
-    if (post.x == 3 && sharpen > 0) {
+    if (sceneSharpen > 0) {
         uint width, height;
         img.GetDimensions(width, height);
         float2 texel = 1.0 / float2(width, height);
@@ -171,7 +171,7 @@ float4 psmain(O i) : SV_Target {
                          + img.SampleLevel(ls, i.uv - float2(texel.x, 0), 0).rgb
                          + img.SampleLevel(ls, i.uv + float2(0, texel.y), 0).rgb
                          + img.SampleLevel(ls, i.uv - float2(0, texel.y), 0).rgb;
-        c.rgb = saturate(c.rgb + clamp((c.rgb - neighbors * 0.25) * sharpen, -0.08, 0.08));
+        c.rgb = saturate(c.rgb + clamp((c.rgb - neighbors * 0.25) * sceneSharpen, -0.08, 0.08));
     }
     c.rgb *= opts.w;
     if (any(post.yzw != 0)) {  // so o quadro final usa: as outras copias passam intactas
@@ -413,6 +413,7 @@ struct BlitOptions {
     DXGI_FORMAT rtv = kBgra;  // the target's format
     bool over = false;        // premultiplied over the target, which keeps its alpha
     bool spatial_aa = false;
+    float scene_sharpening = 0;
 };
 
 // Shrink's settings past the source and the size
@@ -613,7 +614,7 @@ private:
     void UploadGammaRamp();
     void DrawFrame(Target* t, uint32_t bi);
     void BlitFrame(Target& t);
-    bool SnapshotBeforeHud(Target& t, Target* depth, bool filter);
+    bool SnapshotBeforeHud(Target& t, Target* depth, bool filter, float sharpening);
     bool CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy, D3D12_RESOURCE_STATES& copy_state);
     void RenderUi();
     void LoadReportPreview(const std::filesystem::path& bmp);
@@ -757,7 +758,6 @@ private:
     int presentation_shader_ = 0;
     // brilho (soma), contraste - 1 e saturacao - 1 so no quadro final: zero nao muda a imagem
     float present_adjust_[3] = {};
-    float present_sharpening_ = 0;
     cod_hud::SceneBoundary scene_boundary_;
     ComPtr<ID3D12Resource> scene_before_hud_;
     D3D12_RESOURCE_STATES scene_before_hud_state_ = D3D12_RESOURCE_STATE_COPY_DEST;
@@ -1412,7 +1412,7 @@ void D3D12Backend::Blit(ID3D12Resource* src, DXGI_FORMAT fmt, const float uvrect
     float c[16] = {uvrect[0], uvrect[1], uvrect[2], uvrect[3],
                   o.gamma ? 1.0f : 0.0f, o.alpha ? 1.0f : 0.0f, float(o.taps), o.mul,
                   float(presentation_shader_), present_adjust_[0], present_adjust_[1], present_adjust_[2],
-                  present_sharpening_, o.spatial_aa ? 1.0f : 0.0f};
+                  o.spatial_aa ? 1.0f : 0.0f, o.scene_sharpening};
     std::memcpy(cb.cpu, c, sizeof(c));
     DrawFullScreen(EnsureBlitPipeline(o.rtv, o.over), cb.gpu, slot, si);
 }
@@ -2754,7 +2754,7 @@ bool D3D12Backend::CopySceneTarget(Target& source, ComPtr<ID3D12Resource>& copy,
     return true;
 }
 
-bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter) {
+bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter, float sharpening) {
     if (t.range != 1 || t.gw != 640 || t.gh != 480 ||
         !CopySceneTarget(t, scene_before_hud_, scene_before_hud_state_)) return false;
     scene_boundary_.snapshot_frame = presents_ + 1;
@@ -2766,7 +2766,7 @@ bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter) {
         fprintf(cap_, "before_native_hud draw=%u target=%08X depth=%08X rendered=%ux%u\n",
             cap_i_, t.data, paired ? depth->data : 0, t.w, t.h);
     }
-    if (!filter) return false;
+    if (!filter && sharpening <= 0) return false;
 
     Transition(scene_before_hud_.Get(), scene_before_hud_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     D3D12_CPU_DESCRIPTOR_HANDLE view = Cpu(rtv_heap_.Get(), t.view, rtv_inc_);
@@ -2776,7 +2776,8 @@ bool D3D12Backend::SnapshotBeforeHud(Target& t, Target* depth, bool filter) {
     cl_->RSSetViewports(1, &vp);
     cl_->RSSetScissorRects(1, &scissor);
     const float uv[]{0, 0, 1, 1};
-    Blit(scene_before_hud_.Get(), t.fmt, uv, {.alpha = true, .rtv = t.fmt, .spatial_aa = true});
+    Blit(scene_before_hud_.Get(), t.fmt, uv,
+        {.alpha = true, .rtv = t.fmt, .spatial_aa = filter, .scene_sharpening = sharpening});
     bound_rt_ = bound_ds_ = nullptr;
     return true;
 }
@@ -2817,13 +2818,16 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     BuildPipelineKey(s, a, sh.vh, sh.ph, k);
     ID3D12PipelineState* pso = EnsurePipeline(k, sh.vs_code, sh.ps_code);
     if (!pso) { LOG_FIRST(8, "d3d12: draw rejected: pipeline"); return; }
-    const bool filter_scene = dev::presentation_antialias.load() == 3;
-    const bool track_scene = cap_ || filter_scene;
+    const auto scene_plan = cod_view::PlanScenePass(dev::presentation_antialias.load(), dev::shader.load(),
+        dev::sharpening.load(), cap_ != nullptr);
+    const bool filter_scene = scene_plan.spatial_aa;
+    const bool track_scene = scene_plan.track_boundary;
     const bool native_hud = track_scene && cod_hud::NativeDrawActive();
     const uint64_t scene_frame = presents_ + 1;
     if (native_hud && bound_rt_ && !k.zwrite && k.wmask && !dev::NativeMenuActive(kernel::g_base) &&
         scene_boundary_.BeforeHud(scene_frame, bound_rt_->data) &&
-        SnapshotBeforeHud(*bound_rt_, cap_ ? FindTarget(s.zs, true) : nullptr, filter_scene) && !BindTargets(s)) return;
+        SnapshotBeforeHud(*bound_rt_, cap_ ? FindTarget(s.zs, true) : nullptr, filter_scene, scene_plan.sharpening) &&
+        !BindTargets(s)) return;
     cl_->SetPipelineState(pso);
 
     // constants
@@ -3239,30 +3243,18 @@ void D3D12Backend::BlitFrame(Target& t) {
     cl_->RSSetViewports(1, &vp);
     cl_->RSSetScissorRects(1, &scissor);
     Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    presentation_shader_ = dev::shader.load();
+    const int selected_shader = dev::shader.load();
+    presentation_shader_ = selected_shader == cod_view::kSceneSharpeningMode ? 0 : selected_shader;
     present_adjust_[0] = dev::brightness.load();
     present_adjust_[1] = dev::contrast.load() - 1;
     present_adjust_[2] = dev::saturation.load() - 1;
-    present_sharpening_ = dev::sharpening.load() * (2.0f / 100.0f);
     const int antialias = dev::presentation_antialias.load();
-    const uint32_t taps = antialias == 2 ? cod_view::ResolveTaps(float(t.w), float(t.h), vw, vh) : 1;
+    const auto plan = cod_view::PlanPresentation(antialias, float(t.w), float(t.h), vw, vh);
+    uv[2] = plan.uv_width;
+    uv[3] = plan.uv_height;
+    Blit(t.res.Get(), t.fmt, uv,
+        {.gamma = gamma_, .taps = plan.taps, .spatial_aa = plan.spatial_aa});
     
-    if (antialias == 3) {
-        // Upscaling espacial (FSR 1): renderiza em resolucao menor e faz upscale bicubico
-        // Fator de escala: 0.66x (qualidade) / 0.5x (performance) / 0.75x (balanced)
-        const float upscale_factor = 0.66f; // Quality mode
-        const float src_w = vw * upscale_factor;
-        const float src_h = vh * upscale_factor;
-        uv[2] = src_w / vw;
-        uv[3] = src_h / vh;
-        // Usa filtro bicubico via taps > 1
-        Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = 2, .spatial_aa = false});
-    } else {
-        const uint32_t taps = antialias == 2 ? cod_view::ResolveTaps(float(t.w), float(t.h), vw, vh) : 1;
-        Blit(t.res.Get(), t.fmt, uv, {.gamma = gamma_, .taps = taps, .spatial_aa = antialias == 1});
-    }
-    
-    present_sharpening_ = 0;
     presentation_shader_ = 0;
     present_adjust_[0] = present_adjust_[1] = present_adjust_[2] = 0;
 }
