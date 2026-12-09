@@ -87,8 +87,9 @@ inline constexpr std::pair<const char*, const char*> kMenuStringsEn[]{
     {"Suavizacao espacial", "Spatial smoothing"},
     {"Supersampling", "Supersampling"},
 
-    {"Nitidez", "Sharpening"},
-    {"Intensidade da nitidez", "Sharpening strength"},
+    {"Nitidez da cena 3D", "3D scene sharpening"},
+    {"Intensidade da nitidez da cena", "Scene sharpening strength"},
+    {"Aplicada antes do HUD; nitidez do menu preservada.", "Applied before the HUD; menu sharpness is preserved."},
     {"CRT leve (linhas de varredura)", "Light CRT (scanlines)"},
     {"Cada inimigo sorteia tamanho e vida ao aparecer e mantem o sorteio ate sumir.", "Each enemy rolls its size and HP when it spawns and keeps the roll until it despawns."},
     {"Camera", "Camera"},
