@@ -15,11 +15,12 @@ int main() {
     if (cod_hud::NativeDrawActive()) return 14;
     cod_hud::SceneBoundary boundary;
     if (boundary.BeforeHud(1, 100)) return 15;
-    boundary.WorldDraw(1, 100);
+    boundary.WorldDraw(1, 100, 300);
+    if (!boundary.MatchingDepth(300) || boundary.MatchingDepth(400) || boundary.MatchingDepth(0)) return 19;
     if (!boundary.BeforeHud(1, 100) || boundary.BeforeHud(1, 200) || boundary.BeforeHud(2, 100)) return 16;
     boundary.snapshot_frame = 1;
     if (boundary.BeforeHud(1, 100)) return 17;
-    boundary.WorldDraw(2, 100);
+    boundary.WorldDraw(2, 100, 400);
     if (!boundary.BeforeHud(2, 100)) return 18;
     std::puts("Scene boundary: nested native HUD, matching target, frame and single snapshot passed");
     if(!cod_hud::PetTextureSet(64,64,256,256,0x1000,256,256,0x1000))return 9;

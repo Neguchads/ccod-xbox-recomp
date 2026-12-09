@@ -8,6 +8,36 @@ inline uint32_t ResolveTaps(float source_w, float source_h, float output_w, floa
     const float ratio = std::max(source_w / output_w, source_h / output_h);
     return uint32_t(std::ceil(std::clamp(ratio - .01f, 1.0f, 4.0f)));
 }
+inline constexpr int kPresentationSpatialAaMode = 1, kPresentationSupersamplingMode = 2;
+inline constexpr int kSceneSmoothingMode = 3, kSceneSharpeningMode = 3;
+struct ScenePassPlan {
+    bool track_boundary = false;
+    bool spatial_aa = false;
+    float sharpening = 0;
+    bool sharpen_after_smoothing = false;
+};
+inline ScenePassPlan PlanScenePass(int antialias, int shader, float sharpness_percent, bool capture) {
+    const float strength = std::isfinite(sharpness_percent)
+        ? std::clamp(sharpness_percent, 0.0f, 100.0f) : 0.0f;
+    const float sharpening = shader == kSceneSharpeningMode ? strength * .02f : 0.0f;
+    return {capture || antialias == kSceneSmoothingMode || shader == kSceneSharpeningMode,
+            antialias == kSceneSmoothingMode,
+            sharpening,
+            antialias == kSceneSmoothingMode && sharpening > 0};
+}
+struct PresentationBlitPlan {
+    float uv_width = 1, uv_height = 1;
+    uint32_t taps = 1;
+    bool spatial_aa = false;
+};
+inline PresentationBlitPlan PlanPresentation(int antialias, float source_w, float source_h,
+                                               float output_w, float output_h) {
+    PresentationBlitPlan plan;
+    if (antialias == kPresentationSpatialAaMode) plan.spatial_aa = true;
+    if (antialias == kPresentationSupersamplingMode)
+        plan.taps = ResolveTaps(source_w, source_h, output_w, output_h);
+    return plan;
+}
 // Proporcao da tela: 0 automatica (a da janela), 1 4:3, 2 16:9, 3 16:10.
 // O console so informa 4:3 ou 16:9 ao jogo. Quando a proporcao pedida difere da que o jogo recebeu
 // ao criar o dispositivo, o eixo x da projecao e corrigido para a imagem nao esticar.

@@ -27,5 +27,6 @@ endforeach()
 
 if(WIN32)
   target_link_libraries(test_shader_disk_cache PRIVATE d3dcompiler advapi32)
+  set_tests_properties(shader_disk_cache PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../..")
   target_link_libraries(test_texture_pack_png PRIVATE windowscodecs ole32)
 endif()
