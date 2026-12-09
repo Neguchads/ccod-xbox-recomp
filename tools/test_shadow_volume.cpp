@@ -17,7 +17,7 @@ static ComPtr<ID3DBlob> Shader(const char* source,const char* target) {
     if(FAILED(hr) && error)std::fprintf(stderr,"%s",static_cast<const char*>(error->GetBufferPointer()));
     Check(hr);return result;
 }
-static unsigned Render(bool clip) {
+static unsigned Render(bool clip, unsigned stencil_passes = 0) {
     ComPtr<IDXGIFactory4> factory;Check(CreateDXGIFactory1(IID_PPV_ARGS(&factory)));
     ComPtr<IDXGIAdapter> adapter;Check(factory->EnumWarpAdapter(IID_PPV_ARGS(&adapter)));
     ComPtr<ID3D12Device> device;Check(D3D12CreateDevice(adapter.Get(),D3D_FEATURE_LEVEL_11_0,IID_PPV_ARGS(&device)));
@@ -44,7 +44,25 @@ static unsigned Render(bool clip) {
     ds.BackFace=ds.FrontFace;
     auto& blend=pso.BlendState.RenderTarget[0];blend.SrcBlend=blend.SrcBlendAlpha=D3D12_BLEND_ONE;
     blend.DestBlend=blend.DestBlendAlpha=D3D12_BLEND_ZERO;blend.BlendOp=blend.BlendOpAlpha=D3D12_BLEND_OP_ADD;
+    if (stencil_passes) {
+        pso.VS={screen->GetBufferPointer(),screen->GetBufferSize()};
+        pso.RasterizerState.CullMode=D3D12_CULL_MODE_BACK;
+        ds.FrontFace.StencilDepthFailOp=D3D12_STENCIL_OP_KEEP;
+        ds.FrontFace.StencilPassOp=D3D12_STENCIL_OP_INCR;
+        ds.BackFace=ds.FrontFace;
+    }
     ComPtr<ID3D12PipelineState> volume_pso;Check(device->CreateGraphicsPipelineState(&pso,IID_PPV_ARGS(&volume_pso)));
+    ComPtr<ID3D12PipelineState> reverse_pso;
+    ComPtr<ID3DBlob> reverse;
+    if (stencil_passes == 2) {
+        reverse=Shader("float4 main(uint i:SV_VertexID):SV_Position {float2 p[3]={float2(-1,-1),float2(3,-1),float2(-1,3)};return float4(p[i],0.25,1);}","vs_5_0");
+        pso.VS={reverse->GetBufferPointer(),reverse->GetBufferSize()};
+        pso.RasterizerState.FrontCounterClockwise=TRUE;
+        ds.FrontFace.StencilPassOp=D3D12_STENCIL_OP_DECR_SAT;
+        ds.BackFace=ds.FrontFace;
+        Check(device->CreateGraphicsPipelineState(&pso,IID_PPV_ARGS(&reverse_pso)));
+    }
+    pso.RasterizerState.CullMode=D3D12_CULL_MODE_NONE;
     pso.VS={screen->GetBufferPointer(),screen->GetBufferSize()};pso.RasterizerState.DepthClipEnable=TRUE;
     blend.RenderTargetWriteMask=15;ds.DepthEnable=FALSE;ds.StencilWriteMask=0;
     ds.FrontFace={D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_COMPARISON_FUNC_EQUAL};ds.BackFace=ds.FrontFace;
@@ -70,6 +88,11 @@ static unsigned Render(bool clip) {
     commands->RSSetViewports(1,&viewport);commands->RSSetScissorRects(1,&scissor);
     commands->SetGraphicsRootSignature(root.Get());commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     commands->SetPipelineState(volume_pso.Get());commands->DrawInstanced(3,1,0,0);
+    if (reverse_pso) {
+        commands->SetPipelineState(reverse_pso.Get());
+        commands->DrawInstanced(3,1,0,0);
+        commands->OMSetStencilRef(0);
+    }
     commands->SetPipelineState(composite_pso.Get());commands->DrawInstanced(3,1,0,0);
     const auto colour_desc=colour->GetDesc();D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};UINT64 bytes=0;
     device->GetCopyableFootprints(&colour_desc,0,1,0,&footprint,nullptr,nullptr,&bytes);
@@ -116,6 +139,8 @@ int main() {
            !cod_graphics::KeepDraw(false,true,0,false,true,true,0x202,0x8507,0x1E00))return 4;
         const auto clipped=Render(true),clamped=Render(cod_graphics::DepthClip(true,0,false,true,true));
         std::printf("D3D12 WARP shadow volume: far-plane clipped=%u, compatible stencil pixels=%u\n",clipped,clamped);
-        return clipped==0 && clamped==4096 ? 0:2;
+        const auto incremented=Render(true,1),balanced=Render(true,2);
+        std::printf("D3D12 WARP opposite winding stencil passes: incremented=%u, balanced=%u\n",incremented,balanced);
+        return clipped==0 && clamped==4096 && incremented==4096 && balanced==4096 ? 0:2;
     } catch(const std::exception& e) {std::fprintf(stderr,"%s\n",e.what());return 3;}
 }

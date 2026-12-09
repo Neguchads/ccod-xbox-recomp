@@ -3,6 +3,12 @@
 #include <cstdint>
 
 namespace cod_graphics {
+template<class TimePoint, class Duration>
+constexpr TimePoint NextFrameDeadline(TimePoint previous, Duration period, TimePoint now) {
+    const auto scheduled = previous + period;
+    return scheduled < now ? now : scheduled;
+}
+
 // Speedhack: o COD avanca um passo de logica por quadro, entao 2x pede o dobro de quadros por segundo.
 // Com a imagem cara (resolucao interna alta) o PC nao chega la e a velocidade trava perto de 1x
 // (F3 24/10: 2x pedido, 63 FPS). Acima de 1x o jogo roda todos os quadros e a tela recebe so o limite de FPS:

@@ -1569,18 +1569,10 @@ void FillDepthStencilDesc(const PsoKey& k, D3D12_DEPTH_STENCIL_DESC& ds) {
     ds.StencilEnable = k.sten;
     ds.StencilReadMask = UINT8(k.smask);
     ds.StencilWriteMask = UINT8(k.swmask);
-    // Shadow volume: colour_mask==0, no depth write, depth test, triangles -> front INCR, back DECR
-    const bool is_shadow_volume = k.sten && k.wmask == 0 && !k.zwrite && k.zen && k.topo == uint32_t(Topology::Triangles);
-    if (is_shadow_volume) {
-        // z-pass method: front faces INCR on depth pass, back faces DECR on depth pass
-        D3D12_DEPTH_STENCILOP_DESC front{StencilOp(k.sfail), StencilOp(k.szfail), D3D12_STENCIL_OP_INCR, Cmp(k.sfunc)};
-        D3D12_DEPTH_STENCILOP_DESC back{StencilOp(k.sfail), StencilOp(k.szfail), D3D12_STENCIL_OP_DECR, Cmp(k.sfunc)};
-        ds.FrontFace = front;
-        ds.BackFace = back;
-    } else {
-        D3D12_DEPTH_STENCILOP_DESC so{StencilOp(k.sfail), StencilOp(k.szfail), StencilOp(k.spass), Cmp(k.sfunc)};
-        ds.FrontFace = ds.BackFace = so;
-    }
+    // The game submits separate culled increment/decrement passes for Hector.
+    // Winding changes which triangles survive, while each pass keeps its own operation.
+    ds.FrontFace = ds.BackFace =
+        {StencilOp(k.sfail), StencilOp(k.szfail), StencilOp(k.spass), Cmp(k.sfunc)};
 }
 
 // everything of the pipeline but its input layout
