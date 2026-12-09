@@ -23,6 +23,7 @@
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 
 #include <imgui.h>
 #include <backends/imgui_impl_dx12.h>
@@ -111,6 +112,10 @@ struct Perf {
     uint64_t shaders = 0;
     uint64_t raw = 0;
     uint64_t lates = 0;
+    double gpu_scene = 0, gpu_composite = 0;
+    uint64_t gpu_samples = 0;
+    uint32_t gpu_stage = UINT32_MAX, gpu_room = UINT32_MAX;
+    bool gpu_mixed_rooms = false;
 };
 Perf g_perf;
 struct PerfScope {
@@ -490,6 +495,8 @@ private:
         uint64_t fence = 0;
         std::vector<ComPtr<ID3D12Resource>> garbage;
         uint32_t srv = 0;
+        bool gpu_started = false, gpu_resolved = false;
+        uint32_t gpu_stage = UINT32_MAX, gpu_room = UINT32_MAX;
     };
     struct Alloc {
         ID3D12Resource* res;
@@ -612,6 +619,9 @@ private:
     void LoadReportPreview(const std::filesystem::path& bmp);
     void ReleaseOldTextures();
     void ResetFrame();
+    void StartGpuFrame(Frame& f);
+    void CollectGpuFrame(Frame& f);
+    void MarkGpuFrame(uint32_t marker);
     void CountFps();
     void ApplySettings();
     ComPtr<ID3D12Resource> Shrink(ID3D12Resource* src, D3D12_RESOURCE_STATES& st, DXGI_FORMAT fmt, uint32_t w,
@@ -685,6 +695,12 @@ private:
     ComPtr<IDXGIFactory4> factory_;
     ComPtr<ID3D12Device> dev_;
     ComPtr<ID3D12CommandQueue> queue_;
+    static constexpr uint32_t kGpuMarks = 3;
+    ComPtr<ID3D12QueryHeap> gpu_timestamps_;
+    ComPtr<ID3D12Resource> gpu_timestamp_results_;
+    const uint64_t* gpu_timestamp_data_ = nullptr;
+    double gpu_timestamp_ms_ = 0;
+    bool gpu_timing_unavailable_ = false;
     ComPtr<IDXGISwapChain3> swap_;
     ComPtr<ID3D12Resource> bb_[kFrames];
     ComPtr<ID3D12Fence> fence_;
@@ -3325,6 +3341,55 @@ void D3D12Backend::ReleaseOldTextures() {
     }
 }
 
+// Timestamp query ring follows the MIT XboxXBERecomp SDK patch in
+// jmafort/CastlevaniaCOD-PC 00408f1. Read each slot after its existing fence.
+void D3D12Backend::StartGpuFrame(Frame& f) {
+    f.gpu_started = false;
+    if ((!diag::Perf() && !dev::perf_log.load()) || gpu_timing_unavailable_) return;
+    if (!gpu_timestamps_) {
+        const D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP, kFrames * kGpuMarks, 0};
+        const D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_READBACK};
+        const auto desc = BufferDesc(uint64_t(query.Count) * sizeof(uint64_t));
+        uint64_t frequency = 0;
+        void* mapped = nullptr;
+        if (FAILED(queue_->GetTimestampFrequency(&frequency)) || !frequency ||
+            FAILED(dev_->CreateQueryHeap(&query, IID_PPV_ARGS(&gpu_timestamps_))) ||
+            FAILED(dev_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+                D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&gpu_timestamp_results_))) ||
+            FAILED(gpu_timestamp_results_->Map(0, nullptr, &mapped))) {
+            gpu_timing_unavailable_ = true;
+            LOGI("perf: GPU timestamp queries unavailable");
+            return;
+        }
+        gpu_timestamp_data_ = static_cast<const uint64_t*>(mapped);
+        gpu_timestamp_ms_ = 1000.0 / double(frequency);
+    }
+    f.gpu_stage = f.gpu_room = UINT32_MAX;
+    dev::ReadStageRoom(f.gpu_stage, f.gpu_room);
+    f.gpu_started = true;
+    MarkGpuFrame(0);
+}
+
+void D3D12Backend::MarkGpuFrame(uint32_t marker) {
+    cl_->EndQuery(gpu_timestamps_.Get(), D3D12_QUERY_TYPE_TIMESTAMP,
+        uint32_t(frame_ % kFrames) * kGpuMarks + marker);
+}
+
+void D3D12Backend::CollectGpuFrame(Frame& f) {
+    if (!std::exchange(f.gpu_resolved, false) || (!diag::Perf() && !dev::perf_log.load())) return;
+    const auto* t = gpu_timestamp_data_ + (frame_ % kFrames) * kGpuMarks;
+    if (t[0] > t[1] || t[1] > t[2]) return;
+    if (g_perf.gpu_samples == 0) {
+        g_perf.gpu_stage = f.gpu_stage;
+        g_perf.gpu_room = f.gpu_room;
+    } else if (g_perf.gpu_stage != f.gpu_stage || g_perf.gpu_room != f.gpu_room) {
+        g_perf.gpu_mixed_rooms = true;
+    }
+    g_perf.gpu_scene += double(t[1] - t[0]) * gpu_timestamp_ms_;
+    g_perf.gpu_composite += double(t[2] - t[1]) * gpu_timestamp_ms_;
+    ++g_perf.gpu_samples;
+}
+
 void D3D12Backend::ResetFrame() {
     Frame& f = CurrentFrame();
     if (f.fence && fence_->GetCompletedValue() < f.fence) {
@@ -3332,12 +3397,14 @@ void D3D12Backend::ResetFrame() {
         WaitFence(f.fence);
         g_perf.wait += PerfMs(perf_wait);
     }
+    CollectGpuFrame(f);
     f.alloc->Reset();
     f.garbage.clear();
     f.used = 0;
     f.srv = 0;
     cl_->Reset(f.alloc.Get(), nullptr);
     Begin();
+    StartGpuFrame(f);
 }
 
 void D3D12Backend::CountFps() {
@@ -3376,6 +3443,17 @@ void LogPerf() {
     double el = PerfMs(perf_start);
     if (el >= 1000.0) {
         Perf& p = g_perf;
+        uint32_t stage = UINT32_MAX, room = UINT32_MAX;
+        dev::ReadStageRoom(stage, room);
+        LOGI("perf: location at end of sample stage=%d room=%d",
+             stage == UINT32_MAX ? -1 : int(stage), room == UINT32_MAX ? -1 : int(room));
+        if (p.gpu_samples) {
+            const double samples = double(p.gpu_samples);
+            LOGI("perf: GPU %.2f ms [before final composition %.2f, composition %.2f] | samples=%llu stage=%d room=%d mixed=%u",
+                (p.gpu_scene + p.gpu_composite) / samples, p.gpu_scene / samples, p.gpu_composite / samples,
+                (unsigned long long)p.gpu_samples, p.gpu_stage == UINT32_MAX ? -1 : int(p.gpu_stage),
+                p.gpu_room == UINT32_MAX ? -1 : int(p.gpu_room), unsigned(p.gpu_mixed_rooms));
+        }
         double n = double(perf_frames);
         double host = p.draw + p.clear + p.copy + p.present + p.sync;
         LOGI("perf: %.1f fps %.2f ms/frame | host %.2f (draw %.2f: assemble %.2f bind %.2f [check %.2f, upload %.2f] "
@@ -3431,6 +3509,7 @@ void D3D12Backend::SkipPresent() {
 void D3D12Backend::Present(const Surface& guest_front) {
     PerfScope perf_present{g_perf.present};
     const bool paused = dev::GamePaused();
+    const bool capturing = cap_ || g_capture.load();
     if (skip_frame_ && !cap_ && !g_capture.load() && !paused) {
         SkipPresent();
         return;
@@ -3457,8 +3536,18 @@ void D3D12Backend::Present(const Surface& guest_front) {
     Transition(lut_.Get(), lut_state_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
     uint32_t bi = swap_->GetCurrentBackBufferIndex();
+    auto& gpu_frame = CurrentFrame();
+    const bool time_gpu = gpu_frame.gpu_started && !paused && !capturing && !skip_frame_;
+    if (time_gpu) MarkGpuFrame(1);
     // No Quick Save work on the presentation thread: campaign state is not serialized.
     DrawFrame(t, bi);
+    if (time_gpu) {
+        MarkGpuFrame(2);
+        const auto first = uint32_t(frame_ % kFrames) * kGpuMarks;
+        cl_->ResolveQueryData(gpu_timestamps_.Get(), D3D12_QUERY_TYPE_TIMESTAMP, first, kGpuMarks,
+            gpu_timestamp_results_.Get(), uint64_t(first) * sizeof(uint64_t));
+        gpu_frame.gpu_resolved = true;
+    }
     Submit(false);
     DeliverReports();
     bool vsync = app::Get().vsync && dev::speed.load() == 1;

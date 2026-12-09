@@ -25,6 +25,12 @@ static unsigned Render(bool clip, unsigned stencil_passes = 0, bool copy_depth =
     ComPtr<ID3D12CommandQueue> queue;Check(device->CreateCommandQueue(&queue_desc,IID_PPV_ARGS(&queue)));
     ComPtr<ID3D12CommandAllocator> allocator;Check(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,IID_PPV_ARGS(&allocator)));
     ComPtr<ID3D12GraphicsCommandList> commands;Check(device->CreateCommandList(0,D3D12_COMMAND_LIST_TYPE_DIRECT,allocator.Get(),nullptr,IID_PPV_ARGS(&commands)));
+    ComPtr<ID3D12QueryHeap> timestamp_queries;
+    if (copy_depth) {
+        const D3D12_QUERY_HEAP_DESC queries{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,3,0};
+        Check(device->CreateQueryHeap(&queries,IID_PPV_ARGS(&timestamp_queries)));
+        commands->EndQuery(timestamp_queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,0);
+    }
     D3D12_ROOT_SIGNATURE_DESC root_desc{};
     ComPtr<ID3DBlob> root_blob,error;Check(D3D12SerializeRootSignature(&root_desc,D3D_ROOT_SIGNATURE_VERSION_1,&root_blob,&error));
     ComPtr<ID3D12RootSignature> root;Check(device->CreateRootSignature(0,root_blob->GetBufferPointer(),root_blob->GetBufferSize(),IID_PPV_ARGS(&root)));
@@ -99,6 +105,7 @@ static unsigned Render(bool clip, unsigned stencil_passes = 0, bool copy_depth =
     }
     ComPtr<ID3D12Resource> depth_copy;
     if (copy_depth) {
+        commands->EndQuery(timestamp_queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,1);
         Check(device->CreateCommittedResource(&gpu_heap,D3D12_HEAP_FLAG_NONE,&tex,
             D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&depth_copy)));
         const auto change=[&](ID3D12Resource* texture,D3D12_RESOURCE_STATES before,D3D12_RESOURCE_STATES after) {
@@ -126,12 +133,32 @@ static unsigned Render(bool clip, unsigned stencil_passes = 0, bool copy_depth =
     barrier.Transition={colour.Get(),D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_COPY_SOURCE};commands->ResourceBarrier(1,&barrier);
     D3D12_TEXTURE_COPY_LOCATION from{},to{};from.pResource=colour.Get();from.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     to.pResource=readback.Get();to.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;to.PlacedFootprint=footprint;
-    commands->CopyTextureRegion(&to,0,0,0,&from,nullptr);Check(commands->Close());
+    commands->CopyTextureRegion(&to,0,0,0,&from,nullptr);
+    ComPtr<ID3D12Resource> timestamp_readback;
+    if (timestamp_queries) {
+        buffer.Width=3*sizeof(uint64_t);
+        Check(device->CreateCommittedResource(&cpu_heap,D3D12_HEAP_FLAG_NONE,&buffer,
+            D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&timestamp_readback)));
+        commands->EndQuery(timestamp_queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,2);
+        commands->ResolveQueryData(timestamp_queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,0,3,timestamp_readback.Get(),0);
+    }
+    Check(commands->Close());
     ID3D12CommandList* lists[]{commands.Get()};queue->ExecuteCommandLists(1,lists);
     ComPtr<ID3D12Fence> fence;Check(device->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));Check(queue->Signal(fence.Get(),1));
     HANDLE done=CreateEventW(nullptr,FALSE,FALSE,nullptr);if(!done)throw std::runtime_error("No fence event");
     Check(fence->SetEventOnCompletion(1,done));const auto wait=WaitForSingleObject(done,30000);CloseHandle(done);
     if(wait!=WAIT_OBJECT_0)throw std::runtime_error("GPU test timeout");
+    if (timestamp_readback) {
+        uint64_t frequency=0;
+        Check(queue->GetTimestampFrequency(&frequency));
+        void* samples=nullptr;
+        Check(timestamp_readback->Map(0,nullptr,&samples));
+        const auto* stamps=static_cast<const uint64_t*>(samples);
+        const bool ordered=frequency && stamps[0]<=stamps[1] && stamps[1]<=stamps[2] && stamps[2]>stamps[0];
+        timestamp_readback->Unmap(0,nullptr);
+        if (!ordered) throw std::runtime_error("Invalid GPU timestamps");
+        std::puts("D3D12 WARP timestamp query: 3 ordered samples after queue fence");
+    }
     void* mapped=nullptr;Check(readback->Map(0,nullptr,&mapped));const auto* pixels=static_cast<const uint8_t*>(mapped);
     unsigned marked=0;for(unsigned y=0;y<64;++y)for(unsigned x=0;x<64;++x)if(pixels[y*footprint.Footprint.RowPitch+x*4])++marked;
     readback->Unmap(0,nullptr);return marked;

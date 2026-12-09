@@ -15,6 +15,8 @@
 
 ## Evidência e continuidade
 
+- Desempenho por sala (09/12). Em F1 > Diagnóstico, ligue Registrar desempenho no log. O D3D12 lê timestamps da fila no fence já usado pelo frame e registra os tempos GPU antes da composição final e durante a composição. Os resultados indicam estágio, sala, número de amostras e se o intervalo inclui salas diferentes. Em Garibaldi Temple, mapa 2, sala 18, registre 30 s a 1× e 100% de resolução interna, sem abrir F1 ou tirar F3 durante a medição. Compare GPU, espera da CPU, swap e uploads antes de mexer no render.
+
 - Profundidade antes do HUD (09/12). Na captura F3, o renderizador copia a profundidade no mesmo ponto em que já captura a cor da cena. A profundidade precisa corresponder ao último draw 3D daquele alvo e ter a mesma resolução. O log registra o endereço correspondente, e `depth_before_hud.bmp` permite comparar a imagem com `scene_before_hud.bmp`. Referência de arquitetura: `FinishFrame3d` no patch MIT do SDK do jmafort `00408f1`. Validar o par em jogo antes de usá-lo em passes temporais.
 
 - Candidata de sombra e FPS (09/12). Branch `fix/release-shadow-pacing` sobre `665b631`, a revisão da pasta de teste anterior. O D3D12 preserva as operações stencil dos dois passes com winding invertido do Hector. O limitador mantém a fase com quadros no prazo e reinicia a contagem após um atraso. Validar em jogo a 1×, 60 FPS, escala interna 100% e sombra ligada, com caminhada em chão plano, escada e parede. Confirmar com F3 e medir os tempos de quadro antes de publicar.
