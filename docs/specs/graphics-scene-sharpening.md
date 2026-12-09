@@ -1,7 +1,7 @@
 # Graphics — scene sharpening and full-frame presentation
 
 - **Reference:** JMAFort `00408f1`, graphics menu semantics and D3D12 temporal-AA placement.
-- **Candidate:** `fix/release-shadow-pacing`, based on `665b631`.
+- **Candidate:** `55adfa3` on `fix/release-shadow-pacing`, based on `665b631`.
 - **Active entry:** `src/common/d3d12_diagnostics.cpp` includes `src/common/d3d12_runtime.inc`.
 - **Status:** implementation and automated checks passed; visual gameplay check requires the owner.
 
