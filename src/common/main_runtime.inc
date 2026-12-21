@@ -23,6 +23,7 @@
 #include "core/input.h"
 #include "core/log.h"
 #include "dev_rules.h"
+#include "frame_skip_rules.h"
 #include "gpu/backend.h"
 #include "image_symbols.h"
 #include "kernel/kernel.h"
@@ -260,8 +261,7 @@ void Pace() {
     }
     const double multiplier = dev::speed.load();
     auto period = std::chrono::nanoseconds(int64_t(1000000000.0 / (cap * multiplier)));
-    next += period;
-    if (next < now - period) next = now;
+    next = cod_graphics::NextFrameDeadline(next, period, now);
     while (clock::now() + std::chrono::milliseconds(2) < next) Sleep(1);
     while (clock::now() < next) std::this_thread::yield();
 }

@@ -1,21 +1,16 @@
 # Consolidation handoff
 
-Date: 2026-12-07. Status: synchronized and merged into main.
+## Branch synchronization checkpoint — 2026-12-21
 
-## 2026-12-07 — Synchronization complete
+- Required permanent refs: `main`, `development`, `tests`. The policy and CI checks now require all three.
+- PRs #40, #41 and #42 are merged. PR #43 replaced #38 and merged at `5beeb84`; PR #44 synced `tests` to the same tree (`78ad40a`) as development. Current refs: main `524e352`, development `5beeb84`, tests `46fca16`.
+- PR #39's original base (`integration/complete-ccod`) carried 61 inherited commits and conflicted against development. Its nine unique commits were reviewed and five code/spec commits were cherry-picked onto `fix/render-pr39-on-development`; stale handoff-only commits were omitted. Candidate head is `c8e01f1`.
+- The isolated candidate required the matching `dev_runtime.h` declarations from the integration history: the development runtime/menu source already referenced those settings, but its header did not declare them. With that header restored, the full Windows Release target linked, `tools/test-local.cmd` passed (101 Python tests, 3 known skips, plus its C++/WARP cases), Windows source-only CTest passed 11/11, selected Python checks passed 30/30, Python compile checks passed, and `git diff --check` passed. No game was launched.
+- PR #39 remains open and its GitHub base was retargeted to development, where it now reports conflicts. Keep its original branch and the isolated candidate until the candidate is independently reviewed and its fresh exact-head CI passes. The local graphics worktree remains untouched.
+- There are 20 remote branches, so the exact-three total is not yet reached. Several refs have unique integration, graphics or historical content; audit and preserve each before cleanup.
+- First resume: commit the current header/docs verification update, ask independent review of `fix/render-pr39-on-development`, push it as a replacement PR, then synchronize `tests` through a PR after accepted development changes.
 
-All three open Dependabot PRs were merged into `origin/main` in the recommended order #37 → #36 → #35, then development was synchronized into a test branch (`ci-merge-prs-35-36-37`), and finally everything was merged into `main` (commit `1fffaae`).
-
-- **#37** CodeQL `init` pinned to verified upstream `915412ff23e8b7659517e607487dbeae018f2934` (v4.39.5), aligning init/analyze and fixing the version divergence that broke CodeQL scanning.
-- **#36** `actions/setup-python` bumped v5.6.0 → v7.1.0 (Python 3.12 retained).
-- **#35** `actions/upload-artifact` bumped v4.6.2 → v7.0.2 for the evidence workflow (`supply-chain.yml`).
-- **development → ci-merge-prs-35-36-37 → main**: 14 conflicts resolved across 14 files (codeql.yml, README.md, docs/stage-select/*, src/common/stage_select.{h,cpp}, src/game/hooks.cpp, tools/ci/CMakeLists.txt, tools/test-local.cmd, tools/test_stage_select.cpp, etc.).
-- Resolution kept native-only scope for Stage Select (extended destinations excluded — not yet validated per consolidation HANDOFF).
-- Quick Save prototype test excluded from `test-local.cmd` (unsafe self-test with loaded image).
-- Standalone CI gains `stage_select` test with `-UNDEBUG` assertions.
-- All 6 GitHub Actions workflows passed on commit `8f62905` (CodeQL, regression build, package integrity/SBOM, zizmor, Python helpers, advanced quality).
-- `recomplauncher.json` kept from main (complete release manifest with SHA-256, optional packs, launch and build info).
-- No unresolved merge conflicts; working tree clean; `main` is 42 commits ahead of `origin/publish/public-safe`.
+Date: 2026-12-01. No feature expansion. Review candidate only.
 
 ## Recovery and ancestry
 
@@ -70,3 +65,40 @@ Stable release planning is now tracked independently in [PR #30](https://github.
 All five workflows passed on `8366a2062ca339da5bd0b55c6e195d6ee1008a75`; the Dependabot cooldown review thread is resolved in GitHub. Full repository alert inventory remains inaccessible through this connection. PR #30 documentation-only checks also passed (four executed workflows), but independent review remains pending. No merge or release.
 
 Issue #22: the existing release kit carried the GitHub homepage without its linked artwork, language guides and other repository documents, and did not explicitly include LICENSE or LICENSE_SCOPE.md. Keep the generated bilingual offline README.txt and existing player/mod/localization guides, include both root legal notices, and link source-build instructions to the online repository. Do not package the GitHub-only homepage or relax proprietary-file exclusions. Add a synthetic complete-kit regression (mocked VC runtime and SDK notices, no actual game data), checking notices, allowed contents, CRC and digest. The old local documentation test required every Markdown file to use the same bilingual layout and prohibited separate PT-BR files; reconcile it with the agreed homepage/language split while retaining link validation and bilingual checks for existing guides. Correct both relative launcher-manifest links in the feature audit and include doc-link tests in source-only CI. New commit results pending; no actual Windows release archive generated. Final launcher metadata remains blocked on verified release bytes.
+
+
+## Chad Branch Governance v1.0 adoption
+
+Owner requested portfolio-wide adoption. Extend existing docs/home PR #38. Policy/configuration are advisory until reviewed integration and owner-managed protection/cleanup. Prior candidate `16f492ab5a97234ff0a4d23ac17af371c3db3587`; new-head checks and reviews required. Rollback by reviewed revert, not ref rewriting.
+
+
+## Read-only validator adoption
+
+Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3509efcedb31a0f021ad921013b8dda386cc34`. Added seven tests to existing CI; no new workflow, permissions, ref cleanup or runtime change. Exact new-head CI pending; rollback by reviewed revert.
+
+
+## Consumer fixture compatibility
+
+The common validator is unchanged. Adapt unit-test fixtures to the local publication branch, permitted prefixes and already configured state-ref exceptions. CCOD/CDOS CI identified reference-specific fixture assumptions; CAOS has the documented master exception. Keep all seven assertions and existing checks. New-head CI pending.
+
+## 2026-12-21 — Synchronization checkpoint
+
+- PR #45 (render/Hector pacing) is merged into `development` at `fe541341f385ce60419a74b7eb5a00d9bbd52558`.
+- PR #46 is merged into `tests` at `e1be361d5d6e1b256062e6b1a9a8f09afe8878e5`. The `development` and `tests` tree hashes match (`51e6d98e6d8c5db93b15e0a2875481a59db79f11`); the merge is recorded through the PR workflow.
+- Exact-head checks for #45 and #46 passed: source-only, Windows source-only, Python helpers/quality, CodeQL C/C++, and workflow security/zizmor. Docs and Node quality were skipped because the changed paths do not require them. The Release executable built in the isolated PR #45 worktree; gameplay visuals and sustained 60 FPS remain unverified in-game.
+- PR #47, a proposed promotion from development to main, was closed before merge. Review found committed conflict markers in `main` (`src/common/d3d12_runtime.inc`, `src/common/dev_menu.cpp`, `src/common/dev_runtime.cpp`) and non-equivalent renderer/menu history. The main branch must be reconciled and validated before promotion.
+- Quick Save/Load currently persists menu/configuration settings only. It does not save or restore campaign/RAM state. Keep F5/F12 and automatic gameplay save/load disabled until a native state mechanism is implemented and tested.
+- Remote non-permanent branches still contain unique historical work; do not delete them until semantic equivalence or archival is verified: `automation/security-ci-licenses-20261123`, `chore/ci-dependabot-20261120`, `ci/advanced-quality-callers-20261124`, `ci/stage1-codeql-regression-cache-20261124`, `ci/stage2-e2e-release-provenance-20261124`, `feat/graphics-pipeline`, `integration/complete-ccod`, and `publish/public-safe`.
+- Local extra worktrees and the dirty graphics-scene/UI worktree contain local build/configuration or uncommitted work. Preserve them while consolidating. The local `development` and `tests` pointers now match their remotes; `main` remains at `524e352` until the source reconciliation is complete.
+
+### Next step
+
+Audit the main-only renderer and menu changes against the current development runtime and the dirty graphics-scene/UI worktree. Resolve the committed conflict-marker code in an isolated worktree, retain only demonstrated behavior, then run the full Windows build and existing automated checks on the exact promotion candidate. Synchronize `tests` through a PR after any development merge. Do not call the release final until the native campaign/save checks and in-game visual/performance acceptance pass.
+
+## 2026-12-21 — Main reconciliation candidate
+
+- A merge candidate is being prepared from `origin/main` `524e352` and `origin/development` `2feb1bc` in an isolated worktree. The user's dirty graphics worktree and QA/build worktrees remain untouched.
+- Resolved the committed runtime/menu conflict markers by taking current development versions of `d3d12_runtime.inc`, `dev_menu.cpp`, and `dev_runtime.cpp`. Development's `menu_strings_en.h` and `menu_search_index.h` were also selected after the first combined test run found 18 stale Quick Save/Stage Select entries from main. `tools/test-local.cmd` then passed all 101 Python tests with 3 expected skips and the C++/D3D12 WARP suite.
+- Full Windows Release CMake build completed with the local pinned XboxXBERecomp SDK and isolated links to the workspace's user assets/config. `CastlevaniaCOD.exe` and `CastlevaniaCOD.dll` linked. The executable was not launched. Gameplay visuals, native game save state, and sustained 60 FPS remain unverified.
+- The candidate has no active conflict-marker lines in the repaired runtime/menu files and `git diff --cached --check` passes.
+- Current main still needs this candidate reviewed and merged through PR. Once merged, sync `tests` through PR and verify identical tree hashes. This candidate does not include the user's dirty, untracked advanced graphics implementation.
