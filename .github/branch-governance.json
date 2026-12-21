@@ -3,7 +3,8 @@
   "project": "CCOD Xbox",
   "permanent": [
     "main",
-    "development"
+    "development",
+    "tests"
   ],
   "integration": "development",
   "publication": "main",

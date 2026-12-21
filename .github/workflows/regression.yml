@@ -3,7 +3,7 @@ name: Regression & incremental C++ build
 'on':
   pull_request:
   push:
-    branches: ["main", "development"]
+    branches: ["main", "development", "tests"]
   workflow_dispatch:
 
 permissions:

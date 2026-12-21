@@ -1,5 +1,15 @@
 # Consolidation roadmap
 
+## Current branch unification — 2026-12-21
+
+- [x] Merge PRs #40, #41 and #42; synchronize CodeQL v4.39.7 and setup-python v7.1.0 across `main`, `development` and `tests`.
+- [x] Isolate the documentation/governance payload of PR #38 on current `development`, excluding conflicting runtime changes.
+- [x] Change the branch governance contract and regression CI trigger to require exactly `main`, `development` and `tests`.
+- [ ] Run the full docs/source-only regression checks on the replacement branch and open its PR.
+- [ ] Review and integrate PR #39's unique rendering work without overwriting the user's dirty graphics worktree.
+- [ ] Audit every remaining local and remote branch for unique commits, open PR dependencies and worktree ownership; preserve any work before deletion.
+- [ ] Synchronize `tests` to each accepted `development` head; only promote to `main` after the reviewed release gate.
+
 - [x] Inventory all original branches and compare ancestry/changed paths.
 - [x] Preserve exact main and development recovery refs.
 - [x] Create a two-parent integration candidate without rewriting either branch.

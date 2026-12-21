@@ -17,10 +17,10 @@ class BranchGovernanceTests(unittest.TestCase):
     def test_reference_policy(self):
         self.assertEqual(validate(self.policy), [])
 
-    def test_caos_publication_exception(self):
+    def test_three_branch_profile(self):
         policy = copy.deepcopy(self.policy)
-        policy.update(publication="master", permanent=["master", "development"], allowedPrefixes=["feature/", "docs/"])
-        report = audit(policy, ["master", "development", "feature/f1"])
+        policy.update(publication="main", permanent=["main", "development", "tests"], allowedPrefixes=["feature/", "docs/"])
+        report = audit(policy, ["main", "development", "tests", "feature/f1"])
         self.assertFalse(report["missingPermanent"])
         self.assertFalse(report["aboveTarget"])
 
@@ -40,10 +40,10 @@ class BranchGovernanceTests(unittest.TestCase):
         self.assertFalse(result["cleanupAuthorized"])
 
     def test_missing_permanent(self):
-        self.assertEqual(audit(self.policy, [self.policy["publication"]])["missingPermanent"], ["development"])
+        self.assertEqual(audit(self.policy, [self.policy["publication"]])["missingPermanent"], ["development", "tests"])
 
     def test_invalid_authority_and_schema(self):
-        for changes in ({"agentMayDeleteRefs": True}, {"targetActiveTopics": True}, {"permanent": ["main", "main"]}, {"publication": []}, {"allowedPrefixes": ["FIX/"]}, {"exceptions": [None]}, {"version": "2"}):
+        for changes in ({"agentMayDeleteRefs": True}, {"targetActiveTopics": True}, {"permanent": ["main", "main"]}, {"permanent": ["main", "development"]}, {"permanent": ["main", "development", "tests", "extra"]}, {"permanent": ["main", [], "tests"]}, {"publication": []}, {"allowedPrefixes": ["FIX/"]}, {"exceptions": [None]}, {"version": "2"}):
             with self.subTest(changes=changes):
                 self.assertTrue(validate({**self.policy, **changes}))
         self.assertTrue(validate([]))

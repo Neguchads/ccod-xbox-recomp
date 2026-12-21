@@ -1,5 +1,14 @@
 # Consolidation handoff
 
+## Branch synchronization checkpoint — 2026-12-21
+
+- Required permanent refs: `main`, `development`, `tests`. The policy and CI checks now require all three.
+- PRs #40, #41 and #42 are merged. Current local/remote heads: main `524e352`; development/tests `7ef2d6b`.
+- PR #38 is not safe to merge as-is: its branch mixes docs with runtime conflicts. Its four documentation/governance commits were isolated on a clean branch from current development. The branch profile and tests were updated for three permanent refs; replacement PR and exact-head CI are pending.
+- PR #39 remains open and based on `integration/complete-ccod`; its rendering changes overlap the uncommitted graphics worktree. Neither that worktree nor other user worktrees may be reset or removed.
+- Remote branch cleanup remains pending a per-ref unique-commit and worktree ownership audit. Do not delete refs whose work is not represented on a permanent branch.
+- First resume: run `python -m unittest -v tools.test_branch_governance tools.test_release_kit tools.test_public_hygiene tools.test_doc_links`, then review and publish the docs replacement PR.
+
 Date: 2026-12-01. No feature expansion. Review candidate only.
 
 ## Recovery and ancestry
