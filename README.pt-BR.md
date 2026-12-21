@@ -6,13 +6,15 @@
 
 *Banner ilustrativo fornecido pelo mantenedor; não é uma captura do jogo.*
 
-**Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. [Candidata de consolidação](https://github.com/Neguchads/ccod-xbox-recomp/pull/29) · [Plano de lançamento](https://github.com/Neguchads/ccod-xbox-recomp/pull/30).
+**Desenvolvimento ativo:** [development](https://github.com/Neguchads/ccod-xbox-recomp/tree/development). A versão estável 1.0.0 é o objetivo; a campanha completa ainda não foi homologada. Os PRs #29, #33 e #34 foram integrados; #32 foi fechado sem merge. [Roadmap](docs/consolidation/ROADMAP.md) · [Organização das branches (EN)](docs/BRANCHES.md).
 
 **Download:** o port em [Releases](https://github.com/Neguchads/ccod-xbox-recomp/releases) (sem arquivos do jogo: use a sua cópia de Xbox) · pacotes opcionais (HD4K, PT-BR, botões do PS2) na [pasta do Google Drive](https://drive.google.com/drive/folders/14RMjeEP5_lL7bLUTY70CBQKBv3nOjcJk). Passo a passo: [Baixar e jogar](#baixar-e-jogar-sem-compilar).
 
 Port experimental de *Castlevania: Curse of Darkness* (Xbox, 2005) para Windows, por recompilação estática. O código x86 do XBE original vira C++ nativo, e um runtime próprio substitui os serviços do Xbox: Direct3D 8 sobre Direct3D 12, áudio em XAudio2, controle por SDL3 e arquivos no disco local.
 
 ## Estado do projeto
+
+**Checkpoint de 07/12/2026:** main `d2c222c`, development `9fb22b0` (27 commits atrás naquele momento). Cinco workflows de CI aprovados na main consultada, sem comprovar homologação nativa. A release publicada encontrada foi v0.1.0; o manifesto do launcher aponta para v0.2.0 não verificada e exige correção (#22). Os indicadores a seguir são históricos e não foram recalculados para o HEAD atual.
 
 **Painel de evidências da candidata:** 41/46 critérios com implementação (89,1%), 23/46 com evidência automatizada (50%) e 8/36 com observação nativa registrada (22,2%). Os sete critérios finais de release permanecem sem aprovação integral. Os dados são da candidata #32 (`665b631`), incluem evidências históricas e não representam a conclusão da campanha. [Metodologia e inventário em inglês](docs/readme-showcase/PROGRESS.md).
 

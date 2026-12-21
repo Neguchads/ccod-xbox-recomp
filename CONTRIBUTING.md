@@ -2,7 +2,7 @@
 
 English · [Português (Brasil)](#pt-br)
 
-See the [repository layout and build configuration](docs/DEVELOPMENT.md) for folder ownership, shared settings and local overrides.
+See the [repository layout and build configuration](docs/DEVELOPMENT.md) for folder ownership, shared settings and local overrides. Follow the [branch lifecycle](docs/BRANCHES.md): main and development are permanent; short-lived task branches target development through reviewed PRs.
 
 1. **Orient.** Read the current [handoff](docs/consolidation/HANDOFF.md) and [roadmap](docs/consolidation/ROADMAP.md). Start from the documented branch and check the working tree. For a regression, reproduce the symptom with the same revision and configuration when available.
 2. **Specify.** Use the [spec template](docs/specs/TEMPLATE.md) for features, difficult regressions and integration work. Give each acceptance criterion a reproducible check. A small fix can record the same information in its issue or PR.

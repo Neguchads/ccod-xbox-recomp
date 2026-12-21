@@ -1,5 +1,14 @@
 # Consolidation handoff
 
+## Branch synchronization checkpoint — 2026-12-21
+
+- Required permanent refs: `main`, `development`, `tests`. The policy and CI checks now require all three.
+- PRs #40, #41 and #42 are merged. Current local/remote heads: main `524e352`; development/tests `7ef2d6b`.
+- PR #38 is not safe to merge as-is: its branch mixes docs with runtime conflicts. Its four documentation/governance commits were isolated on a clean branch from current development. The branch profile and tests were updated for three permanent refs; replacement PR and exact-head CI are pending.
+- PR #39 remains open and based on `integration/complete-ccod`; its rendering changes overlap the uncommitted graphics worktree. Neither that worktree nor other user worktrees may be reset or removed.
+- Remote branch cleanup remains pending a per-ref unique-commit and worktree ownership audit. Do not delete refs whose work is not represented on a permanent branch.
+- First resume: run `python -m unittest -v tools.test_branch_governance tools.test_release_kit tools.test_public_hygiene tools.test_doc_links`, then review and publish the docs replacement PR.
+
 Date: 2026-12-01. No feature expansion. Review candidate only.
 
 ## Recovery and ancestry
@@ -55,3 +64,18 @@ Stable release planning is now tracked independently in [PR #30](https://github.
 All five workflows passed on `8366a2062ca339da5bd0b55c6e195d6ee1008a75`; the Dependabot cooldown review thread is resolved in GitHub. Full repository alert inventory remains inaccessible through this connection. PR #30 documentation-only checks also passed (four executed workflows), but independent review remains pending. No merge or release.
 
 Issue #22: the existing release kit carried the GitHub homepage without its linked artwork, language guides and other repository documents, and did not explicitly include LICENSE or LICENSE_SCOPE.md. Keep the generated bilingual offline README.txt and existing player/mod/localization guides, include both root legal notices, and link source-build instructions to the online repository. Do not package the GitHub-only homepage or relax proprietary-file exclusions. Add a synthetic complete-kit regression (mocked VC runtime and SDK notices, no actual game data), checking notices, allowed contents, CRC and digest. The old local documentation test required every Markdown file to use the same bilingual layout and prohibited separate PT-BR files; reconcile it with the agreed homepage/language split while retaining link validation and bilingual checks for existing guides. Correct both relative launcher-manifest links in the feature audit and include doc-link tests in source-only CI. New commit results pending; no actual Windows release archive generated. Final launcher metadata remains blocked on verified release bytes.
+
+
+## Chad Branch Governance v1.0 adoption
+
+Owner requested portfolio-wide adoption. Extend existing docs/home PR #38. Policy/configuration are advisory until reviewed integration and owner-managed protection/cleanup. Prior candidate `16f492ab5a97234ff0a4d23ac17af371c3db3587`; new-head checks and reviews required. Rollback by reviewed revert, not ref rewriting.
+
+
+## Read-only validator adoption
+
+Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3509efcedb31a0f021ad921013b8dda386cc34`. Added seven tests to existing CI; no new workflow, permissions, ref cleanup or runtime change. Exact new-head CI pending; rollback by reviewed revert.
+
+
+## Consumer fixture compatibility
+
+The common validator is unchanged. Adapt unit-test fixtures to the local publication branch, permitted prefixes and already configured state-ref exceptions. CCOD/CDOS CI identified reference-specific fixture assumptions; CAOS has the documented master exception. Keep all seven assertions and existing checks. New-head CI pending.
