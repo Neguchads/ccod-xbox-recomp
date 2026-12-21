@@ -120,3 +120,16 @@ Audit the main-only renderer and menu changes against the current development ru
 - Remote historic branch refs with unintegrated unique commits remain preserved: automation/security licensing, root CI/Dependabot, advanced quality callers, staged CodeQL/regression cache, E2E/supply-chain, graphics pipeline, complete integration, and public-safe packaging.
 - Main reconciliation local Release executable remains in the isolated `main-reconcile` worktree. Its SHA-256 is `4551F61A72C6B5AD643F033A85E98FBCEF0933D983552D8F2900208FF99B2958`. The executable was not launched.
 - Gameplay acceptance is still outstanding for the Hector shadow, scene/HUD split, native game saves, and sustained 60 FPS.
+
+## 2026-12-21 — Three permanent branches
+
+- PR #55 synchronized the latest handoff/roadmap snapshot into `main`. Immediately after that merge, `main`, `development`, and `tests` had the same tree `49dd0e8ae26fa3be7a254e3aa7c65fa844b9dc9e` and there were no open PRs.
+- The remote now has exactly three branch refs: `main`, `development`, and `tests`.
+- Three historical refs were preserved as GitHub archive tags before deleting their branch names:
+  - `archive/feat-graphics-pipeline-20261221` at `95dd1c53ad5a67a7651aec02320977b400ef3381`.
+  - `archive/integration-complete-ccod-20261221` at `665b631db8bd8b460ff6190a239d7dd0e4380069`.
+  - `archive/publish-public-safe-20261221` at `bf12df2722f206a5fdf10bfed55fefb7e3c7c608`.
+- The tags retain historical code for review. They do not mean every change from these old branches has been integrated into the current baseline. The `integration/complete-ccod` archive has 43 patch-unique commits relative to the prior development snapshot. Review and port useful changes from the archive in small PRs.
+- Five additional old CI/legal branch names were deleted after comparison showed their changed files were superseded by the current workflows or identical legal/source files. Those current versions remain in the unified tree.
+- The reconciled local Release executable and older PR #45 build remain available in isolated worktrees. No game executable was launched.
+- Do not mark the game release complete. The in-game shadow/HUD review, native game save-state support, advanced graphics integration, and sustained 60 FPS remain open.
