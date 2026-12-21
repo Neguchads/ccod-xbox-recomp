@@ -3,7 +3,7 @@ name: Regression & incremental C++ build
 'on':
   pull_request:
   push:
-    branches: ["main", "development"]
+    branches: ["main", "development", "tests"]
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
       - name: Validate release packaging and public-source hygiene
         env:
           PYTHONPATH: tools
-        run: python -m unittest -v tools.test_release_kit tools.test_public_hygiene tools.test_doc_links
+        run: python -m unittest -v tools.test_release_kit tools.test_public_hygiene tools.test_doc_links tools.test_branch_governance
 
   windows-native:
     name: Windows source-only C++ tests

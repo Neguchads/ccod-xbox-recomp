@@ -1,5 +1,15 @@
 # Consolidation roadmap
 
+## Current branch unification — 2026-12-21
+
+- [x] Merge PRs #40, #41 and #42; synchronize CodeQL v4.39.7 and setup-python v7.1.0 across `main`, `development` and `tests`.
+- [x] Isolate the documentation/governance payload of PR #38 on current `development`, excluding conflicting runtime changes.
+- [x] Change the branch governance contract and regression CI trigger to require exactly `main`, `development` and `tests`.
+- [ ] Run the full docs/source-only regression checks on the replacement branch and open its PR.
+- [ ] Review and integrate PR #39's unique rendering work without overwriting the user's dirty graphics worktree.
+- [ ] Audit every remaining local and remote branch for unique commits, open PR dependencies and worktree ownership; preserve any work before deletion.
+- [ ] Synchronize `tests` to each accepted `development` head; only promote to `main` after the reviewed release gate.
+
 - [x] Inventory all original branches and compare ancestry/changed paths.
 - [x] Preserve exact main and development recovery refs.
 - [x] Create a two-parent integration candidate without rewriting either branch.
@@ -44,3 +54,22 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Correct offline kit document/legal-notice inventory and add synthetic full-kit regression.
 - [x] Reconcile documentation language tests with split homepage and English engineering docs; fix manifest links and run doc checks in CI.
 - [ ] Verify latest exact-head checks and any new findings; test actual Windows public kit and verify redistribution rights.
+
+
+## 2026-12-07 — Current repository checkpoint
+
+- [x] Verify main `d2c222c36603fbb7cc6220a66a329705ca395b8a` contains development `9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571` (27 additional commits); PRs #29/#33/#34 are reachable from main.
+- [x] Confirm five successful workflows on the exact public baseline; this is not a clean security inventory or native acceptance.
+- [x] Document the [minimal branch lifecycle and recovery inventory](../BRANCHES.md).
+- [ ] Review synchronization candidate into development with inherited runtime changes and all applicable gates.
+- [ ] Review legacy branch content/provenance before owner-approved cleanup; preserve recovery refs.
+- [ ] Correct launcher metadata and executable mismatch with actual release assets (#22).
+- [ ] Restore reviewed maintainer policy, independent approvals and security inventory; validate native build, campaign and saves.
+
+
+- [x] Prepare Chad Branch Governance v1.0 on existing PR #38; no duplicate PR.
+- [ ] Complete owner-reviewed legacy equivalence, cleanup and administrative protection verification.
+
+
+- [x] Vendor the read-only CHAD governance validator and contract tests.
+- [ ] Verify exact new-head CI and independent review.
