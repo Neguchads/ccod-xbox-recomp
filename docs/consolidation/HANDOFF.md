@@ -80,3 +80,17 @@ Source: CHAD `06bcd5f3694ee05420798760f80ec03824482c86`; previous candidate `eb3
 ## Consumer fixture compatibility
 
 The common validator is unchanged. Adapt unit-test fixtures to the local publication branch, permitted prefixes and already configured state-ref exceptions. CCOD/CDOS CI identified reference-specific fixture assumptions; CAOS has the documented master exception. Keep all seven assertions and existing checks. New-head CI pending.
+
+## 2026-12-21 — Synchronization checkpoint
+
+- PR #45 (render/Hector pacing) is merged into `development` at `fe541341f385ce60419a74b7eb5a00d9bbd52558`.
+- PR #46 is merged into `tests` at `e1be361d5d6e1b256062e6b1a9a8f09afe8878e5`. The `development` and `tests` tree hashes match (`51e6d98e6d8c5db93b15e0a2875481a59db79f11`); the merge is recorded through the PR workflow.
+- Exact-head checks for #45 and #46 passed: source-only, Windows source-only, Python helpers/quality, CodeQL C/C++, and workflow security/zizmor. Docs and Node quality were skipped because the changed paths do not require them. The Release executable built in the isolated PR #45 worktree; gameplay visuals and sustained 60 FPS remain unverified in-game.
+- PR #47, a proposed promotion from development to main, was closed before merge. Review found committed conflict markers in `main` (`src/common/d3d12_runtime.inc`, `src/common/dev_menu.cpp`, `src/common/dev_runtime.cpp`) and non-equivalent renderer/menu history. The main branch must be reconciled and validated before promotion.
+- Quick Save/Load currently persists menu/configuration settings only. It does not save or restore campaign/RAM state. Keep F5/F12 and automatic gameplay save/load disabled until a native state mechanism is implemented and tested.
+- Remote non-permanent branches still contain unique historical work; do not delete them until semantic equivalence or archival is verified: `automation/security-ci-licenses-20261123`, `chore/ci-dependabot-20261120`, `ci/advanced-quality-callers-20261124`, `ci/stage1-codeql-regression-cache-20261124`, `ci/stage2-e2e-release-provenance-20261124`, `feat/graphics-pipeline`, `integration/complete-ccod`, and `publish/public-safe`.
+- Local extra worktrees and the dirty graphics-scene/UI worktree contain local build/configuration or uncommitted work. Preserve them while consolidating. The local `development` and `tests` pointers now match their remotes; `main` remains at `524e352` until the source reconciliation is complete.
+
+### Next step
+
+Audit the main-only renderer and menu changes against the current development runtime and the dirty graphics-scene/UI worktree. Resolve the committed conflict-marker code in an isolated worktree, retain only demonstrated behavior, then run the full Windows build and existing automated checks on the exact promotion candidate. Synchronize `tests` through a PR after any development merge. Do not call the release final until the native campaign/save checks and in-game visual/performance acceptance pass.

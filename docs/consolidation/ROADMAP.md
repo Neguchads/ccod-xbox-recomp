@@ -77,3 +77,19 @@ No force push, branch deletion or release publication in this candidate. The sco
 
 - [x] Vendor the read-only CHAD governance validator and contract tests.
 - [ ] Verify exact new-head CI and independent review.
+
+## 2026-12-21 — Branch synchronization and main promotion gate
+
+- [x] Merge reviewed PR #45 into `development`; exact-head CI passed.
+- [x] Merge PR #46 into `tests`; verify `development` and `tests` tree hashes are identical.
+- [x] Advance local `development` and `tests` refs to their GitHub heads.
+- [x] Remove five remote refs whose patches were already represented in the permanent histories and had no open PR/worktree: `ci/finalize-supply-chain-20261124`, `ci/windows-source-homologation-20261124`, `dependabot/github_actions/actions/upload-artifact-7.0.2`, `docs/ccod-readme-showcase`, `docs/feature-assurance`.
+- [x] Close the unsafe main-promotion PR #47 before merge after identifying committed conflict markers and Quick Save/Load scope limitations.
+- [ ] Reconcile main-only renderer/menu/runtime history with development; do not choose full-file sides without preserving required behavior.
+- [ ] Remove every committed conflict marker from the candidate and build the actual Windows Release executable from that exact candidate.
+- [ ] Decide and implement a real native gameplay save-state mechanism before exposing save/load hotkeys; current settings serialization is not a game state.
+- [ ] Audit remaining unique remote branches and preserve useful commits before deleting branch refs.
+- [ ] Publish a reviewed PR to `main`, rerun exact-head checks and then sync `tests` through a PR.
+- [ ] Keep in-game shadow/HUD acceptance and sustained 60 FPS as owner-run release gates.
+
+**Checkpoint refs:** `main` `524e352`; `development` `fe54134`; `tests` `e1be361`. `development` and `tests` share tree `51e6d98`. Open PR count after closing #47: zero.
