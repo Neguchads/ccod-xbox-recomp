@@ -4,7 +4,7 @@ name: CodeQL
   push:
     branches: ["main", "development", "tests"]
   pull_request:
-    branches: ["main", "development"]
+    branches: ["main", "development", "tests"]
   schedule:
     - cron: "19 7 * * 3"
   workflow_dispatch:
