@@ -1,27 +1,18 @@
 #include "render_dxr.h"
 #include "core/log.h"
 #include <cmath>
+#include <wrl/client.h>
 
 namespace dev {
 namespace render {
 
 namespace {
 
-// Tipos de raios DXR
-enum class DxrRayType {
-    AmbientOcclusion = 0,
-    Reflection = 1,
-    PathTrace = 2,
-    Shadow = 3,
-    Sky = 4,
-    Count = 5
+struct Vector2 {
+    float x = 0.0f, y = 0.0f;
 };
 
 } // namespace
-
-// ============================================================================
-// Implementação da classe DxrSystem
-// ============================================================================
 
 bool DxrSystem::Initialize(ID3D12Device* device, uint32_t width, uint32_t height) {
     if (!device) {
@@ -32,7 +23,6 @@ bool DxrSystem::Initialize(ID3D12Device* device, uint32_t width, uint32_t height
     state_.width = width;
     state_.height = height;
 
-    // Verificar suporte DXR
     if (!CheckDxrSupport(device)) {
         LOGW("dxr: DXR not supported on this device");
         return false;
@@ -86,7 +76,6 @@ bool DxrSystem::CreateResources(ID3D12Device* device, uint32_t width, uint32_t h
     clear_value.Color[2] = 0.0f;
     clear_value.Color[3] = 1.0f;
 
-    // Criar texturas DXR
     Microsoft::WRL::ComPtr<ID3D12Resource>* textures[] = {
         &state_.ao_texture,
         &state_.reflection_texture,
@@ -115,19 +104,22 @@ bool DxrSystem::CreateResources(ID3D12Device* device, uint32_t width, uint32_t h
 }
 
 bool DxrSystem::CreatePipeline(ID3D12Device* device) {
-    // Implementação simplificada do pipeline DXR
-    // Em uma implementação completa, criaríamos:
-    //   1. Ray generation shader (lança raios da câmera)
-    //   2. Intersection shader (para geometria customizada)
-    //   3. Any-hit shader (para másculas alpha/cut-out)
-    //   4. Closest-hit shader (calcula cor do ponto de impacto)
-    //   5. Miss shader (para raios que não atingem nada)
-    //   6. Callable shader (para iluminação indireta)
-    //
-    // E um ID3D12StateObject com DXIL (DX12 IL) dos shaders raytracing.
-    //
-    // Por enquanto, criamos um placeholder.
+    // DXR requires DXIL shaders compiled with DXR shader model (lib_6_3, etc.)
+    // For now, we create a basic pipeline as placeholder.
+    // Real DXR requires ID3D12Device5, ID3D12GraphicsCommandList4, and ray tracing shaders.
 
+    UINT empty_root_sig[] = {
+        0x00000001, // Version 1
+        0x00000000, // Num parameters
+        0x00000000, // Num static samplers
+        0x00000000, // Flags
+    };
+
+    Microsoft::WRL::ComPtr<ID3DBlob> root_sig_blob;
+    device->CreateRootSignature(0, empty_root_sig, sizeof(empty_root_sig),
+                                IID_PPV_ARGS(&dxr_root_signature_));
+
+    LOGI("dxr: pipeline created (placeholder - real DXR requires DXIL shaders)");
     return true;
 }
 
@@ -142,15 +134,13 @@ void DxrSystem::Execute(ID3D12GraphicsCommandList* command_list,
                         ID3D12Resource* output_texture) {
     if (!config_.enabled) return;
 
-    // Implementação simplificada do DXR
-    // Em uma implementação completa, faríamos:
-    // 1. Construir acceleration structure (TLAS/BLAS) com a geometria da cena
-    // 2. Configurar shader table com ray generation, hit groups, miss shaders
-    // 3. DispatchRays com os parâmetros de raio (AO, reflexão, sombra, etc.)
-    // 4. Combinar resultados na output_texture
+    // DXR ray tracing requires:
+    // 1. ID3D12Device5 for CreateStateObject
+    // 2. ID3D12GraphicsCommandList4 for DispatchRays
+    // 3. DXIL shaders (ray generation, closest hit, miss)
+    // 4. Acceleration structures (BLAS/TLAS)
     //
-    // Por enquanto, apenas armazenamos a textura de entrada.
-    // A implementação completa requer shaders DXIL compilados e suporte a DXR.
+    // This is a placeholder - real DXR requires full DXR pipeline setup
 
     state_.reflection_texture = input_texture;
 }

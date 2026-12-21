@@ -1,28 +1,18 @@
 #include "render_dlss.h"
 #include "core/log.h"
 #include <cmath>
+#include <windows.h>
 
 namespace dev {
 namespace render {
 
 namespace {
 
-// Qualidade do DLSS
-enum class DlssQuality {
-    UltraQuality = 0,  // 1.3x upscale
-    Quality = 1,       // 1.5x upscale
-    Balanced = 2,      // 1.7x upscale
-    Performance = 3,   // 2.0x upscale
+struct Vector2 {
+    float x = 0.0f, y = 0.0f;
 };
 
-// Constantes de qualidade do DLSS
-constexpr float DLSS_QUALITY_SCALES[] = {1.3f, 1.5f, 1.7f, 2.0f};
-
 } // namespace
-
-// ============================================================================
-// Implementação da classe DlssSystem
-// ============================================================================
 
 bool DlssSystem::Initialize(ID3D12Device* device, uint32_t input_width, uint32_t input_height,
                            uint32_t output_width, uint32_t output_height) {
@@ -32,7 +22,7 @@ bool DlssSystem::Initialize(ID3D12Device* device, uint32_t input_width, uint32_t
     }
 
     if (!IsAvailable()) {
-        LOGE("dlss: DLSS library not available");
+        LOGE("dlss: DLSS library (nvngx.dll) not available");
         return false;
     }
 
@@ -113,12 +103,9 @@ bool DlssSystem::CreateResources(ID3D12Device* device) {
 }
 
 bool DlssSystem::CreatePipeline(ID3D12Device* device) {
-    // Implementação simplificada do pipeline DLSS
-    // O DLSS requer a biblioteca NVIDIA NGX (nvngx.dll) e shaders HLSL
-    // específicos da NVIDIA. Não é possível implementar sem a biblioteca oficial.
-    //
-    // Por enquanto, criamos um placeholder.
-
+    // DLSS requires NVIDIA NGX library (nvngx.dll) and NVIDIA-specific shaders.
+    // This is a placeholder - real DLSS requires NVIDIA DLSS SDK integration.
+    LOGI("dlss: pipeline placeholder - requires NVIDIA NGX library");
     return true;
 }
 
@@ -159,20 +146,25 @@ const char* DlssSystem::GetQualityModeName() const {
 }
 
 bool DlssSystem::IsAvailable() {
-    // Verificar se a biblioteca DLSS está disponível
-    // Em uma implementação real, verificaríamos a presença do DLSS SDK (nvngx.dll)
-    return false;  // Não disponível por padrão (requer biblioteca NVIDIA)
-}
-
-bool DlssSystem::LoadDlssLibrary() {
-    // Carregar biblioteca DLSS (nvngx.dll)
-    // Em uma implementação real, carregaríamos a biblioteca DLSS do NVIDIA
-    // e inicializaríamos o NGX (NVIDIA Graphics SDK)
+    HMODULE ngx_lib = LoadLibraryA("nvngx.dll");
+    if (ngx_lib) {
+        FreeLibrary(ngx_lib);
+        return true;
+    }
     return false;
 }
 
+bool DlssSystem::LoadDlssLibrary() {
+    HMODULE ngx_lib = LoadLibraryA("nvngx.dll");
+    if (!ngx_lib) {
+        LOGE("dlss: nvngx.dll not found - DLSS not available");
+        return false;
+    }
+    FreeLibrary(ngx_lib);
+    return false; // NGX initialization requires NVIDIA SDK setup
+}
+
 bool DlssSystem::LoadDlssFunction() {
-    // Carregar funções DLSS da biblioteca
     return false;
 }
 
