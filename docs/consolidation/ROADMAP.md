@@ -105,3 +105,11 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Merge the reviewed candidate into main and sync tests through a PR.
 - [ ] Audit and integrate the remaining unique security/CI/graphics/integration branch content before deleting those branch refs.
 - [ ] Keep game launch, visual shadow/HUD review, native save state and sustained 60 FPS as explicit acceptance gates.
+
+## 2026-12-21 — Reconciliation merged
+
+- [x] Merge PR #50 into main after exact-head CI and independent code review.
+- [x] Build the reconciled snapshot locally and run the project's existing local verification script.
+- [ ] Merge PR #51 into development, then sync tests through PR and verify all three tree hashes.
+- [ ] Audit the remaining unique remote branch history before deleting extra branch refs.
+- [ ] Run owner in-game checks for shadow, HUD, save state, and sustained 60 FPS.

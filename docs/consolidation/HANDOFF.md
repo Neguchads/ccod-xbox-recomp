@@ -102,3 +102,11 @@ Audit the main-only renderer and menu changes against the current development ru
 - Full Windows Release CMake build completed with the local pinned XboxXBERecomp SDK and isolated links to the workspace's user assets/config. `CastlevaniaCOD.exe` and `CastlevaniaCOD.dll` linked. The executable was not launched. Gameplay visuals, native game save state, and sustained 60 FPS remain unverified.
 - The candidate has no active conflict-marker lines in the repaired runtime/menu files and `git diff --cached --check` passes.
 - Current main still needs this candidate reviewed and merged through PR. Once merged, sync `tests` through PR and verify identical tree hashes. This candidate does not include the user's dirty, untracked advanced graphics implementation.
+
+## 2026-12-21 — Reconciliation merged
+
+- PR #50 merged into `main` at `712e7474b82e35236caabaa17fe1ebac97942db1` after independent code review and passing exact-head checks for CodeQL C/C++, CodeQL Python, Windows source-only C++, source-only tests, Python, and workflow security. Docs and Node checks skipped by path conditions.
+- The isolated local Release build linked `CastlevaniaCOD.exe` (SHA-256 `4551F61A72C6B5AD643F033A85E98FBCEF0933D983552D8F2900208FF99B2958`). `tools/test-local.cmd` passed 101 Python tests, with 3 skips, plus the C++/D3D12 WARP suite. The executable was not launched.
+- PR #51 is syncing the reconciled main snapshot back into development. After it passes, sync tests with a PR and compare tree hashes. Then all three permanent refs should match.
+- The remaining remote branches still hold unique historical patches, including graphics and integration work. They remain until their content is reviewed and either incorporated or safely archived.
+- In-game validation of the Hector shadow, scene/HUD separation, real game save state, and sustained 60 FPS remains open.
