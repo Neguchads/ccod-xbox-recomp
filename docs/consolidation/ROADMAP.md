@@ -122,3 +122,13 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Synchronize the latest handoff/roadmap into main and verify all three permanent branch tree hashes match.
 - [ ] Review the eight preserved remote branches with unique commits. Integrate or archive each only after content review.
 - [ ] Preserve final in-game acceptance gates for shadow/HUD, native save state and sustained 60 FPS.
+
+## 2026-12-21 — Three permanent branches
+
+- [x] Synchronize `main`, `development`, and `tests` through reviewed PRs and verify a common tree.
+- [x] Reduce GitHub branch refs to `main`, `development`, and `tests`.
+- [x] Preserve former graphics/integration/public-safe branch tips as archive tags and delete their branch names.
+- [x] Remove five superseded historical CI/legal branch refs after confirming current workflow, license and test versions cover their changes.
+- [ ] Review the archive tags and port useful unique behavior into development through bounded PRs. The old complete integration tag retains 43 patch-unique commits and is the first candidate for a scoped inventory.
+- [ ] Sync each accepted development PR to tests and main through reviewed PRs, then verify all three trees.
+- [ ] Keep native save-state support, advanced graphics runtime, in-game shadow/HUD checks and sustained 60 FPS as release gates.
