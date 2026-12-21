@@ -5,8 +5,12 @@
 - [x] Merge PRs #40, #41 and #42; synchronize CodeQL v4.39.7 and setup-python v7.1.0 across `main`, `development` and `tests`.
 - [x] Isolate the documentation/governance payload of PR #38 on current `development`, excluding conflicting runtime changes.
 - [x] Change the branch governance contract and regression CI trigger to require exactly `main`, `development` and `tests`.
-- [ ] Run the full docs/source-only regression checks on the replacement branch and open its PR.
-- [ ] Review and integrate PR #39's unique rendering work without overwriting the user's dirty graphics worktree.
+- [x] Run docs/source-only checks on PR #43 and merge it; synchronize `tests` with PR #44 and verify equal trees.
+- [x] Isolate the five code/spec commits from PR #39 on current development, excluding stale handoff-only commits and the unrelated integration history.
+- [x] Build and run Windows source-only CTest (11/11) and selected Python checks (30/30) for the isolated PR #39 candidate.
+- [x] Restore the missing runtime settings declarations from the matching integration header and build the full Windows Release target; run `tools/test-local.cmd` (101 Python tests, 3 known skips, plus its C++/WARP checks).
+- [ ] Refresh candidate handoff/spec evidence, obtain independent review and exact-head CI for the replacement PR.
+- [ ] Keep the user's dirty graphics worktree separate while reviewing/integrating its unique implementation.
 - [ ] Audit every remaining local and remote branch for unique commits, open PR dependencies and worktree ownership; preserve any work before deletion.
 - [ ] Synchronize `tests` to each accepted `development` head; only promote to `main` after the reviewed release gate.
 
