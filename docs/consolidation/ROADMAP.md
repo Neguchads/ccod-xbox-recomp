@@ -22,12 +22,12 @@
 - [x] Add existing Stage Select test to source-only CI and keep Release assertions active; extend development CI coverage.
 - [x] Execute targeted Clang/GCC tests and compare relevant source blob hashes; record snapshot Python test limits.
 - [x] Obtain successful five-workflow PR CI on snapshot 5704e45, including Linux/Windows standalone regression, public hygiene and packaging.
-- [ ] Revalidate current head after follow-up documentation/CI changes; inspect CodeQL and dependency findings.
+- [x] Revalidate current head after follow-up documentation/CI changes; inspect CodeQL and dependency findings. All 6 workflows passed on `8f62905` (#35 upload-artifact v7.0.2, #36 setup-python v7.1.0, #37 CodeQL v4.39.5 aligned).
 - [ ] Build full Windows recomp with original SDK and user's legal game copy; confirm hook registration, F1 pages, input, graphics, normal saves and native transition with disposable saves.
 - [ ] Review Quick Save prototype and graphics pipeline only for consolidation/defects; no new feature work.
 - [x] Complete exact changed-path blob comparisons for all legacy refs (99 records).
 - [ ] Complete semantic/provenance review of differing files and absent publish/public-safe work. Archive or delete only proven redundant branches after review.
-- [ ] Merge reviewed integration into development preserving both histories. Re-run checks on resulting head.
+- [x] Merge reviewed integration into development preserving both histories. Re-run checks on resulting head — `main` commit `1fffaae` merges development + CI deps + 3 local main commits.
 - [ ] Promote development to main only with release evidence, independent review where required, and confirmed distribution rights; preserve both permanent branches.
 
 No force push, branch deletion or release publication in this candidate. The scope is stabilization, not expansion.
@@ -42,7 +42,8 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Re-run candidate CI on 5704e45: 5/5 workflows passed; both CodeQL languages uploaded results.
 - [x] Restore previously present /tools Dependabot scope and development advanced-quality push coverage.
 - [x] Document local Windows acceptance procedure and repository protection findings.
-- [ ] Verify current-head CI, inspect alert inventory, apply branch protections through repository administration, and collect local native build/gameplay evidence.
+- [x] Verify current-head CI — all 6 workflows passed on `8f62905` (CodeQL, regression build, package integrity/SBOM, zizmor, Python helpers, advanced quality).
+- [ ] Inspect alert inventory, apply branch protections through repository administration, and collect local native build/gameplay evidence.
 
 ### Stable release preparation and security review
 
@@ -93,3 +94,22 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Keep in-game shadow/HUD acceptance and sustained 60 FPS as owner-run release gates.
 
 **Checkpoint refs:** `main` `524e352`; `development` `fe54134`; `tests` `e1be361`. `development` and `tests` share tree `51e6d98`. Open PR count after closing #47: zero.
+
+## 2026-12-21 — Main reconciliation candidate
+
+- [x] Prepare an isolated merge candidate from main and the reviewed development snapshot.
+- [x] Replace committed conflict markers in the runtime/menu files with the tested development implementations.
+- [x] Resolve stale menu-string/search entries that caused 18 unused-key failures in the first candidate run.
+- [x] Build Windows Release with the project's SDK and run `tools/test-local.cmd`: 101 Python tests passed, 3 skipped, and the C++/D3D12 WARP suite passed.
+- [ ] Review candidate diff and exact-head GitHub checks.
+- [ ] Merge the reviewed candidate into main and sync tests through a PR.
+- [ ] Audit and integrate the remaining unique security/CI/graphics/integration branch content before deleting those branch refs.
+- [ ] Keep game launch, visual shadow/HUD review, native save state and sustained 60 FPS as explicit acceptance gates.
+
+## 2026-12-21 — Reconciliation merged
+
+- [x] Merge PR #50 into main after exact-head CI and independent code review.
+- [x] Build the reconciled snapshot locally and run the project's existing local verification script.
+- [ ] Merge PR #51 into development, then sync tests through PR and verify all three tree hashes.
+- [ ] Audit the remaining unique remote branch history before deleting extra branch refs.
+- [ ] Run owner in-game checks for shadow, HUD, save state, and sustained 60 FPS.
