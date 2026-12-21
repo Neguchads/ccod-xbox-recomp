@@ -633,11 +633,13 @@ void Graphics() {
     if (ImGui::Combo(Tr("Antisserrilhado da apresentacao"), &antialias, antialias_modes, IM_ARRAYSIZE(antialias_modes)))
         presentation_antialias.store(antialias);
     int selected=shader.load();
-    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez")};
+    const char* shaders[]{Tr("Original"), Tr("Escala de cinza"), Tr("CRT leve (linhas de varredura)"), Tr("Nitidez da cena 3D")};
     if (ImGui::Combo(Tr("Shader de apresentacao"), &selected, shaders, IM_ARRAYSIZE(shaders))) shader.store(selected);
-    ImGui::BeginDisabled(shader.load()!=3);
-    Slider("Intensidade da nitidez",sharpening,0.0f,100.0f,"%.0f%%");
+    ImGui::BeginDisabled(shader.load()!=cod_view::kSceneSharpeningMode);
+    Slider("Intensidade da nitidez da cena",sharpening,0.0f,100.0f,"%.0f%%");
     ImGui::EndDisabled();
+    if (shader.load() == cod_view::kSceneSharpeningMode)
+        ImGui::TextDisabled("%s",Tr("Aplicada antes do HUD; nitidez do menu preservada."));
     Slider("Brilho",brightness,-.3f,.3f,"%+.2f");
     Slider("Contraste",contrast,.5f,1.5f,"%.2fx");
     Slider("Saturacao",saturation,0,2,"%.2fx");
