@@ -25,8 +25,8 @@ Before removing any old remote or local branch, compare its exact tip and unique
 ## Current synchronization work — 2026-12-21
 
 - PRs #40, #41 and #42 are merged. CodeQL v4.39.7, setup-python v7.1.0 and CodeQL branch filters are synchronized across the three permanent branches.
-- PR #38 is being replaced with this clean, docs-only branch because the original head contains unrelated runtime changes and conflicts. Replacement PR and CI are pending.
-- PR #39 contains rendering changes on `fix/release-shadow-pacing`; its base and the local graphics worktree diverge from `development`. Preserve both until their code is integrated and validated.
+- PR #43 merged as the clean docs/governance replacement for #38. PR #38 is closed and its `docs/home` branch is deleted after its four unique content commits were reapplied. PR #44 synced `tests` to the same source tree as `development`.
+- PR #39 was retargeted to `development` and is conflicting because it includes old integration history. Its five rendering code/spec commits were reapplied on `fix/render-pr39-on-development`; exact-head review and CI are pending. The original PR head and local graphics worktree remain preserved.
 - Exact remote cleanup is pending. Historical branches must not be deleted solely to meet the three-branch target until their exclusive commits and worktree ownership are accounted for.
 
 ## Validation

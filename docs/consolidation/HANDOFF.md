@@ -3,11 +3,12 @@
 ## Branch synchronization checkpoint — 2026-12-21
 
 - Required permanent refs: `main`, `development`, `tests`. The policy and CI checks now require all three.
-- PRs #40, #41 and #42 are merged. Current local/remote heads: main `524e352`; development/tests `7ef2d6b`.
-- PR #38 is not safe to merge as-is: its branch mixes docs with runtime conflicts. Its four documentation/governance commits were isolated on a clean branch from current development. The branch profile and tests were updated for three permanent refs; replacement PR and exact-head CI are pending.
-- PR #39 remains open and based on `integration/complete-ccod`; its rendering changes overlap the uncommitted graphics worktree. Neither that worktree nor other user worktrees may be reset or removed.
-- Remote branch cleanup remains pending a per-ref unique-commit and worktree ownership audit. Do not delete refs whose work is not represented on a permanent branch.
-- First resume: run `python -m unittest -v tools.test_branch_governance tools.test_release_kit tools.test_public_hygiene tools.test_doc_links`, then review and publish the docs replacement PR.
+- PRs #40, #41 and #42 are merged. PR #43 replaced #38 and merged at `5beeb84`; PR #44 synced `tests` to the same tree (`78ad40a`) as development. Current refs: main `524e352`, development `5beeb84`, tests `46fca16`.
+- PR #39's original base (`integration/complete-ccod`) carried 61 inherited commits and conflicted against development. Its nine unique commits were reviewed and five code/spec commits were cherry-picked onto `fix/render-pr39-on-development`; stale handoff-only commits were omitted. Candidate head is `c8e01f1`.
+- The isolated candidate required the matching `dev_runtime.h` declarations from the integration history: the development runtime/menu source already referenced those settings, but its header did not declare them. With that header restored, the full Windows Release target linked, `tools/test-local.cmd` passed (101 Python tests, 3 known skips, plus its C++/WARP cases), Windows source-only CTest passed 11/11, selected Python checks passed 30/30, Python compile checks passed, and `git diff --check` passed. No game was launched.
+- PR #39 remains open and its GitHub base was retargeted to development, where it now reports conflicts. Keep its original branch and the isolated candidate until the candidate is independently reviewed and its fresh exact-head CI passes. The local graphics worktree remains untouched.
+- There are 20 remote branches, so the exact-three total is not yet reached. Several refs have unique integration, graphics or historical content; audit and preserve each before cleanup.
+- First resume: commit the current header/docs verification update, ask independent review of `fix/render-pr39-on-development`, push it as a replacement PR, then synchronize `tests` through a PR after accepted development changes.
 
 Date: 2026-12-01. No feature expansion. Review candidate only.
 
