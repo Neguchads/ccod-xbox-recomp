@@ -1,9 +1,58 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include "../src/common/shader_disk_cache.h"
+#include <d3d11shader.h>
 #include <fstream>
 #include <cstring>
+#include <cstdio>
+#include <iterator>
+#include <string>
+#include <string_view>
 #include <vector>
+
+bool VerifyActiveBlitShader() {
+    std::ifstream file("src/common/d3d12_runtime.inc", std::ios::binary);
+    if (!file) return false;
+    const std::string source{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    constexpr char start_marker[] = "const char* kBlitHlsl = R\"(";
+    const auto marker = source.find(start_marker);
+    if (marker == std::string::npos) return false;
+    size_t start = marker + sizeof(start_marker) - 1;
+    if (start < source.size() && source[start] == '\r') ++start;
+    if (start < source.size() && source[start] == '\n') ++start;
+    const auto end = source.find(")\";", start);
+    if (end == std::string::npos) return false;
+    const std::string_view hlsl(source.data() + start, end - start);
+
+    Microsoft::WRL::ComPtr<ID3DBlob> vs, ps, errors;
+    if (FAILED(D3DCompile(hlsl.data(), hlsl.size(), "active D3D12 blit", nullptr, nullptr, "vs", "vs_5_0",
+        D3DCOMPILE_OPTIMIZATION_LEVEL1, 0, &vs, &errors))) {
+        if (errors) std::fprintf(stderr, "%.*s\n", int(errors->GetBufferSize()),
+            static_cast<const char*>(errors->GetBufferPointer()));
+        return false;
+    }
+    errors.Reset();
+    if (FAILED(D3DCompile(hlsl.data(), hlsl.size(), "active D3D12 blit", nullptr, nullptr, "psmain", "ps_5_0",
+        D3DCOMPILE_OPTIMIZATION_LEVEL1, 0, &ps, &errors))) {
+        if (errors) std::fprintf(stderr, "%.*s\n", int(errors->GetBufferSize()),
+            static_cast<const char*>(errors->GetBufferPointer()));
+        return false;
+    }
+
+    Microsoft::WRL::ComPtr<ID3D11ShaderReflection> reflection;
+    if (FAILED(D3DReflect(ps->GetBufferPointer(), ps->GetBufferSize(), IID_PPV_ARGS(&reflection)))) return false;
+    D3D11_SHADER_BUFFER_DESC buffer{};
+    auto* constants = reflection->GetConstantBufferByName("B");
+    if (!constants || FAILED(constants->GetDesc(&buffer)) || buffer.Size != 64) return false;
+    D3D11_SHADER_VARIABLE_DESC spatial{}, sharpness{};
+    auto* spatial_variable = reflection->GetVariableByName("spatialAA");
+    auto* sharpness_variable = reflection->GetVariableByName("sceneSharpen");
+    if (!spatial_variable || !sharpness_variable ||
+        FAILED(spatial_variable->GetDesc(&spatial)) || spatial.StartOffset != 48 ||
+        FAILED(sharpness_variable->GetDesc(&sharpness)) || sharpness.StartOffset != 52) return false;
+    std::puts("Active D3D12 blit shader: VS/PS 5.0 and scene constant offsets passed");
+    return true;
+}
 
 int main(int argc, char** argv) {
     using namespace cod_graphics;
@@ -12,6 +61,7 @@ int main(int argc, char** argv) {
         const auto blob = LoadShader(std::filesystem::path(argv[2]), 42);
         return blob && blob->GetBufferSize() > 32 ? 0 : 10;
     }
+    if (!VerifyActiveBlitShader()) return 26;
     const auto dir = std::filesystem::temp_directory_path() /
         ("cod-shader-cache-test-" + std::to_string(GetCurrentProcessId()));
     std::filesystem::create_directories(dir);

@@ -1,5 +1,19 @@
 # Consolidation roadmap
 
+## Current branch unification — 2026-12-21
+
+- [x] Merge PRs #40, #41 and #42; synchronize CodeQL v4.39.7 and setup-python v7.1.0 across `main`, `development` and `tests`.
+- [x] Isolate the documentation/governance payload of PR #38 on current `development`, excluding conflicting runtime changes.
+- [x] Change the branch governance contract and regression CI trigger to require exactly `main`, `development` and `tests`.
+- [x] Run docs/source-only checks on PR #43 and merge it; synchronize `tests` with PR #44 and verify equal trees.
+- [x] Isolate the five code/spec commits from PR #39 on current development, excluding stale handoff-only commits and the unrelated integration history.
+- [x] Build and run Windows source-only CTest (11/11) and selected Python checks (30/30) for the isolated PR #39 candidate.
+- [x] Restore the missing runtime settings declarations from the matching integration header and build the full Windows Release target; run `tools/test-local.cmd` (101 Python tests, 3 known skips, plus its C++/WARP checks).
+- [ ] Refresh candidate handoff/spec evidence, obtain independent review and exact-head CI for the replacement PR.
+- [ ] Keep the user's dirty graphics worktree separate while reviewing/integrating its unique implementation.
+- [ ] Audit every remaining local and remote branch for unique commits, open PR dependencies and worktree ownership; preserve any work before deletion.
+- [ ] Synchronize `tests` to each accepted `development` head; only promote to `main` after the reviewed release gate.
+
 - [x] Inventory all original branches and compare ancestry/changed paths.
 - [x] Preserve exact main and development recovery refs.
 - [x] Create a two-parent integration candidate without rewriting either branch.
@@ -45,3 +59,49 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [x] Correct offline kit document/legal-notice inventory and add synthetic full-kit regression.
 - [x] Reconcile documentation language tests with split homepage and English engineering docs; fix manifest links and run doc checks in CI.
 - [ ] Verify latest exact-head checks and any new findings; test actual Windows public kit and verify redistribution rights.
+
+
+## 2026-12-07 — Current repository checkpoint
+
+- [x] Verify main `d2c222c36603fbb7cc6220a66a329705ca395b8a` contains development `9fb22b0a4ed7ad3da95bcedce0f4c69f6c458571` (27 additional commits); PRs #29/#33/#34 are reachable from main.
+- [x] Confirm five successful workflows on the exact public baseline; this is not a clean security inventory or native acceptance.
+- [x] Document the [minimal branch lifecycle and recovery inventory](../BRANCHES.md).
+- [ ] Review synchronization candidate into development with inherited runtime changes and all applicable gates.
+- [ ] Review legacy branch content/provenance before owner-approved cleanup; preserve recovery refs.
+- [ ] Correct launcher metadata and executable mismatch with actual release assets (#22).
+- [ ] Restore reviewed maintainer policy, independent approvals and security inventory; validate native build, campaign and saves.
+
+
+- [x] Prepare Chad Branch Governance v1.0 on existing PR #38; no duplicate PR.
+- [ ] Complete owner-reviewed legacy equivalence, cleanup and administrative protection verification.
+
+
+- [x] Vendor the read-only CHAD governance validator and contract tests.
+- [ ] Verify exact new-head CI and independent review.
+
+## 2026-12-21 — Branch synchronization and main promotion gate
+
+- [x] Merge reviewed PR #45 into `development`; exact-head CI passed.
+- [x] Merge PR #46 into `tests`; verify `development` and `tests` tree hashes are identical.
+- [x] Advance local `development` and `tests` refs to their GitHub heads.
+- [x] Remove five remote refs whose patches were already represented in the permanent histories and had no open PR/worktree: `ci/finalize-supply-chain-20261124`, `ci/windows-source-homologation-20261124`, `dependabot/github_actions/actions/upload-artifact-7.0.2`, `docs/ccod-readme-showcase`, `docs/feature-assurance`.
+- [x] Close the unsafe main-promotion PR #47 before merge after identifying committed conflict markers and Quick Save/Load scope limitations.
+- [ ] Reconcile main-only renderer/menu/runtime history with development; do not choose full-file sides without preserving required behavior.
+- [ ] Remove every committed conflict marker from the candidate and build the actual Windows Release executable from that exact candidate.
+- [ ] Decide and implement a real native gameplay save-state mechanism before exposing save/load hotkeys; current settings serialization is not a game state.
+- [ ] Audit remaining unique remote branches and preserve useful commits before deleting branch refs.
+- [ ] Publish a reviewed PR to `main`, rerun exact-head checks and then sync `tests` through a PR.
+- [ ] Keep in-game shadow/HUD acceptance and sustained 60 FPS as owner-run release gates.
+
+**Checkpoint refs:** `main` `524e352`; `development` `fe54134`; `tests` `e1be361`. `development` and `tests` share tree `51e6d98`. Open PR count after closing #47: zero.
+
+## 2026-12-21 — Main reconciliation candidate
+
+- [x] Prepare an isolated merge candidate from main and the reviewed development snapshot.
+- [x] Replace committed conflict markers in the runtime/menu files with the tested development implementations.
+- [x] Resolve stale menu-string/search entries that caused 18 unused-key failures in the first candidate run.
+- [x] Build Windows Release with the project's SDK and run `tools/test-local.cmd`: 101 Python tests passed, 3 skipped, and the C++/D3D12 WARP suite passed.
+- [ ] Review candidate diff and exact-head GitHub checks.
+- [ ] Merge the reviewed candidate into main and sync tests through a PR.
+- [ ] Audit and integrate the remaining unique security/CI/graphics/integration branch content before deleting those branch refs.
+- [ ] Keep game launch, visual shadow/HUD review, native save state and sustained 60 FPS as explicit acceptance gates.
