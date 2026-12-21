@@ -113,3 +113,12 @@ No force push, branch deletion or release publication in this candidate. The sco
 - [ ] Merge PR #51 into development, then sync tests through PR and verify all three tree hashes.
 - [ ] Audit the remaining unique remote branch history before deleting extra branch refs.
 - [ ] Run owner in-game checks for shadow, HUD, save state, and sustained 60 FPS.
+
+## 2026-12-21 — Permanent branch synchronization
+
+- [x] Merge #50 into main after review and CI.
+- [x] Merge #51 into development and #52 into tests.
+- [x] Verify that development and tests share the same tree.
+- [ ] Synchronize the latest handoff/roadmap into main and verify all three permanent branch tree hashes match.
+- [ ] Review the eight preserved remote branches with unique commits. Integrate or archive each only after content review.
+- [ ] Preserve final in-game acceptance gates for shadow/HUD, native save state and sustained 60 FPS.
