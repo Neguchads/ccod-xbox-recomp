@@ -1,5 +1,14 @@
 # Consolidation handoff
 
+## PC save/load text checkpoint — 2026-12-29 19:06 UTC
+
+- Temporary branch `codex/pc-save-dialogs` is based on `development` at `529ec89`. The original graphics worktree at `9b1f4c9` remains separate and preserved.
+- `src/common/pc_save_text.h` was already present on development. This slice connects hook `sub_003681B0` for English and PT-BR, shares content-keyed storage with keyboard prompts and preserves native text for unmapped IDs.
+- `tools/test_pc_save_text.cpp` asserts the exact 62 mapped IDs, representative save/load wording, `[size]` and `[port]` placeholders, and absence of Xbox, PS2 and memory-card wording. It is registered in CMake and `tools/test-local.cmd`.
+- The Windows Release build passed. `tools/test-local.cmd` passed with 101 Python tests, 3 skips and native/D3D12/WARP regressions. CTest `pc_save_text` passed. The build artifacts are in this worktree.
+- The game was not launched. Check new-save, load, overwrite, empty/occupied slots and language changes in-game before promoting the UI.
+- Gitleaks 8.30.1 was downloaded into ignored `.local/build-tools`, verified against its official checksum, and run against history plus separate `src` and `tools` scans. Those scoped scans passed; generated/local material had four fixture-like matches outside those paths.
+
 ## Branch synchronization checkpoint — 2026-12-21
 
 - Required permanent refs: `main`, `development`, `tests`. The policy and CI checks now require all three.

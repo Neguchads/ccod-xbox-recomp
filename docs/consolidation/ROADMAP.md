@@ -1,5 +1,11 @@
 # Consolidation roadmap
 
+## Update — 2026-12-29
+
+- PC save/load wording is connected to the runtime hook on a temporary branch based on `development`. Automated coverage checks all 62 IDs in both languages and preserves native fallback behavior.
+- Release build, local regression suite, focused CTest and scoped Gitleaks scans passed. In-game dialog review and PR integration remain open.
+- Visual acceptance should cover a disposable profile, empty and occupied slots, overwrite/cancel prompts, and switching between PT-BR and English. Preserve the user's normal saves.
+
 ## Current branch unification — 2026-12-21
 
 - [x] Merge PRs #40, #41 and #42; synchronize CodeQL v4.39.7 and setup-python v7.1.0 across `main`, `development` and `tests`.
